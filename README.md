@@ -1,32 +1,81 @@
-# Deephearth v1.3 — Steady Footsteps
+# Deephearth v1.4 — Into the Dark
 
-A focused movement, character scale, cloak, and mobile input update for the original
-top-down fantasy pixel-art dungeon crawler. Existing v1.2 gameplay, Hearth architecture,
-decor collection, progression, and save format remain intact.
+A focused combat, controls, loot, inventory and dungeon atmosphere overhaul for
+the original browser-based dwarven RPG. Compatible with v1.3 saves.
 
-## Install the update
+## Updating your existing GitHub Pages game
 
-1. Export your existing JSON save as a backup.
-2. Extract **Deephearth-v1.3-update-only.zip** into your existing v1.2 repository.
-3. Upload every extracted file to the repository root, replacing matching files.
-   Both new files, `motion-assets.js` and `motion-art.js`, are required.
-4. Commit, wait for GitHub Pages deployment, and reload the site.
+1. Export your JSON save from the game menu first, as a backup.
+2. Extract **Deephearth-v1.4-update-only.zip** and upload every file inside it
+   to the existing GitHub repository root. Replace matching files.
+3. The three new scripts **combat.js**, **depth-art.js**, and **inventory.js**
+   are required. Do not delete the other v1.3 files.
+4. Commit your files, wait for Pages to deploy, then reload the game.
 
-For a fresh install, extract the full **Deephearth-v1.3.zip** into the repository root.
+For a new install, extract **Deephearth-v1.4.zip** and upload everything in it.
 
-## v1.3 changes
+## Combat and touch controls
 
-- Characters are now approximately 32–35 pixels tall instead of 55–61 pixels.
-- Eight distinct walking frames per facing, anchored at the feet, with steady head,
-  torso, armor and weapon positions and alternating footsteps.
-- Walk animation follows actual displacement, rests on release or blocked movement,
-  limits extreme animation rates and avoids rapid facing changes around diagonals.
-- Cloaks are attached beneath the shoulders, with rear/side silhouettes that move
-  with the character. The existing cloak toggle is preserved.
-- Suppresses game-surface text selection, long-press callouts and drag behavior;
-  touch tracking handles release, cancellation and additional fingers.
-- Validated atlas frames, simulated touch/mouse movement and cancellation, and
-  existing game regression tests. Physical iPhone Safari has not been tested.
+- Basic attacks have a brief windup, a contact window and recovery. Ranged
+  attacks travel in a fixed direction and can miss; melee strikes use a forward
+  arc and can cleave nearby targets. Moving input guides targeting; when standing
+  still the hero aims toward a nearby unobstructed enemy.
+- Enemies deal roughly double the previous raw damage, have somewhat higher HP,
+  approach faster, and use locked directional windups, real ranged bolts,
+  charging attacks and dangerous ground effects. Attack warnings remain
+  readable in the dark. Poison damage repeats while standing in a pool.
+- Dungeon passive regeneration and energy recovery are slower. Level-ups now
+  restore a portion of lost health and energy instead of a full refill.
+- Dash uses 16 energy and has a 2.9-second base cooldown. Its default distance
+  is 54 world pixels, traveled over 145ms in collision-checked increments.
+  It uses the held movement direction, cancels a basic attack windup, and gives a
+  brief invulnerability window. Movement resumes after the dash.
+- Attack is the large right thumb button, with the two signature skills and
+  dash around it. Interact and Hearthstone occupy a separate dock farther
+  up the right edge. Each button tracks its own touch; it won't release the
+  movement joystick when the other finger is lifted.
+- Existing class abilities remain, with the Rogue's short lunge now moved
+  through the same collision-aware dash system.
+- Directional action effects, short enemy flinches, brief camera
+  feedback, a hit vignette and dash trail make impact readable.
+
+## Loot and inventory
+
+- The baseline Legendary-or-higher chance is about 0.064% **per equipment
+  rarity roll**, down from 0.8%. All 14 tiers remain eligible from all floors.
+  Bosses and magic find offer limited bonuses. Ordinary enemies drop gear less
+  frequently and bosses guarantee one gear item, with a chance of a second.
+- Fishing equipment lands directly in the pack. If it is full, the catch is
+  placed on dry walkable ground at the hero. Previously stored invalid drops
+  are relocated to nearby walkable space when entering a saved dungeon.
+- 96 persistent backpack squares and individual equipped slots. Tap items to
+  inspect stats and comparison score. Drag between squares, onto equipment
+  slots, or from equipment into the pack. Use arrow buttons to scroll the pack
+  if full. Equip, unequip, salvage or confirm permanent discard. One main
+  weapon must stay equipped. Auto-equip remains configurable; existing settings
+  are retained, and new games default to manual equipping.
+- Borin Copperhand, a permanent trader near the Hearth arrival point, buys
+  unequipped items. Approach and tap Interact. Selling from the inventory
+  outside the trader screen is removed. Salvaging yields materials, not money.
+
+## Art and exploration
+
+Original irregular stone paving, cool underground darkness, warm torchlight,
+player-centered occluded lighting and limited minimap visibility. The previous
+compact seven-class sprites, cloak toggle, pets, doors, collision map, room
+generator and warm structured Hearth are retained. The visuals and code are
+original and do not reproduce Pocket Rogues artwork, layout or assets.
+
+## Verification
+
+The game scripts were syntax checked and loaded together with a simulated DOM
+and a real Canvas renderer. Tests checked two-finger dash input, progressive
+dash distance and release, ballistic projectile dodging, stronger hazards,
+migrating old enemies, fishing with free/full slots, water-loot relocation,
+inventory move/equip/unequip/drag rules, trader sales, save validity, all seven
+classes' signature abilities, 60 procedural floor connectivity cases, and
+rendering an actual dungeon frame. Native iPhone Safari and physical
+multitouch have not been tested; balance requires playtesting on your device.
 
 ## Retained v1.2 — The Great Inn
 
@@ -57,7 +106,7 @@ For a fresh install, extract the full **Deephearth-v1.3.zip** into the repositor
   assets, with additional wall-mounted textiles, decorative shelves and rugs.
 - Warm light, animated furnace glow, rich oak floors, masonry, door jambs, collision
   footprints and depth-sort layering. Dungeon chest and furnishing-discovery artwork
-  also uses new assets, while v1.1 dungeon maps, enemy art and mechanics are retained.
+  also uses new assets, while the original dungeon map generation and enemy art are retained (combat updated in v1.4).
 
 ## Your save
 

@@ -1,0 +1,95 @@
+"use strict";
+// Deephearth's own combat, exploration, and loot systems. Native units are world pixels.
+const DH_GEAR_WEIGHTS=[65,25,7,2.1,.62,.14,.048,.012,.003,.0008,.0003,.00012,.000055,.000018];
+function rollGearRarity(find=0,source=0){
+ let boost=1+Math.min(1.75,Math.max(0,find)/100)+Math.min(.65,Math.max(0,source)*.48);
+ let weights=DH_GEAR_WEIGHTS.map((w,i)=>i>=3?w*boost:w),n=Math.random()*weights.reduce((a,b)=>a+b,0);
+ for(let i=0;i<weights.length;i++){n-=weights[i];if(n<=0)return i}return 0;
+}
+let strike=null,dash=null,dashTrail=[],lastSwing=null,hurtFlash=0,shake=0,combatUpdating=false,pathfield=null,lightMask=null,lastReveal=-1;
+function enemyStats(e,floor){return {hp:Math.round((31+8.6*floor+.20*Math.pow(floor,1.35))*e.hp),damage:(10.7+floor*2.7+.12*Math.pow(floor,1.2))*e.damage}}
+function upgradeEnemy(e){let d=ENEMIES[e.type];if(!d)return;if(e.balance!==14){let ratio=e.dead?0:clamp(e.hp/Math.max(1,e.max),0,1),st=enemyStats(d,e.level||1);e.max=st.hp;e.hp=e.dead?0:Math.max(1,Math.round(st.hp*ratio));e.damage=st.damage;e.balance=14}
+ // Every loaded floor starts without stale, unrendered attack telegraphs.
+ e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false
+}
+function resetCombat(){strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;}
+function impact(n){shake=Math.max(shake,n)}
+function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
+function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}
+function aimAttack(range){
+ let input=inputVector(),m=Math.hypot(input.x,input.y),aim=m>.15?{x:input.x/m,y:input.y/m}:direction(player.dir);
+ let targets=scene.enemies.filter(e=>!e.dead&&dist(e,player)<=range&&lineClear(player,e));
+ let candidate=targets.map(e=>{let d=dist(e,player)||1,dot=((e.x-player.x)*aim.x+(e.y-player.y)*aim.y)/d;return {e,d,dot,score:d+(1-dot)*range*.55}}).filter(t=>m<=.15||t.dot>.30).sort((a,b)=>a.score-b.score)[0];
+ if(candidate){let e=candidate.e,d=candidate.d;return {x:(e.x-player.x)/d,y:(e.y-player.y)/d}}
+ return aim;
+}
+function inArc(origin,target,aim,r,cos=.12){let d=dist(origin,target);return d<r&&(d<5||((target.x-origin.x)*aim.x+(target.y-origin.y)*aim.y)/d>=cos)&&lineClear(origin,target)}
+function resolveAttack(a){
+ if(current!=='dungeon'||paused)return;
+ const dmg=a.damage*(a.crit?1.75:1),r=cl.range+8;
+ if(a.ranged){launchBolt(player,a.aim,cl.id==='archer'?365:300,r+15,dmg,cl.id==='archer'?'#f0cea0':'#9cceff',false,a.crit);burst(player.x+a.aim.x*8,player.y+a.aim.y*8-10,'#e3d7bb',3)}
+ else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64);damageEnemy(e,damage,'#ddd0b1',a.crit);if(buff.fury>0)player.hp=Math.min(stat().hp,player.hp+damage*.085);if(ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
+ attackFlash=Math.max(attackFlash,.16)
+}
+function startDash(dx,dy,length,duration,followHit=null){if(length<1)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
+function advanceDash(dt){let d=dash;if(!d)return;let elapsed=Math.min(dt,d.left),step=Math.min(d.remaining,d.length/d.duration*elapsed),ox=player.x,oy=player.y;dashTrail.push({x:ox,y:oy,dir:player.dir,until:clock+.16});dashTrail=dashTrail.filter(t=>t.until>clock).slice(-5);let n=Math.max(1,Math.ceil(step/3)),travel=0;
+ for(let i=0;i<n;i++){let x=player.x,y=player.y;move(player,d.dx*step/n,d.dy*step/n,8);travel+=Math.hypot(player.x-x,player.y-y)}
+ phase=motionPhase(phase,travel,dt);d.left-=elapsed;d.remaining-=step;if(d.left<=.0001||d.remaining<=.01||travel<step*.25){dash=null;phase=0;let f=d.followHit;if(f){let e=scene.enemies.find(e=>e.id===f.id&&!e.dead);if(e&&dist(e,player)<cl.range+15&&lineClear(player,e)){damageEnemy(e,f.dmg,'#c3a2e8');attackFlash=.18}}}
+}
+function drawDashTrail(c){for(let t of dashTrail){let life=clamp((t.until-clock)/.16,0,1);if(life<=0)continue;c.save();c.globalAlpha=life*.25;dwarf(c,t.x,t.y,cl,t.dir,phase,0,save.settings.cloak);c.restore()}if(dash){let {dx,dy}=dash;c.strokeStyle='#c7eaff8a';c.lineWidth=1;for(let i=-1;i<=1;i++){let x=player.x-dx*7-dy*i*6,y=player.y-9-dy*7+dx*i*6;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx*16,y-dy*16);c.stroke()}}}
+function drawStrikeEffect(c){let a=lastSwing;if(!a||a.until<=clock)return;let k=clamp((a.until-clock)/.15,0,1),angle=Math.atan2(a.aim.y,a.aim.x);c.save();c.globalAlpha=k*.86;c.strokeStyle='#edd8a9';c.lineWidth=2.5;c.beginPath();c.arc(a.x,a.y-9,a.r,angle-1.13,angle+1.13);c.stroke();c.globalAlpha=k*.26;c.lineWidth=5;c.beginPath();c.arc(a.x,a.y-9,a.r-3,angle-.98,angle+.98);c.stroke();c.restore()}
+function launchBolt(origin,aim,speed,range,damage,color,enemy=false,critical=false){shots.push({x:origin.x,y:origin.y,vx:aim.x*speed,vy:aim.y*speed,life:range/speed,ballistic:true,enemy,dmg:damage,critical,color})}
+function updateProjectiles(dt){
+ let startScene=scene;
+ for(let s of shots){if(scene!==startScene||paused)break;let elapsed=Math.min(s.life,dt);s.life-=dt;if(s.ballistic){let dx=s.vx*elapsed,dy=s.vy*elapsed,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=0;i<n;i++){s.x+=dx/n;s.y+=dy/n;if(tile(s.x,s.y)!==1){s.life=0;break}if(s.enemy){if(dist(s,player)<11){damagePlayer(s.dmg);s.life=0;burst(s.x,s.y-10,s.color,5);break}}else{let e=scene.enemies.find(e=>!e.dead&&dist(e,s)<(ENEMIES[e.type].tier===3?20:12));if(e){damageEnemy(e,s.dmg,s.color,s.critical);s.life=0;break}}}}
+ else {let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<Math.max(7,s.speed*elapsed)){s.life=0;burst(s.tx,s.ty,s.color,4)}else{s.x+=dx/d*s.speed*elapsed;s.y+=dy/d*s.speed*elapsed}}
+ }
+ if(scene===startScene)shots=shots.filter(s=>s.life>0)
+}
+// A shared distance field guides foes and ground pets around walls; combat still
+// requires unobstructed line of sight. Rebuilt only as the hero enters new tiles.
+function buildField(){let s=scene,px=Math.floor(player.x/32),py=Math.floor(player.y/32),start=py*s.W+px;if(pathfield&&pathfield.scene===s&&pathfield.start===start&&clock-pathfield.time<.45)return pathfield;let distances=new Int16Array(s.W*s.H);distances.fill(-1);let q=[start];distances[start]=0;for(let i=0;i<q.length;i++){let at=q[i],x=at%s.W,y=Math.floor(at/s.W);for(let [xx,yy] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){let k=yy*s.W+xx;if(xx<0||yy<0||xx>=s.W||yy>=s.H||s.map[k]!==1||distances[k]>=0)continue;distances[k]=distances[at]+1;q.push(k)}}return pathfield={scene:s,start,time:clock,distances}}
+function routeToHero(e){let s=scene,f=buildField(),tx=Math.floor(e.x/32),ty=Math.floor(e.y/32),d=f.distances[ty*s.W+tx],best=null;for(let [x,y] of [[tx-1,ty],[tx+1,ty],[tx,ty-1],[tx,ty+1]]){let dd=f.distances[y*s.W+x],p={x:x*32+16,y:y*32+16};if(dd>=0&&(d<0||dd<d)&&walkable(p.x,p.y,5)){d=dd;best=p}}return best||player}
+function enemyHazard(x,y,r,delay,life,damage,color,type){hazards.push({x,y,r,delay,totalDelay:delay,life,damage,color,type,tick:0,hit:false})}
+function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3;face(e,dx,dy);
+ let range=d.attack==='melee'?(boss?60:42):d.attack==='charge'?94:d.attack==='ranged'?165:boss?78:60;
+ let wind=d.attack==='melee'?.43:d.attack==='ranged'?.48:d.attack==='charge'?.56:.65;
+ e.wind=wind;e.intent={aim,range,kind:d.attack,time:wind,x:player.x,y:player.y};e.cd=wind+(boss?1.15:1.0)+Math.random()*.35;
+ if(d.attack==='ranged'){if(boss){enemyHazard(player.x,player.y,39,.84,.26,e.damage*1.45,'#c778dd','blast');enemyHazard(player.x+38,player.y-26,31,1.06,.23,e.damage*1.32,'#ca7bcf','blast')}}
+ else if(d.attack!=='melee'&&d.attack!=='charge'){
+ let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
+ let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,.78,d.attack==='poison'?2.7:.28,e.damage*(boss?1.55:1.38),color,d.attack);
+ if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,1.08,.26,e.damage*1.34,'#df775d','blast')
+ }}
+function updateEnemies(dt){
+ let origin=scene;for(let e of origin.enemies){if(scene!==origin||paused)break;if(e.dead)continue;e.flash=Math.max(0,(e.flash||0)-dt);e.cd=Math.max(0,(e.cd||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.hitDelay=Math.max(0,(e.hitDelay||0)-dt);let d=ENEMIES[e.type],distance=dist(e,player),canSee=distance<260&&lineClear(e,player);
+ if(canSee)e.aggro=true;if(distance>500){e.aggro=false;e.wind=0;e.intent=null}if(!e.aggro)continue;
+ if(e.stun>0){e.wind=0;e.intent=null;e.charge=null;continue}
+ if(e.charge){let c=e.charge,step=Math.min(dt,c.left)*235;let ox=e.x,oy=e.y;for(let n=Math.max(1,Math.ceil(step/4)),i=0;i<n;i++)move(e,c.aim.x*step/n,c.aim.y*step/n,7);c.left-=dt;e.phase+=dt*11;if(!c.hit&&dist(e,player)<22){c.hit=true;damagePlayer(e.damage*1.28)}if(c.left<=0||Math.hypot(e.x-ox,e.y-oy)<.1)e.charge=null;continue}
+ if(e.wind>0&&e.intent){e.wind-=dt;if(e.wind<=0){let a=e.intent;e.intent=null;if(a.kind==='melee'&&inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage);else if(a.kind==='ranged')launchBolt(e,a.aim,d.tier===3?200:170,220,e.damage*(d.tier===3?1.22:1),'#ed997c',true);else if(a.kind==='charge')e.charge={aim:a.aim,left:.36,hit:false};}continue}
+ if(e.hitDelay>0)continue;
+ let desired=d.attack==='ranged'?115:d.attack==='charge'?76:d.tier===3?47:d.attack==='melee'?28:46,attackRange=d.attack==='ranged'?160:d.attack==='charge'?94:d.tier===3?77:d.attack==='melee'?40:59;
+ if((distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(66+Math.min(30,player.floor*1.7))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
+ for(let o of origin.enemies){if(o===e||o.dead)continue;let dd2=dist(o,e);if(dd2<19&&dd2>.001)move(e,(e.x-o.x)/dd2*dt*24,(e.y-o.y)/dd2*dt*24,6)}
+ }
+ if(canSee&&distance<=attackRange&&e.cd<=0)planEnemy(e,d)
+ }}
+function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||scene!==origin)break;if(h.delay>0){h.delay-=dt;if(h.delay<=0)burst(h.x,h.y,h.color,12);continue}
+ h.life-=dt;h.tick=(h.tick||0)-dt;
+ if(h.type==='poison'){if(h.tick<=0&&dist(h,player)<h.r){damagePlayer(h.damage*.58);h.tick=.65}}
+ else if(!h.hit&&dist(h,player)<h.r){h.hit=true;damagePlayer(h.damage)}
+ }if(scene===origin)hazards=hazards.filter(h=>h.life>0)}
+function updateCompanion(dt){
+ pet.cd-=dt;let foe=nearestEnemy(140,player),missed=scene.loot.filter(l=>dist(l,player)<150&&lineClear(player,l)&&walkable(l.x,l.y,3)&&!(l.type==='gear'&&player.bag.length>=96)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];let target=missed||foe||{x:player.x-21,y:player.y+10};if(pet.id!=='raven'&&!lineClear(pet,target))target=routeToHero(pet);let d=dist(pet,target);if(d>(foe&&!missed?pet.range*.7:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);let step=pet.speed*dt;if(pet.id==='raven'){pet.x+=dx/d*Math.min(step,d);pet.y+=dy/d*Math.min(step,d)}else move(pet,dx/d*step,dy/d*step,4);pet.phase+=dt*10}
+ if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&pet.id!=='raven')){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y}
+ if(current==='dungeon'&&foe&&pet.cd<=0&&dist(pet,foe)<pet.range&&lineClear(pet,foe)&&lineClear(player,foe)){pet.cd=1.45;let dmg=pet.damage*.68*(1+(player.level-1)*.065)*(pet.id==='panther'&&Math.random()<.25?1.45:1);damageEnemy(foe,dmg,'#bbd5a8')}
+}
+// Loot is deposited on legal ground, including drops from old saved runs.
+function lootSpot(x,y,fallback){if(walkable(x,y,5))return {x,y};let best=null,sc=Infinity;for(let r=1;r<=6;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;let a=x+dx*12,b=y+dy*12;if(!walkable(a,b,5))continue;let v=Math.hypot(a-x,b-y)+(fallback?Math.hypot(a-fallback.x,b-fallback.y)*.20:0);if(v<sc){sc=v;best={x:a,y:b}}}if(best)return best}return fallback&&walkable(fallback.x,fallback.y,5)?{x:fallback.x,y:fallback.y}:{...scene.start}}
+function repairLoot(){if(!scene)return;for(let l of scene.loot){if(!walkable(l.x,l.y,5)){let p=lootSpot(l.x,l.y,player||scene.start);l.x=p.x;l.y=p.y;}}}
+// Direct touch handlers intentionally coexist with the independent walking pad.
+// Releasing an action finger never resets the walking finger.
+function bindAction(id,down,up=()=>{}){let b=document.getElementById(id),held=null,release=()=>{if(held===null)return;held=null;up()};b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&typeof TouchEvent!=='undefined')return;e.preventDefault();if(held!==null)return;held=e.pointerId;try{b.setPointerCapture(e.pointerId)}catch(_){}down()});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{if(held===e.pointerId)release()});
+ b.addEventListener('touchstart',e=>{e.preventDefault();if(held===null&&e.changedTouches.length){held='t'+e.changedTouches[0].identifier;down()}},{passive:false});for(let ev of ['touchend','touchcancel'])b.addEventListener(ev,e=>{e.preventDefault();if(Array.from(e.changedTouches).some(t=>'t'+t.identifier===held))release()},{passive:false});
+ b.addEventListener('click',e=>{if(e.detail===0&&held===null){down();up()}});window.addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
+}
