@@ -1,25 +1,36 @@
-# Deephearth v1.2 — The Great Inn
+# Deephearth v1.3 — Steady Footsteps
 
-An original, dependency-free, top-down fantasy pixel-art dungeon crawler for GitHub Pages.
-The v1.2 expansion rebuilds the shared Hearth around an architectural plan instead of an
-open box of grid-arranged collectibles. All new character and furniture artwork was
-generated as original game sprites, keyed, scaled, and integrated into the renderer.
-The supplied reference images inform broad art direction only; none of their actual
-artwork, characters, furnishings, or game maps is copied.
+A focused movement, character scale, cloak, and mobile input update for the original
+top-down fantasy pixel-art dungeon crawler. Existing v1.2 gameplay, Hearth architecture,
+decor collection, progression, and save format remain intact.
 
-## Update an existing GitHub Pages repository
+## Install the update
 
-1. In Deephearth, export your JSON save first as a backup.
-2. Extract **Deephearth-v1.2-update-only.zip**.
-3. Upload every extracted file to the existing repository root and replace any matching
-   filenames. The three new files `inn-assets.js`, `inn-art.js` and `inn.js` are required.
-4. Commit and reload the published GitHub Pages website after deployment. Do not delete
-   the old `art.js`, `art-overhaul.js`, `icon.svg`, or `.nojekyll` files.
+1. Export your existing JSON save as a backup.
+2. Extract **Deephearth-v1.3-update-only.zip** into your existing v1.2 repository.
+3. Upload every extracted file to the repository root, replacing matching files.
+   Both new files, `motion-assets.js` and `motion-art.js`, are required.
+4. Commit, wait for GitHub Pages deployment, and reload the site.
 
-For a new repository use the complete `Deephearth-v1.2.zip`; upload all extracted files
-to the repository root and enable GitHub Pages for your main branch/root.
+For a fresh install, extract the full **Deephearth-v1.3.zip** into the repository root.
 
-## What changed
+## v1.3 changes
+
+- Characters are now approximately 32–35 pixels tall instead of 55–61 pixels.
+- Eight distinct walking frames per facing, anchored at the feet, with steady head,
+  torso, armor and weapon positions and alternating footsteps.
+- Walk animation follows actual displacement, rests on release or blocked movement,
+  limits extreme animation rates and avoids rapid facing changes around diagonals.
+- Cloaks are attached beneath the shoulders, with rear/side silhouettes that move
+  with the character. The existing cloak toggle is preserved.
+- Suppresses game-surface text selection, long-press callouts and drag behavior;
+  touch tracking handles release, cancellation and additional fingers.
+- Validated atlas frames, simulated touch/mouse movement and cancellation, and
+  existing game regression tests. Physical iPhone Safari has not been tested.
+
+## Retained v1.2 — The Great Inn
+
+### Hearth expansion
 
 - 88 × 67 tile Hearth with 17 accessible rooms, wall dividers, passage openings, solid
   stone and timber architecture, a fireplace recess, coordinated hearth seating,
@@ -40,8 +51,7 @@ to the repository root and enable GitHub Pages for your main branch/root.
   not loot containers.
 - All seven dwarves receive original detailed, compact, shaded pixel-art sprites.
   Separate idle, stride and attack artwork is provided for south, east, and north,
-  with west mirrored from east. The walking cycle alternates idle and stride;
-  the independently drawn cloak layer remains toggleable. This is a 32-bit-inspired
+  with west mirrored from east. v1.3 replaces the earlier two-pose walk loop with the new gait and cloak artwork. This is a 32-bit-inspired
   visual style, not a change to the browser game engine.
 - Two original furniture atlases (32 detailed shapes) complement the prior procedural
   assets, with additional wall-mounted textiles, decorative shelves and rugs.
