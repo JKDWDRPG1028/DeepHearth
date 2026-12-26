@@ -1,25 +1,35 @@
-# Deephearth v1.4 — Into the Dark
+# Deephearth v1.4.1 — Free Aim
 
-A focused combat, controls, loot, inventory and dungeon atmosphere overhaul for
-the original browser-based dwarven RPG. Compatible with v1.3 saves.
+A small automatic-targeting update for the original browser-based dwarven RPG,
+following v1.4 Into the Dark. Compatible with existing v1.4 and v1.3 saves.
 
 ## Updating your existing GitHub Pages game
 
 1. Export your JSON save from the game menu first, as a backup.
-2. Extract **Deephearth-v1.4-update-only.zip** and upload every file inside it
+2. Extract **Deephearth-v1.4.1-update-only.zip** and upload every file inside it
    to the existing GitHub repository root. Replace matching files.
-3. The three new scripts **combat.js**, **depth-art.js**, and **inventory.js**
-   are required. Do not delete the other v1.3 files.
+3. This is a small patch for an existing v1.4 installation. Replace all four
+   files in the update archive, and leave all other game files intact.
 4. Commit your files, wait for Pages to deploy, then reload the game.
 
-For a new install, extract **Deephearth-v1.4.zip** and upload everything in it.
+For a new install, extract **Deephearth-v1.4.1.zip** and upload everything in it.
+
+## v1.4.1 — Free-aim combat
+
+- Basic attacks automatically target the closest living, reachable enemy in any
+  direction, even while walking away. The character turns to strike or shoot.
+- Target direction is refreshed at contact so moving during windup doesn't
+  cause needless misses. If there is no reachable enemy, the attack follows
+  the previous aim or movement direction. Melee cleaves keep their existing
+  directional arcs and hit caps; projectiles remain straight-flying and dodgeable.
+- No changes to attack range, damage, cooldowns, enemy AI, loot, or saves.
 
 ## Combat and touch controls
 
 - Basic attacks have a brief windup, a contact window and recovery. Ranged
   attacks travel in a fixed direction and can miss; melee strikes use a forward
-  arc and can cleave nearby targets. Moving input guides targeting; when standing
-  still the hero aims toward a nearby unobstructed enemy.
+  arc and can cleave nearby targets. Automatic 360-degree target
+  acquisition aims at nearby unobstructed enemies, even while moving.
 - Enemies deal roughly double the previous raw damage, have somewhat higher HP,
   approach faster, and use locked directional windups, real ranged bolts,
   charging attacks and dangerous ground effects. Attack warnings remain
@@ -67,6 +77,11 @@ generator and warm structured Hearth are retained. The visuals and code are
 original and do not reproduce Pocket Rogues artwork, layout or assets.
 
 ## Verification
+
+The v1.4.1 patch passed 448 direction/movement combinations across all seven
+classes, contact-time reacquisition, reach and wall checks, and projectile
+dodging in a simulated JavaScript runtime. Physical iPhone testing remains pending.
+
 
 The game scripts were syntax checked and loaded together with a simulated DOM
 and a real Canvas renderer. Tests checked two-finger dash input, progressive

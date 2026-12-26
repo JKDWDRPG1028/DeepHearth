@@ -16,17 +16,23 @@ function resetCombat(){strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFla
 function impact(n){shake=Math.max(shake,n)}
 function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
 function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}
+// The joystick is for movement, not a restriction on combat targeting.
+// All seven classes acquire enemies through 360 degrees, with no cone gate.
+// The swing itself still cleaves only in the chosen attack direction.
+function aimAtEnemy(enemy,fallback){if(!enemy)return fallback;let dx=enemy.x-player.x,dy=enemy.y-player.y,d=Math.hypot(dx,dy);return d>.001?{x:dx/d,y:dy/d}:fallback}
 function aimAttack(range){
- let input=inputVector(),m=Math.hypot(input.x,input.y),aim=m>.15?{x:input.x/m,y:input.y/m}:direction(player.dir);
- let targets=scene.enemies.filter(e=>!e.dead&&dist(e,player)<=range&&lineClear(player,e));
- let candidate=targets.map(e=>{let d=dist(e,player)||1,dot=((e.x-player.x)*aim.x+(e.y-player.y)*aim.y)/d;return {e,d,dot,score:d+(1-dot)*range*.55}}).filter(t=>m<=.15||t.dot>.30).sort((a,b)=>a.score-b.score)[0];
- if(candidate){let e=candidate.e,d=candidate.d;return {x:(e.x-player.x)/d,y:(e.y-player.y)/d}}
- return aim;
+ let input=inputVector(),m=Math.hypot(input.x,input.y),fallback=m>.15?{x:input.x/m,y:input.y/m}:direction(player.dir);
+ return aimAtEnemy(nearestEnemy(range),fallback)
 }
 function inArc(origin,target,aim,r,cos=.12){let d=dist(origin,target);return d<r&&(d<5||((target.x-origin.x)*aim.x+(target.y-origin.y)*aim.y)/d>=cos)&&lineClear(origin,target)}
 function resolveAttack(a){
  if(current!=='dungeon'||paused)return;
  const dmg=a.damage*(a.crit?1.75:1),r=cl.range+8;
+ // Reacquire at contact, not just at windup: the hero and enemy may have
+ // moved during the attack. In-range unobstructed targets take priority,
+ // even when the joystick is held in the opposite direction.
+ let target=nearestEnemy(a.ranged?cl.range+14:r-.001);
+ a.aim=aimAtEnemy(target,a.aim);face(player,a.aim.x,a.aim.y);
  if(a.ranged){launchBolt(player,a.aim,cl.id==='archer'?365:300,r+15,dmg,cl.id==='archer'?'#f0cea0':'#9cceff',false,a.crit);burst(player.x+a.aim.x*8,player.y+a.aim.y*8-10,'#e3d7bb',3)}
  else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64);damageEnemy(e,damage,'#ddd0b1',a.crit);if(buff.fury>0)player.hp=Math.min(stat().hp,player.hp+damage*.085);if(ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
  attackFlash=Math.max(attackFlash,.16)
