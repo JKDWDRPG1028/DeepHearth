@@ -7,8 +7,8 @@ function rollGearRarity(find=0,source=0){
  for(let i=0;i<weights.length;i++){n-=weights[i];if(n<=0)return i}return 0;
 }
 let strike=null,dash=null,dashTrail=[],lastSwing=null,hurtFlash=0,shake=0,combatUpdating=false,pathfield=null,lightMask=null,lastReveal=-1;
-function enemyStats(e,floor){let armored=['golem','beetle','skeleton','dwarf'].includes(e.shape),mystic=['wisp','hood','imp'].includes(e.shape);return {hp:Math.round((52+14.4*floor+.32*Math.pow(floor,1.35))*e.hp),damage:(18.4+floor*4.4+.20*Math.pow(floor,1.2))*e.damage,armor:(armored?11:5)+e.tier*4+floor*2.6,magicResist:(mystic?15:5)+e.tier*3+floor*1.5}}
-function upgradeEnemy(e){let d=ENEMIES[e.type];if(!d)return;if(e.balance!==15){let ratio=e.dead?0:clamp(e.hp/Math.max(1,e.max),0,1),st=enemyStats(d,e.level||1);e.max=st.hp;e.hp=e.dead?0:Math.max(1,Math.round(st.hp*ratio));e.damage=st.damage;e.armor=st.armor;e.magicResist=st.magicResist;e.balance=15}
+function enemyStats(e,floor){let armored=['golem','beetle','skeleton','dwarf'].includes(e.shape),mystic=['wisp','hood','imp'].includes(e.shape);return {hp:Math.round((52+15.5*floor+.54*Math.pow(floor,1.37))*e.hp),damage:(18.4+floor*4.75+.28*Math.pow(floor,1.25))*e.damage,armor:(armored?11:5)+e.tier*4+floor*2.6,magicResist:(mystic?15:5)+e.tier*3+floor*1.5}}
+function upgradeEnemy(e){let d=ENEMIES[e.type];if(!d)return;if(e.balance!==17){let ratio=e.dead?0:clamp(e.hp/Math.max(1,e.max),0,1),st=enemyStats(d,e.level||1);e.max=st.hp;e.hp=e.dead?0:Math.max(1,Math.round(st.hp*ratio));e.damage=st.damage;e.armor=st.armor;e.magicResist=st.magicResist;e.balance=17}
  // Every loaded floor starts without stale, unrendered attack telegraphs.
  e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false
 }
@@ -58,27 +58,27 @@ function buildField(){let s=scene,px=Math.floor(player.x/32),py=Math.floor(playe
 function routeToHero(e){let s=scene,f=buildField(),tx=Math.floor(e.x/32),ty=Math.floor(e.y/32),d=f.distances[ty*s.W+tx],best=null;for(let [x,y] of [[tx-1,ty],[tx+1,ty],[tx,ty-1],[tx,ty+1]]){let dd=f.distances[y*s.W+x],p={x:x*32+16,y:y*32+16};if(dd>=0&&(d<0||dd<d)&&walkable(p.x,p.y,5)){d=dd;best=p}}return best||player}
 function enemyHazard(x,y,r,delay,life,damage,color,type,school='physical',level=player.floor){hazards.push({x,y,r,delay,totalDelay:delay,life,damage,color,type,school,level,tick:0,hit:false})}
 function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3;face(e,dx,dy);
- let range=d.attack==='melee'?(boss?60:42):d.attack==='charge'?94:d.attack==='ranged'?165:boss?78:60;
- let wind=d.attack==='melee'?.43:d.attack==='ranged'?.48:d.attack==='charge'?.56:.65;
- e.wind=wind;e.intent={aim,range,kind:d.attack,time:wind,x:player.x,y:player.y};e.cd=wind+(boss?1.15:1.0)+Math.random()*.35;
- if(d.attack==='ranged'){if(boss){enemyHazard(player.x,player.y,39,.84,.26,e.damage*1.66,'#c778dd','blast',enemySchool(d),e.level);enemyHazard(player.x+38,player.y-26,31,1.06,.23,e.damage*1.52,'#ca7bcf','blast',enemySchool(d),e.level)}}
- else if(d.attack!=='melee'&&d.attack!=='charge'){
+ let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
+ let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?.65:kind==='charge'?.76:.85;
+ let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(boss?1.15:1.0)+Math.random()*.35;
+ if(kind==='pressure'){enemyHazard(player.x,player.y,43,1.0,.28,e.damage*1.55,'#c778dd','blast',enemySchool(d),e.level)}else if(kind==='ranged'){if(boss){enemyHazard(player.x,player.y,39,.84,.26,e.damage*1.66,'#c778dd','blast',enemySchool(d),e.level);enemyHazard(player.x+38,player.y-26,31,1.06,.23,e.damage*1.52,'#ca7bcf','blast',enemySchool(d),e.level)}}
+ else if(!['melee','charge','heal'].includes(kind)){
  let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
- let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,.78,d.attack==='poison'?2.7:.28,e.damage*(boss?1.80:1.55),color,d.attack,enemySchool(d),e.level);
+ let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,wind+.13,d.attack==='poison'?2.7:.28,e.damage*(boss?1.80:1.55),color,d.attack,enemySchool(d),e.level);
  if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,1.08,.26,e.damage*1.54,'#df775d','blast',enemySchool(d),e.level)
- }}
+ }for(let h of hazards.slice(hazardStart))h.caster=e.id;}
 function updateEnemies(dt){
  let origin=scene;for(let e of origin.enemies){if(scene!==origin||paused)break;if(e.dead)continue;e.flash=Math.max(0,(e.flash||0)-dt);e.cd=Math.max(0,(e.cd||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.hitDelay=Math.max(0,(e.hitDelay||0)-dt);let d=ENEMIES[e.type],distance=dist(e,player),canSee=distance<260&&lineClear(e,player);
- if(canSee)e.aggro=true;if(distance>500){e.aggro=false;e.wind=0;e.intent=null}if(!e.aggro)continue;
- if(e.stun>0){e.wind=0;e.intent=null;e.charge=null;continue}
+ e.healWait=Math.max(0,(e.healWait||0)-dt);let home={x:e.originX,y:e.originY};if(e.aggro&&(distance>410||dist(e,home)>500)){e.aggro=false;e.hp=e.max;e.x=home.x;e.y=home.y;interruptEnemy(e);e.charge=null;e.cd=1.1;hazards=hazards.filter(h=>h.caster!==e.id);continue}if(canSee&&distance<220){if(!e.aggro&&d.tier<3){for(let ally of origin.enemies)if(!ally.dead&&ally!==e&&dist(e,ally)<65&&lineClear(e,ally))ally.aggro=true}e.aggro=true}if(!e.aggro){if(d.tier<3&&e.id.endsWith('0')){let t=clock*.38+(e.originX%37);let goal={x:home.x+Math.cos(t)*21,y:home.y+Math.sin(t)*21},dx=goal.x-e.x,dy=goal.y-e.y,n=Math.hypot(dx,dy);if(n>2){let step=Math.min(n,22*dt);move(e,dx/n*step,dy/n*step,7);faceMotion(e,dx,dy);e.phase+=dt*3}}continue}
+ if(e.stun>0){interruptEnemy(e);e.charge=null;continue}
  if(e.charge){let c=e.charge,step=Math.min(dt,c.left)*235;let ox=e.x,oy=e.y;for(let n=Math.max(1,Math.ceil(step/4)),i=0;i<n;i++)move(e,c.aim.x*step/n,c.aim.y*step/n,7);c.left-=dt;e.phase+=dt*11;if(!c.hit&&dist(e,player)<22){c.hit=true;damagePlayer(e.damage*1.38,enemySchool(d),'melee',e.level)}if(c.left<=0||Math.hypot(e.x-ox,e.y-oy)<.1)e.charge=null;continue}
- if(e.wind>0&&e.intent){e.wind-=dt;if(e.wind<=0){let a=e.intent;e.intent=null;if(a.kind==='melee'&&inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage,enemySchool(d),'melee',e.level);else if(a.kind==='ranged')launchBolt(e,a.aim,d.tier===3?200:170,220,e.damage*(d.tier===3?1.22:1),'#ed997c',true,false,enemySchool(d),e.level);else if(a.kind==='charge')e.charge={aim:a.aim,left:.36,hit:false};}continue}
+ if(e.wind>0&&e.intent){e.wind-=dt;if(e.wind<=0){let a=e.intent;e.intent=null;if(a.kind==='melee'&&inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage,enemySchool(d),'melee',e.level);else if(a.kind==='ranged')launchBolt(e,a.aim,d.tier===3?200:170,220,e.damage*(d.tier===3?1.22:1),'#ed997c',true,false,enemySchool(d),e.level);else if(a.kind==='charge')e.charge={aim:a.aim,left:d.tier===3?.66:.48,hit:false};else if(a.kind==='heal'){let ally=origin.enemies.find(o=>o.id===a.ally&&!o.dead);if(ally&&dist(e,ally)<130&&lineClear(e,ally)){ally.hp=Math.min(ally.max,ally.hp+ally.max*.16);addFloat(ally.x,ally.y-30,'Mended','#94d9a5')}}}continue}
  if(e.hitDelay>0)continue;
- let desired=d.attack==='ranged'?115:d.attack==='charge'?76:d.tier===3?47:d.attack==='melee'?28:46,attackRange=d.attack==='ranged'?160:d.attack==='charge'?94:d.tier===3?77:d.attack==='melee'?40:59;
- if((distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(66+Math.min(30,player.floor*1.7))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
+ let desired=d.attack==='ranged'?115:d.attack==='charge'?76:d.tier===3?47:d.attack==='melee'?28:46,attackRange=d.tier===3?180:d.attack==='ranged'?176:d.attack==='charge'?112:d.attack==='melee'?40:59;
+ if((distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(69+Math.min(42,player.floor*1.8))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
  for(let o of origin.enemies){if(o===e||o.dead)continue;let dd2=dist(o,e);if(dd2<19&&dd2>.001)move(e,(e.x-o.x)/dd2*dt*24,(e.y-o.y)/dd2*dt*24,6)}
  }
- if(canSee&&distance<=attackRange&&e.cd<=0)planEnemy(e,d)
+ if(canSee&&distance<=attackRange&&e.cd<=0&&(d.tier!==3||distance>90||distance<=(d.attack==='ranged'?165:d.attack==='charge'?94:77)))planEnemy(e,d)
  }}
 function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||scene!==origin)break;if(h.delay>0){h.delay-=dt;if(h.delay<=0)burst(h.x,h.y,h.color,12);continue}
  h.life-=dt;h.tick=(h.tick||0)-dt;
@@ -88,7 +88,7 @@ function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||sce
 function updateCompanion(dt){
  if(!pet)return;pet.cd-=dt;let st=stat(),foe=current==='dungeon'?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};if(pet.id!=='raven'&&!lineClear(pet,target))target=routeToHero(pet);let d=dist(pet,target);if(d>(foe?pet.range*.7:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);let step=pet.speed*(1+Math.min(100,st.petSpeed)/100)*dt;if(pet.id==='raven'){pet.x+=dx/d*Math.min(step,d);pet.y+=dy/d*Math.min(step,d)}else move(pet,dx/d*step,dy/d*step,4);pet.phase+=dt*10}
  if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&pet.id!=='raven')){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y}
- if(current==='dungeon'&&foe&&pet.cd<=0&&dist(pet,foe)<pet.range&&lineClear(pet,foe)&&lineClear(player,foe)){pet.cd=1.55;let dmg=pet.damage*.58*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100)*(pet.id==='panther'&&Math.random()<.25?1.45:1);damageEnemy(foe,outgoingMitigation(foe,dmg,'physical',0),'#bbd5a8')}
+ if(current==='dungeon'&&foe&&pet.cd<=0&&dist(pet,foe)<pet.range&&lineClear(pet,foe)&&lineClear(player,foe)){pet.cd=1.55;let dmg=pet.damage*.58*(buff.pack>0?1.35:1)*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100)*(pet.id==='panther'&&Math.random()<.25?1.45:1);damageEnemy(foe,outgoingMitigation(foe,dmg,'physical',0),'#bbd5a8')}
 }
 // Loot is deposited on legal ground, including drops from old saved runs.
 function lootSpot(x,y,fallback){if(walkable(x,y,5))return {x,y};let best=null,sc=Infinity;for(let r=1;r<=6;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;let a=x+dx*12,b=y+dy*12;if(!walkable(a,b,5))continue;let v=Math.hypot(a-x,b-y)+(fallback?Math.hypot(a-fallback.x,b-fallback.y)*.20:0);if(v<sc){sc=v;best={x:a,y:b}}}if(best)return best}return fallback&&walkable(fallback.x,fallback.y,5)?{x:fallback.x,y:fallback.y}:{...scene.start}}

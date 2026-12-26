@@ -50,10 +50,10 @@ function gatherNode(p,now=Date.now()){
  // Timers are wall-clock-based and shared across dwarves. One charge per node,
  // including during offline time; no inventory accrual or repeated reroll.
  save.home.grounds.nodes[p.id]=now+NODE_TIMERS[p.node];
- let grade=rollMatGrade(p.node==='pond'?Math.min(.25,stat().fishFortune/400):0),id=p.node==='herb'?p.ingredient:p.node==='ore'?'ore':'fish';
+ let profession=p.node==='pond'?'fishing':p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85+(p.node==='pond'?Math.min(.25,stat().fishFortune/400):0)),id=p.node==='herb'?p.ingredient:p.node==='ore'?'ore':'fish';
  if(p.node==='pond'){player.bait--;player.stats.fish++;if(Math.random()<.18){persist();notify('The fish escaped. Pond needs time to rest.');return true}}
  addMat(id,grade);let msg=matLabel(id,grade);
- if(p.node==='ore'&&Math.random()<.18){let r=rollMatGrade();addMat('gem',r);msg+=' + '+matLabel('gem',r)}
+ if(p.node==='ore'&&Math.random()<.18){let r=rollMatGrade(skillLevel('mining')/85);addMat('gem',r);msg+=' + '+matLabel('gem',r)}
  if(p.node==='herb'&&Math.random()<.13){let r=rollMatGrade();addMat('seed',r);msg+=' + '+matLabel('seed',r)}
  burst(p.x,p.y-6,MATERIAL_GRADES[grade][1],12);notify(msg,4);log(msg);persist();return true
 }
@@ -63,7 +63,7 @@ function plantPlot(p,grade,now=Date.now()){
 }
 function harvestPlot(p,now=Date.now()){
  let plot=plotState(p);if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||!plot||plot.ready>now)return false;
- addMat('grain',plot.grade);delete save.home.grounds.plots[p.id];persist();notify('Harvested '+matLabel('grain',plot.grade));burst(p.x,p.y-5,MATERIAL_GRADES[plot.grade][1],10);return true
+ addMat('grain',plot.grade);trainProf('farming',2);delete save.home.grounds.plots[p.id];persist();notify('Harvested '+matLabel('grain',plot.grade));burst(p.x,p.y-5,MATERIAL_GRADES[plot.grade][1],10);return true
 }
 function plotPanel(p){
  let plot=plotState(p),html=header(p.name)+'<div class="profession-banner">'+(plot?'<b>'+esc(matLabel('grain',plot.grade))+'</b><small>'+(plot.ready>Date.now()?'Growing · '+formatWait(plot.ready-Date.now()):'Ready to harvest')+'</small>':'<b>Empty tilled plot</b><small>Plant one seed. Harvest one barley ingredient of the same grade after it matures.</small>')+'</div>';

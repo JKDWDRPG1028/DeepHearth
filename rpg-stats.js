@@ -30,8 +30,8 @@ function usesMana(c=cl){return MANA_CLASSES.has(c.id)}
 function shieldEquipped(){return cl.id==='templar'&&!!player.gear['Off-hand']}
 function statFor(c,p){
  const l=Math.max(1,p.level||1),n=l-1,growth=1+n*.045,base=ATTR_BASE[c.id],mag=MANA_CLASSES.has(c.id),parry=PARRY_CLASSES.has(c.id),shield=c.id==='templar'&&!!p.gear['Off-hand'];
- let bonus={},mods=p.mods||{};for(let it of Object.values(p.gear||{})){if(!it||!it.stats)continue;for(let [k,v] of Object.entries(it.stats))if(Number.isFinite(v))bonus[k]=(bonus[k]||0)+v}
- const b=k=>bonus[k]||0,m=k=>Number.isFinite(mods[k])?mods[k]:0,flat=(k,v)=>Math.max(0,(v+b(k))*(1+m(k)/100)),pct=(k,v=0)=>Math.max(0,v+b(k)+m(k));
+ let bonus={},mods=p.mods||{};for(let it of Object.values(p.gear||{})){if(!it||!it.stats)continue;for(let [k,v] of Object.entries(it.stats))if(Number.isFinite(v))bonus[k]=(bonus[k]||0)+v*(itemCondition(it)===0?.5:1)}
+ const b=k=>(bonus[k]||0)/(PERCENT_STATS.has(k)?1+Math.max(0,l-20)*.018:1),m=k=>Number.isFinite(mods[k])?mods[k]:0,flat=(k,v)=>Math.max(0,(v+b(k))*(1+m(k)/100)),pct=(k,v=0)=>Math.max(0,v+b(k)+m(k));
  const s={};PRIMARY.forEach((k,i)=>s[k]=flat(k,base[i]+(i===3&&!mag?0:n*[.28,.28,.33,.34,.24][i])));
  let str=s.strength-base[0],agi=s.agility-base[1],sta=s.stamina-base[2],intel=s.intellect-base[3],spi=s.spirit-base[4];
  let finesse=c.id==='archer'||c.id==='rogue';
@@ -54,10 +54,10 @@ function statFor(c,p){
  s.regen=flat('regen',.16+spi*.035);s.maxEnergy=Math.round(flat('maxEnergy',100));s.energy=flat('energy',4.1);
  s.mana=mag?Math.round(flat('mana',100+intel*2.0)):0;
  s.manaRegen=mag?flat('manaRegen',1.45+spi*.12):0;s.mana5=mag?flat('mana5',2):0;
- s.speed=flat('speed',c.speed);s.dodge=flat('dodge',54);
+ s.speed=Math.min(c.speed*1.48,flat('speed',c.speed));s.dodge=Math.min(112,flat('dodge',54));
  for(let k of ['find','goldFind','fishFortune','petPower','petSpeed','cooldown','attack','resist','armorPen','lifeSteal','power1','power2','power3','skillcd1','skillcd2','skillcd3',...RES_KEYS])s[k]=pct(k);
  for(let [k,cap] of Object.entries({find:175,goldFind:300,fishFortune:100,petPower:250,petSpeed:100,cooldown:150,attack:150,resist:42,armorPen:75,lifeSteal:20,power3:75,...Object.fromEntries(RES_KEYS.map(k=>[k,60]))}))s[k]=Math.min(cap,s[k]);
- return s
+ for(let i=0;i<REGIONS.length;i++){let count=setCount(p,i);if(count>=2)s.resist=Math.min(42,s.resist+2);if(count>=3){s.physicalDamage*=1.03;s.magicDamage*=1.03;s.damage*=1.03}}return s
 }
 function resourceKey(){return usesMana()?'mana':'energy'}
 function resourceMax(st,k=resourceKey()){return k==='mana'?st.mana:st.maxEnergy}
@@ -154,7 +154,7 @@ function survivalAbility(){
  if(cl.id==='templar'){let gain=healHero((st.hp*.035+st.healPower*.55)*survivalPotency);if(gain>.1)addFloat(player.x,player.y-32,'+'+Math.round(gain),'#91e5a6')}
  if(cl.id==='sorcerer')survivalBarrier=Math.min(st.hp*.65,(st.hp*.30+st.healPower*.6)*survivalPotency);
  if(cl.id==='knight')for(let e of scene.enemies){if(!e.dead&&dist(player,e)<100&&lineClear(player,e))e.slow=Math.max(e.slow||0,4.5)}
- burst(player.x,player.y-12,({berserker:'#e78a67',archer:'#a3d9ad',templar:'#e4ca8b',rogue:'#c7a5df',sorcerer:'#7acde3',knight:'#d4c9aa',cleric:'#d2f3a5'})[cl.id],25);notify(s.name,2)
+ markCooldown(3);burst(player.x,player.y-12,({berserker:'#e78a67',archer:'#a3d9ad',templar:'#e4ca8b',rogue:'#c7a5df',sorcerer:'#7acde3',knight:'#d4c9aa',cleric:'#d2f3a5'})[cl.id],25);notify(s.name,2)
 }
 function tickSurvival(dt,st){if(!survivalActive()){survivalBarrier=0;return}if(cl.id==='cleric')player.hp=Math.min(st.hp,player.hp+(st.hp*.03+st.healPower*.15)*survivalPotency*dt)}
 function drawSurvivalAura(c){if(!survivalActive())return;let color=({berserker:'#ef925e',archer:'#92d6a6',templar:'#f4d889',rogue:'#c5a1e7',sorcerer:'#91dfff',knight:'#dec7a6',cleric:'#c9efa0'})[cl.id];c.save();c.globalAlpha=.70+.15*Math.sin(clock*8);c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(player.x,player.y-3,15,7,0,0,Math.PI*2);c.stroke();if(cl.id==='sorcerer'&&survivalBarrier>0){c.globalAlpha=.38;c.beginPath();c.ellipse(player.x,player.y-15,18,21,0,0,Math.PI*2);c.stroke()}c.restore()}
@@ -178,7 +178,7 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor)
  let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();v*=Math.max(.23,reduction);
  if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
- v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();return v
+ v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
 function isBeacon(l){return l.type==='gear'&&l.item&&l.item.rarity>=4}
 function drawLootBeacon(c,l){

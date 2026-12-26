@@ -24,12 +24,16 @@ function designInn(){
  room('Winter Garden','garden',60,55,24,10,true);
  room('Hearthside Retreat','hall',29,42,6,9);
  room('Relic Vault','trophy',51,42,6,9,true);
+ room('Alchemist’s Laboratory','workshop',29,55,13,10,true);
+ room('Jewelcrafter’s Workshop','workshop',44,55,13,10,true);
  // Three-tile aisles, connected by actual door openings and passage floors.
  hor(26,30,26);hor(55,60,26);ver(15,19,36);ver(15,19,48);hor(30,56,16,2);for(let x of [32,39,46,53])ver(14,16,x,2);
  ver(15,19,16,3,true);ver(34,38,16,3,true);ver(37,41,41,3,true);
  hor(34,37,45,2);hor(48,51,45,2,true);ver(15,19,70,3,true);
  ver(34,39,70,3,true);hor(60,83,36,2,true);for(let x of [62,70,79])ver(37,39,x,3,true);
  ver(50,55,70,3,true);hor(26,30,34,2);
+ ver(50,53,41,3,true);hor(34,51,53,2,true);ver(54,55,34,3,true);ver(54,55,49,3,true);
+ carve(49,38,2,1,true);
  // Exposed perimeter and room dividers are real solid masonry/timber.
  let base=map.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!base[y*W+x]&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>base[(y+b)*W+x+a]===1))map[y*W+x]=2;
  // Stone hearth recess, bedroom thresholds, and library reading alcoves.
@@ -49,6 +53,11 @@ function designInn(){
  // walls, windows, posts, built-in serving worktops and empty display shelving.
  add('fireplace',43,20.6,124,108,26,{id:'fire'});
  add('stairs',43,48.9,32,0,0,{id:'portal'});
+ add('gardenDoor',49.5,37.2,44,0,0,{id:'hallGroundsDoor',name:'Hearth grounds'});
+ add('workstation',35.5,58.2,66,62,21,{id:'alchemyStation',craft:'alchemy'});
+ add('workstation',50.5,58.2,66,62,21,{id:'jewelStation',craft:'jewel'});
+ for(let x of [31,40,46,55])add('window',x,55.18,40);
+ for(let x of [31.5,40,46.5,55])add('wallShelf',x,56.3,70,0,0,{w:66});
  for(let x of [33,53])add('window',x,19.18,43,0,0);
  for(let x of [11,16,22,25])add('window',x,19.15,42);
  for(let x of [62.5,67,75,81])add('window',x,19.2,42);
@@ -124,7 +133,21 @@ function designInn(){
  // one stable, context-appropriate slot, with no need to regenerate saves.
  for(const d of DECORS){if(!owned.has(d.id))continue;let a=slots[d.type]?.[d.variant];if(!a)continue;let {x,y,size,fw,fd,...extra}=a;add(d.type,x,y,size,fw,fd,{...extra,id:'f'+d.id,variant:d.variant,decor:d.id,homeDecor:true})}
  // Rescued craftspeople occupy accessible spaces at their own workstations.
- for(let i=0;i<CRAFTSMEN.length;i++){let a=CRAFTSMEN[i];if(save.home.craftsmen.includes(a.id)){add('craftsman',64.8+i*8,43.3,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true});let d=DECORS.find(q=>q.type==='table'&&q.variant===17+i);if(!owned.has(d.id)){let a=slots.table[17+i],{x,y,size,fw,fd,...ex}=a;add('table',x,y,size,fw,fd,ex)}}}
+ for(let i=0;i<CRAFTSMEN.length;i++){let a=CRAFTSMEN[i];if(save.home.craftsmen.includes(a.id)){if(i<3){add('craftsman',64.8+i*8,43.3,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true});let d=DECORS.find(q=>q.type==='table'&&q.variant===17+i);if(d&&!owned.has(d.id)){let a=slots.table[17+i],{x,y,size,fw,fd,...ex}=a;add('table',x,y,size,fw,fd,ex)}}else add('craftsman',i===3?37.2:52.2,59.5,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true})}}
+ // Rescue unlocks working equipment as well as the station. These are
+ // functional fixtures, not free rolls in the collectible furnishing system.
+ if(save.home.craftsmen.includes('alchemy')){
+  add('shelf',31.2,58.0,55,47,17,{visual:'shelfAlt'});add('cabinet',40.1,58.0,51,43,17,{visual:'pantry'});
+  add('rug',35.4,62.4,107,0,0,{w:111,h:79,ground:true,variant:4});
+  add('table',35.4,62.5,85,71,22,{visual:'desk'});add('chair',35.4,63.65,29,22,14,{visual:'armchair'});
+  add('plant',31.1,63.4,54,41,15,{visual:'ivyPlanter'});add('stove',40.0,63.3,58,46,22);
+ }
+ if(save.home.craftsmen.includes('jewel')){
+  add('cabinet',46.1,58.0,51,43,16,{visual:'pantry'});add('shelf',55.0,58.0,52,45,16,{visual:'shelfAlt'});
+  add('rug',50.5,62.4,112,0,0,{w:113,h:79,ground:true,variant:8});
+  add('table',50.5,62.5,85,71,22,{visual:'desk'});add('chair',50.5,63.65,29,22,14,{visual:'armchair'});
+  add('chest',46.1,63.2,49,42,16,{homeDecor:true});add('anvil',55.0,63.0,47,39,19);
+ }
  for(let r of rooms){let xx=r.x+r.w/2;for(let [x,y] of [[r.x+.62,r.y+.8],[r.x+r.w-.62,r.y+.8]])add('torch',x,y,26,0,0);if(r.w>=14){for(let x of [r.x+4,r.x+r.w-4])add('torch',x,r.y+r.h-1.0,26,0,0)}}
  return {W,H,map,floorStyle,props,rooms,architecture,enemies:[],loot:[],biome:0,start:{x:43*32,y:45.5*32},floor:0,seen:new Set(),home:true,bossDead:false,layoutVersion:3,slots};
 }

@@ -1,83 +1,152 @@
-# Deephearth v1.2 — The Great Inn
+# Deephearth v1.7 — Oaths of the Deep
 
-An original, dependency-free, top-down fantasy pixel-art dungeon crawler for GitHub Pages.
-The v1.2 expansion rebuilds the shared Hearth around an architectural plan instead of an
-open box of grid-arranged collectibles. All new character and furniture artwork was
-generated as original game sprites, keyed, scaled, and integrated into the renderer.
-The supplied reference images inform broad art direction only; none of their actual
-artwork, characters, furnishings, or game maps is copied.
+A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
+release preserves the v1.6 seven classes, three companions, 14 gear rarities,
+eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
+outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 
-## Update an existing GitHub Pages repository
+## Install on GitHub Pages
 
-1. In Deephearth, export your JSON save first as a backup.
-2. Extract **Deephearth-v1.2-update-only.zip**.
-3. Upload every extracted file to the existing repository root and replace any matching
-   filenames. The three new files `inn-assets.js`, `inn-art.js` and `inn.js` are required.
-4. Commit and reload the published GitHub Pages website after deployment. Do not delete
-   the old `art.js`, `art-overhaul.js`, `icon.svg`, or `.nojekyll` files.
+1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
+2. Extract **Deephearth-v1.7-Oaths-of-the-Deep-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.6 GitHub repository,
+   replacing files with the same names. The new saga.js script is required.
+3. Commit, wait for Pages deployment, and reload the game. If a cached old
+   version appears, close/reopen the page and refresh. The menu should say 1.7.
+4. A fresh installation can use the full ZIP instead. Extract the archive and
+   upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
-For a new repository use the complete `Deephearth-v1.2.zip`; upload all extracted files
-to the repository root and enable GitHub Pages for your main branch/root.
+The existing browser storage key and save version remain unchanged. v1.6 saves
+are migrated on load. Invalid/corrupted saves are blocked, not overwritten;
+export the original JSON and restore a valid backup or explicitly reset.
 
-## What changed
+## Start an expedition
 
-- 88 × 67 tile Hearth with 17 accessible rooms, wall dividers, passage openings, solid
-  stone and timber architecture, a fireplace recess, coordinated hearth seating,
-  a taproom with a fitted bar, separate kitchen/pantry, four guest chambers, library
-  reading alcoves, a saga gallery, three separate craftsmen's workshops, cellar,
-  arrival vestibule, retreat, vault, and a winter garden.
-- 372 available furnishing records (all previous 300 retained by ID, plus 72 new).
-  Discoveries populate meaningful reserved slots, not arbitrary rooms. Dining furniture
-  surrounds tables, books sit on shelves or desks, casks sit behind the bar, beds and
-  cabinets share guest rooms, crafting stations sit in their corresponding workshops.
-  The last five previous table records now have room-appropriate names and visuals.
-  Decorative records use a mix of original atlas silhouettes and stylistic variants;
-  they are not 372 independently painted unique sprites.
-- The starting longhouse is mostly bare: only the building, structural fixtures,
-  windows, lights, the fireplace, fitted counters, and display shelves are present.
-  Loose furnishings remain earned. Rescued craftsmen get functional workstations
-  even before their workbench discovery is found. Furnished home chests are permanent,
-  not loot containers.
-- All seven dwarves receive original detailed, compact, shaded pixel-art sprites.
-  Separate idle, stride and attack artwork is provided for south, east, and north,
-  with west mirrored from east. The walking cycle alternates idle and stride;
-  the independently drawn cloak layer remains toggleable. This is a 32-bit-inspired
-  visual style, not a change to the browser game engine.
-- Two original furniture atlases (32 detailed shapes) complement the prior procedural
-  assets, with additional wall-mounted textiles, decorative shelves and rugs.
-- Warm light, animated furnace glow, rich oak floors, masonry, door jambs, collision
-  footprints and depth-sort layering. Dungeon chest and furnishing-discovery artwork
-  also uses new assets, while v1.1 dungeon maps, enemy art and mechanics are retained.
+- Astrid Runevoice, the Saga Keeper, appears near the start of every dungeon
+  floor and in the Hearth arrival vestibule. Interact with her to accept quests.
+- Five regions each last six floors: Deepiron Warrens, Rootbound Hollows,
+  Frostbound Crypt, Embervault and Umbral Sanctum. The cycle repeats with
+  increasing depth. Regions have different enemy pools, guardians, colors,
+  floor details and elite-specific ingredients. Original procedural geometry
+  and original pixel art remain the foundations.
+- Each region offers a three-part quest chain (12 non-boss kills, 3 oathstones
+  on distinct floors, 2 guardians on distinct floors), for 15 total quests.
+  Turn in at a Saga Keeper for XP, coins, regional renown and final-chain
+  crafting rewards. Renown slightly increases the regional set drop chance.
+- Interact near the oathstone after accepting its associated quest. Unaccepted
+  stones remain available. Quest progress is per dwarf and persists.
+- A safe-start camp can restore 28% health once per floor, outside combat.
+  Regional outposts also offer a class trainer. Rare concealed supply caches
+  can be discovered by approaching and interacting; not every floor has one.
+- In the Hearth, Astrid's panel lets you revisit previously reached regions.
+  Your frontier floor, seed, opened containers and loot are preserved while
+  you explore a side expedition. Defeat its boss and use the stairs to exit,
+  or abandon the side expedition at Astrid. A five-minute cooldown follows.
+  Shallower enemies award less XP and repeat guardians do not generate new
+  deepest-floor rescue leads.
 
-## Your save
+## Combat
 
-The existing `deephearth-v1` local storage key and JSON save schema are unchanged.
-All old characters, levels, currency, equipment, talents, recipes, discoveries,
-craftsmen, dungeon runs and positions are retained. Characters saved inside the old
-Hearth spawn in the new entry vestibule once; this is intentional because the building
-has been rebuilt. Legacy saved dungeon seeds preserve their original map algorithm.
+Enemy casts have an encounter bar and on-enemy progress bars. Patrols, small
+pack assistance, cast interruptions, enemy healing, boss gap-closing charges,
+poison, chill, bleeding and curses create more tactical decisions. Be careful
+around groups. Avoid telegraphed attacks, use survival abilities, and take
+advantage of ranged attacks or melee interrupts. Pets fight but never loot.
 
-## Play
+Bosses and surviving engaged enemies recover if abandoned or if the dwarf
+dies; dead foes and collected loot stay gone. Death costs 6% carried currency
+and 10% equipped condition. Gear at zero condition grants half attributes.
+Speak to Borin, the Hearth vendor, to repair. Returning to the Hearth starts
+a three-minute hearthstone cooldown, and rest heals at 2.5% of max HP per
+second rather than the old near-instant heal. Ability cooldowns survive save,
+reload and switching characters.
 
-- WASD/arrows or touch joystick: move.
-- Space or hold Attack: basic attack.
-- 1 and 2 or ability buttons: signature abilities.
-- Shift or dodge button: dodge.
-- E / Interact: discover objects, collect caches, meet craftsmen and descend.
-- H / Hearthstone: return to the Hearth or return to the saved dungeon.
-- Gear, crafting, journal and settings are on the quick menu. Cloaks remain toggleable.
-- Export JSON saves regularly; restoring uses the same file format as before.
+## Class mastery
 
-## Validation
+Speak with the class trainer at the Hearth or a regional outpost. Each
+signature slot can be trained every five character levels, up to ten ranks,
+for +2% potency per rank and escalating coin costs. At level ten choose one
+permanent specialization out of three for your class:
 
-The game scripts were exercised in a JavaScript + Canvas harness using the actual
-embedded atlases. All 17 rooms were reachable both bare and fully furnished, with
-372 distinct saved furnishing IDs, no overlapping solid furnishing footprints,
-and the designated wall-mounted lamps intentional. 300 procedurally generated dungeon
-maps passed connectivity, 90 passed collision connectivity, 60 packed maps regenerated
-identically, and 48 legacy v1.0 saved maps retained their original geometry. Smoke
-tests covered seven classes, combat/leveling, bosses/descent, gear and currency,
-crafting/recipes, Hearthstone return, previous save migration, and permanent home
-chests. Preview PNGs are rendered from the in-file game, not concept art. The actual
-browser binary was unavailable in this workspace, so a mobile browser playtest
-after deployment is still recommended.
+| Class | Three oaths |
+|---|---|
+| Berserker | Bloodrage / Twinblade / Steelhide |
+| Archer | Marksman / Beastkeeper / Trapper |
+| Templar | Bulwark / Radiance / Crusader |
+| Rogue | Assassin / Shadowblade / Venomancer |
+| Sorcerer | Frostweaver / Flamecaller / Runemancer |
+| Knight | Greatblade / Iron Vanguard / Warlord |
+| Cleric | Restoration / Judgment / Spiritwarden |
+
+Each oath grants a distinct named ability. You can equip it into either
+signature slot, or keep both original signature skills. Dashing, survival,
+automatic directional targeting and the wheel remain intact. Existing
+level-up and Ascension choices remain capped at 2% per selection.
+
+XP requirements increase, and substantially weaker enemies grant diminishing
+XP. High-level percentage attributes from equipment gradually diminish rather
+than instantly capping, and movement/dash bonuses have limits. Offline time
+rested inside the Hearth or grounds builds a capped rested-XP reserve; kills
+consume it to grant bonus XP.
+
+## Professions, equipment and supplies
+
+Ten shared profession skills range from 1–300: blacksmithing, leatherworking,
+tailoring, alchemy, jewelcrafting, mining, herbalism, fishing, farming, cooking.
+Crafted recipes and gathered materials improve the appropriate skill. Higher
+rarities require greater profession skill, exact-grade ingredients, currency,
+scrap and the correct rescued craftsman. Legendary and above recipes also
+require an appropriate regional catalyst from elite monsters and guardians.
+
+Rescuing a craftsman still has the v1.6 exceptionally rare 1.2–2% chance per
+new floor. Every new deepest-floor guardian slain also earns a rescue lead.
+After 18 leads, the next newly generated main floor guarantees a missing
+craftsman if one remains. Finding one resets the leads. Existing craftsmen
+and learned recipes are retained. Furnishing drop probabilities are unchanged.
+
+The Hearth grounds keep the same timers, bait and exact-grade farm seeds.
+Material collecting skill and deeper elite/guardian encounters give better
+odds of high grades. Ancient materials remain rare. Refine 8–16 matching
+lower-grade ingredients and coins into the next grade at the correct workshop
+through Superior grade; no conversion to Epic and beyond.
+
+At Crafting → Provisions, prepare hearthbread, broth, bandages and cleansing
+salve. Food and bandages are out-of-combat items, while cleansing salve removes
+ailments in combat. Provisions use materials and currency. The original alchemy
+draughts still work through the separate material satchel.
+
+Regional guardians rarely drop named Epic pieces: weapon, chest and relic.
+Each region has a collection of three pieces. Two grant +2 resistance points,
+three grant +3% damage. Equipment inspect shows the lore, source, condition,
+and collection progress. Equipped gear changes small color accents on the
+original character sprite; this is not a full replacement art atlas.
+
+## Save and reset
+
+Autosave, manual save, JSON export/import, restart a specific dwarf and
+confirmed full reset remain. All new quest progress, profession mastery,
+specialization, crafting stock, cooldowns and side-expedition saves persist.
+Back up before updating or clearing browser storage.
+
+## Validation performed for v1.7
+
+- JavaScript syntax checks on all scripts.
+- Actual JS engine and Canvas rendering for all seven classes.
+- v1.6 migration preserving a character, furnishings, learned recipe,
+  ingredients and rescued craftsman.
+- 200 generated floors at 8 depths, connected objective/staircase checks
+  and regional enemy population checks. Fixed corner staircase placement.
+- Save validation including invalid enemy IDs and preservation of corrupt
+  startup JSON.
+- Persistent cooldowns, boss reset, decay/repair, unlootable Hearth furniture.
+- Quest claim once, unique-floor counts, all 21 oath abilities, crafting
+  gates, refinement, provisions, rescue lead guarantee and sets.
+- Side expedition and frontier restore after reloading. Full reset checks.
+- 28 automated open-room combat smoke trials: all 7 classes defeated common
+  enemies both ways; 0/7 basic-only boss victories vs 6/7 tactical victories.
+
+Automated simulations are not a physical mobile playtest or a full balance
+benchmark. The local browser binary was unavailable. Actual iPhone touch
+layout, long-session feel and long-term balance should be checked in Pages.
+The game is not a multiplayer MMO; new content is original and designed for
+the existing single-player format.

@@ -1,25 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#151318"><title>Deephearth</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#151318"><title>Deephearth</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=17"></head><body>
 <main id="game">
 <canvas id="world" aria-label="Deephearth dungeon world"></canvas>
 <div id="shade"></div>
 <header id="hud" class="hidden">
 <div class="identity"><span class="sigil">ᛟ</span><div><strong id="name">Deephearth</strong><small id="zone"></small></div></div>
-<div class="bars"><div class="bar hp"><i id="hpbar"></i><span id="hptxt"></span></div><div class="bar energy"><i id="enbar"></i><span id="entxt"></span></div><div class="bar xp"><i id="xpbar"></i><span id="xptxt"></span></div></div>
+<div class="bars"><div class="bar hp"><i id="hpbar"></i><span id="hptxt"></span></div><div class="bar energy"><i id="enbar"></i><span id="entxt"></span></div><div id="manaWrap" class="bar mana hidden"><i id="manabar"></i><span id="manatxt"></span></div><div class="bar xp"><i id="xpbar"></i><span id="xptxt"></span></div></div>
 <div class="topright"><div id="money"></div><button id="menuBtn" aria-label="Menu">☰</button></div>
 </header>
 <div id="mapwrap" class="hidden"><canvas id="minimap" width="126" height="90"></canvas><small id="depth"></small></div>
-<div id="notice" aria-live="polite"></div><div id="log"></div><div id="nearby"></div>
+<div id="encounter" class="hidden"></div><div id="notice" aria-live="polite"></div><div id="log"></div><div id="nearby"></div>
 <div id="controls" class="hidden">
 <div class="pad" id="pad"><div class="pad-ring"></div><div id="knob">✦</div></div>
-<div class="actions">
-<button id="interact" class="action utility"><span>✋</span><small>Interact</small></button>
-<button id="hearth" class="action utility"><span>ᛟ</span><small>Hearth</small></button>
-<button id="a1" class="action skill"><span>ᚦ</span><small>Skill 1</small><b></b></button>
-<button id="a2" class="action skill"><span>ᛉ</span><small>Skill 2</small><b></b></button>
-<button id="dodge" class="action dodge"><span>↝</span><small>Dodge</small><b></b></button>
-<button id="attack" class="action attack"><span>⚔</span><small>Attack</small></button>
+<div class="utility-dock">
+<button id="interact" class="action utility" aria-label="Interact"><span>✋</span><small>Interact</small></button>
+<button id="hearth" class="action utility" aria-label="Hearthstone"><span>ᛟ</span><small>Hearth</small></button>
+</div>
+<div class="actions" aria-label="Combat controls">
+<button id="a1" class="action skill" aria-label="First signature ability"><span>ᚦ</span><small>Skill 1</small><b></b></button>
+<button id="a2" class="action skill" aria-label="Second signature ability"><span>ᛉ</span><small>Skill 2</small><b></b></button>
+<button id="survival" class="action survival" aria-label="Survival ability"><span>⛨</span><small>Survive</small><b></b></button>
+<button id="dodge" class="action dodge" aria-label="Dash"><span>↝</span><small>Dash</small><b></b></button>
+<button id="attack" class="action attack" aria-label="Attack"><span>⚔</span><small>Attack</small></button>
 </div></div>
-<nav id="quick" class="hidden"><button data-panel="gear">Equipment</button><button data-panel="journal">Journal</button><button data-panel="hearth">Hearth</button><button data-panel="craft">Crafting</button></nav>
+<nav id="quick" class="hidden"><button data-panel="gear">Inventory</button><button data-panel="journal">Journal</button><button data-panel="hearth">Hearth</button><button data-panel="craft">Crafting</button></nav>
 <div id="overlay"><section id="modal" role="dialog" aria-modal="true"></section></div>
 <input type="file" id="restore" accept=".json,application/json" hidden>
-</main><script src="data.js"></script><script src="art.js"></script><script src="art-overhaul.js"></script><script src="inn-assets.js"></script><script src="inn-art.js"></script><script src="inn.js"></script><script src="game.js"></script></body></html>
+</main><script src="data.js?v=17"></script><script src="art.js"></script><script src="art-overhaul.js"></script><script src="inn-assets.js"></script><script src="inn-art.js"></script><script src="inn.js?v=17"></script><script src="motion-assets.js"></script><script src="motion-art.js"></script><script src="rpg-stats.js?v=17"></script><script src="professions.js?v=17"></script><script src="grounds.js?v=17"></script><script src="combat.js?v=17"></script><script src="depth-art.js?v=17"></script><script src="inventory.js?v=17"></script><script src="saga.js?v=17"></script><script src="game.js?v=17"></script></body></html>
