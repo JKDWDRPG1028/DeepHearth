@@ -1,157 +1,222 @@
-# Deephearth v1.4.1 — Free Aim
+# Deephearth v1.6 — The Hearthstead
 
-A small automatic-targeting update for the original browser-based dwarven RPG,
-following v1.4 Into the Dark. Compatible with existing v1.4 and v1.3 saves.
+This original dungeon crawler now has a persistent outdoor Hearth grounds area,
+a five-profession crafting economy, rare graded ingredients, timed gathering,
+farming, and explicit save/reset controls. All v1.5 combat and progression changes
+remain in effect.
 
-## Updating your existing GitHub Pages game
+## Installing
 
-1. Export your JSON save from the game menu first, as a backup.
-2. Extract **Deephearth-v1.4.1-update-only.zip** and upload every file inside it
-   to the existing GitHub repository root. Replace matching files.
-3. This is a small patch for an existing v1.4 installation. Replace all four
-   files in the update archive, and leave all other game files intact.
-4. Commit your files, wait for Pages to deploy, then reload the game.
+1. Export your JSON save from the menu before updating.
+2. Extract **Deephearth-v1.6-update-only.zip** and upload its ten files to the
+   ROOT of your existing v1.5 GitHub repository, replacing matching files.
+   Both new scripts (professions.js and grounds.js) are required.
+3. Commit and wait for GitHub Pages deployment, then reload.
+4. For a fresh install, extract **Deephearth-v1.6.zip** and upload all contents,
+   including the original art assets and .nojekyll. Do not upload the archive itself.
 
-For a new install, extract **Deephearth-v1.4.1.zip** and upload everything in it.
+## Five craftsmen — exceptionally rare rescues
 
-## v1.4.1 — Free-aim combat
+| Profession | Craftsman | Work |
+|---|---|---|
+| Blacksmith | Haldor Ironhand | Weapons, shields, heavy armor |
+| Leatherworker | Yrsa Hideweaver | Leather armor |
+| Tailor | Sigrun Threadwise | Light armor, cloaks and books |
+| Alchemist | Eydis Rootbinder | Healing draughts and resource tonics |
+| Jeweler | Torvik Gemwise | Rings, necklaces and relics |
 
-- Basic attacks automatically target the closest living, reachable enemy in any
-  direction, even while walking away. The character turns to strike or shoot.
-- Target direction is refreshed at contact so moving during windup doesn't
-  cause needless misses. If there is no reachable enemy, the attack follows
-  the previous aim or movement direction. Melee cleaves keep their existing
-  directional arcs and hit caps; projectiles remain straight-flying and dodgeable.
-- No changes to attack range, damage, cooldowns, enemy AI, loot, or saves.
+The previous 9% chance for any missing craftsman per newly generated dungeon
+floor is now 1.2% on floor one, increasing by 0.008 percentage points per
+floor with a hard cap of 2%. At most one missing craftsman may spawn per new
+floor (not 1.2% per craftsman). Already-rescued craftsmen remain rescued, and
+previously generated saved floors preserve their existing rescue opportunities.
 
-## Combat and touch controls
+## Crafting requirements
 
-- Basic attacks have a brief windup, a contact window and recovery. Ranged
-  attacks travel in a fixed direction and can miss; melee strikes use a forward
-  arc and can cleave nearby targets. Automatic 360-degree target
-  acquisition aims at nearby unobstructed enemies, even while moving.
-- Enemies deal roughly double the previous raw damage, have somewhat higher HP,
-  approach faster, and use locked directional windups, real ranged bolts,
-  charging attacks and dangerous ground effects. Attack warnings remain
-  readable in the dark. Poison damage repeats while standing in a pool.
-- Dungeon passive regeneration and energy recovery are slower. Level-ups now
-  restore a portion of lost health and energy instead of a full refill.
-- Dash uses 16 energy and has a 2.9-second base cooldown. Its default distance
-  is 54 world pixels, traveled over 145ms in collision-checked increments.
-  It uses the held movement direction, cancels a basic attack windup, and gives a
-  brief invulnerability window. Movement resumes after the dash.
-- Attack is the large right thumb button, with the two signature skills and
-  dash around it. Interact and Hearthstone occupy a separate dock farther
-  up the right edge. Each button tracks its own touch; it won't release the
-  movement joystick when the other finger is lifted.
-- Existing class abilities remain, with the Rogue's short lunge now moved
-  through the same collision-aware dash system.
-- Directional action effects, short enemy flinches, brief camera
-  feedback, a hit vignette and dash trail make impact readable.
+The existing enemy-dropped gear recipes are still necessary. Each gear recipe
+requires its listed profession, sufficient currency, salvaged scrap, specific
+ingredients of exact grades, and a free inventory slot. Crafting is only
+available inside the Hearth. Ring, necklace and relic recipes now require
+the Jeweler rather than the Blacksmith, including old learned recipes.
+Gear rarity still has all 14 tiers; the eight material grades map across them
+as Common gear 0/1 -> grade 0; gear 2/3 -> grade 1; 4/5 -> grade 2; 6/7 ->
+grade 3; 8/9 -> grade 4; 10/11 -> grade 5; 12 -> grade 6; 13 -> grade 7.
+Required quantities and currency rise with recipe level and rarity.
+Higher-grade items are not automatically consumed in place of lower grades.
 
-## Loot and inventory
+| Equipment profession | Exact ingredients |
+|---|---|
+| Blacksmith | Deepiron fragments, forge embers, mountain ore |
+| Leatherworker | Cavern hide, runebone, emberroot |
+| Tailor | Gloom silk, rune dust, mountain sage |
+| Jeweler | Uncut gemstones, rune dust, deepiron fragments |
 
-- The baseline Legendary-or-higher chance is about 0.064% **per equipment
-  rarity roll**, down from 0.8%. All 14 tiers remain eligible from all floors.
-  Bosses and magic find offer limited bonuses. Ordinary enemies drop gear less
-  frequently and bosses guarantee one gear item, with a chance of a second.
-- Fishing equipment lands directly in the pack. If it is full, the catch is
-  placed on dry walkable ground at the hero. Previously stored invalid drops
-  are relocated to nearby walkable space when entering a saved dungeon.
-- 96 persistent backpack squares and individual equipped slots. Tap items to
-  inspect stats and comparison score. Drag between squares, onto equipment
-  slots, or from equipment into the pack. Use arrow buttons to scroll the pack
-  if full. Equip, unequip, salvage or confirm permanent discard. One main
-  weapon must stay equipped. Auto-equip remains configurable; existing settings
-  are retained, and new games default to manual equipping.
-- Borin Copperhand, a permanent trader near the Hearth arrival point, buys
-  unequipped items. Approach and tap Interact. Selling from the inventory
-  outside the trader screen is removed. Salvaging yields materials, not money.
+All four equipment professions therefore need rare dungeon ingredients in
+addition to outdoor materials, scrap and currency. Salvaging gear provides
+scrap only, not a replacement for the exact required ingredients. The separate
+Material satchel in Inventory is shared by all dwarves; each has its own gear
+pack and currency. Recipes are listed for the active dwarf. Craft transactions
+validate all requirements before deducting anything.
 
-## Art and exploration
+## Dungeon material sources
 
-Original irregular stone paving, cool underground darkness, warm torchlight,
-player-centered occluded lighting and limited minimap visibility. The previous
-compact seven-class sprites, cloak toggle, pets, doors, collision map, room
-generator and warm structured Hearth are retained. The visuals and code are
-original and do not reproduce Pocket Rogues artwork, layout or assets.
+These chances are for a roll of one material, not a particular ingredient or
+grade. Ingredient types are random, with enemy-type biases.
+| Source | Material roll chance |
+|---|---:|
+| Barrel | 1.8% |
+| Supply cache | 4.5% |
+| Chest | 8.5% |
+| Common enemy | 2.7% |
+| Uncommon enemy | 4.5% |
+| Elite enemy | 8.5% |
+| Boss | 27% |
+
+Rare ingredient types include deepiron, hide, silk, runebone, forge embers,
+rune dust, and barley seeds. A material drop must be manually collected.
+Separate generic scrap rolls from containers are reduced to 7% from 50%.
+Dungeon fishing yields one scrap on its scrap branch. Equipment drop rates,
+furnishing discovery chances and the previous rare recipe chances remain
+unchanged. Pets still do not collect loot.
+
+## Hearth grounds
+
+In the Grand Mead Hall, head toward the south side and approach the door marked
+GROUNDS. Interact to travel outside. The exterior is a separate 48 x 38 tile map
+with walkable trails, a stone entrance, ornamental plants, two fishing ponds
+with docks, twelve gatherable herb shrubs, five ore veins and six tilled plots.
+The exit door leads back to the same main hall. Hearthstone from outside also
+returns to the hall, not a new dungeon. Your existing dungeon run remains saved.
+
+| Node | Cooldown or growth |
+|---|---|
+| Herb shrubs | 25 minutes each |
+| Quarry ore veins | 55 minutes each |
+| Fishing ponds | 40 minutes each; consumes one bait |
+| Farm plot | 75 minutes + 18 minutes per seed grade |
+
+The timers use the device's real clock, continue offline, and are shared across
+all dwarves. A ready node offers at most one harvest. No unattended stockpiling
+or refresh from revisiting the map. Fishing has an 18% chance for the fish to
+escape, with bait and the timer consumed. Mining yields one grade-rolled ore
+and an 18% chance of a separately rolled gemstone. Shrubs yield one herb and
+a 13% chance of a separately graded barley seed. Plant one seed, wait, and
+harvest one barley of the same grade. Seeds are obtained rarely from dungeon
+drops or shrubs. Grounds fishing yields materials, not equipment.
+
+All material grades have their own weights:
+Common 71.5%, Uncommon 21%, Rare 5.6%, Superior 1.45%, Epic 0.37%,
+Exalted 0.065%, Legendary 0.014%, Ancient 0.001% as the unboosted distribution.
+Dungeon depth, enemy tier and fishing fortune can very slightly improve the
+appropriate rolls. The highest grades and recipes are intentionally very hard
+to obtain. There are no paid shortcuts or exchanges converting scrap to
+specific rare ingredients.
+
+## Alchemy and jewelcrafting
+
+The original 17 rooms become 19; the two new workshops are reached through
+the corridor below the arrival vestibule. Their specialized workstations are
+locked until the corresponding craftsman is rescued, and rescue adds functional
+fixtures to the room. The existing 372 collectible furnishing records and
+their drop probabilities are unchanged.
+
+Alchemy provides two unlocked formula families, each in eight grades:
+- Hearthblood draught: 15% maximum HP restored at Common, up to 32.5% at Ancient.
+  Requires mountain sage, golden barley and silverfin.
+- Runewake tonic: 20% maximum energy/mana restored at Common, up to 41% at Ancient.
+  Requires emberroot, moonpetal and silverfin.
+- Superior and higher draughts also require rune dust. All require currency.
+- Use a brewed draught from Inventory -> Materials while in a dungeon.
+  A 75-second shared cooldown persists across reloads for that dwarf.
+
+Jewelcrafting uses learned dungeon recipes, including existing jewelry and
+relic recipes. Craft gear from the Crafting menu or interact with the appropriate
+station/worker while inside the Hearth.
+
+## Saves and reset
+
+Autosave remains in the same browser storage key, deephearth-v1, with explicit
+**Menu -> Save progress**, **Export JSON save** and **Restore JSON save**.
+Existing gear, currency, characters, talents, furnishing discoveries and dungeon
+positions are preserved. The new satchel and timers initialize empty for old
+saves. **Reset entire game** in the menu or **Reset all progress** on the title
+screen opens a confirmation with a backup option. Type RESET to erase the
+complete saved saga, including shared stock, farms, cooldowns and recipes.
+Backups previously exported are not deleted. Restart-this-dwarf remains an
+independent option and retains shared Hearth progression.
 
 ## Verification
 
-The v1.4.1 patch passed 448 direction/movement combinations across all seven
-classes, contact-time reacquisition, reach and wall checks, and projectile
-dodging in a simulated JavaScript runtime. Physical iPhone testing remains pending.
+All scripts syntax checked. The v1.5 regression suite (2,531 checks) passed.
+151 additional automated checks covered old save compatibility, travel from
+and to the exact dungeon, bare and fully furnished 19-room Hearth collision
+connectivity, every outdoor node's accessibility, exact-grade ingredient
+consumption, blocked crafting, all four gear professions, alchemy, node and
+crop timers, stock persistence across reload, rare source-roll gates, and
+confirmed whole-game reset saved to browser storage. The exterior and both
+workshops were rendered using the actual in-file Canvas renderer. Physical
+mobile browser playtesting, lengthy economy/difficulty tuning and real-life
+clock manipulation resistance are not verified (this is an offline game).
 
+## Retained combat and progression from v1.5
 
-The game scripts were syntax checked and loaded together with a simulated DOM
-and a real Canvas renderer. Tests checked two-finger dash input, progressive
-dash distance and release, ballistic projectile dodging, stronger hazards,
-migrating old enemies, fishing with free/full slots, water-loot relocation,
-inventory move/equip/unequip/drag rules, trader sales, save validity, all seven
-classes' signature abilities, 60 procedural floor connectivity cases, and
-rendering an actual dungeon frame. Native iPhone Safari and physical
-multitouch have not been tested; balance requires playtesting on your device.
+- Enemies: roughly 67% more base HP and 70% more base raw damage at floor one
+  versus v1.4.1, before enemy multipliers, armor, resistance and avoidance.
+  New armor and magical resistance reduce incoming player attacks. Ground
+  damage and repeating poison pool ticks are more dangerous.
+- Level 1 needs 151 XP instead of 85; ordinary floor-one kills grant 9 XP
+  instead of 12. Character level-derived HP and weapon growth reduced from
+  6.5% to 4.5% per level before attribute and gear bonuses. Level-up healing
+  reduced to 12% HP and 15% energy/mana. Survival, deliberate movement and
+  equipment matter more. Dungeon resource and health regeneration are limited.
+- A new class-specific survival button joins Attack, two signature abilities
+  and the collision-aware dash. On keyboard, 3 activates survival.
+  Berserker: Last Stand (heal and damage reduction).
+  Archer: Windstep (speed and evasion).
+  Templar: Ancestral Guard (small heal, damage reduction and blocking).
+  Rogue: Ash Veil (evasion, speed, damage reduction).
+  Sorcerer: Rune Ward (damage absorption).
+  Knight: Rallying Roar (slow enemies, damage reduction).
+  Cleric: Sanctuary (healing over time and damage reduction).
+  Each has its own resource cost and base cooldown of 29–36 seconds;
+  ability potency and cooldown upgrades affect it.
+- All seven classes use energy for dashing; Templar, Sorcerer and Cleric
+  additionally have mana for their signature and survival abilities.
+- Stats and affixes: Strength, Agility, Stamina, Intellect, Spirit,
+  attack/spell/healing power, physical/spell damage, hit and critical chance,
+  weapon skill, defense skill, armor, passive evasion/parry/block, five
+  elemental resistances, general resistance, health/energy/mana recovery,
+  maximum resources, speed, dash distance, cooldown, attack speed, armor
+  penetration, lifesteal, magic find, gold find, fishing fortune, companion
+  power and speed, and three ability potency/cooldown stats.
+  Stats only enter gear or upgrade pools for classes that benefit from them.
+  Open **Inventory → Stats** or **Menu → Character stats** to see details.
+- Every regular level offers three distinct small, permanent upgrades;
+  each multiple of five also offers three class-relevant Ascension choices.
+  The full class-appropriate pool rotates over time. Upgrades never exceed
+  2% (or 2 percentage points for chance/bonus stats) per choice. Previously
+  earned talents and already pending choices remain unchanged.
+- Direct physical blows can be evaded, parried or blocked where appropriate.
+  Ground hazards bypass passive avoidance; move or dash out. Defense
+  affects direct miss and critical chances. Resistances match enemy damage
+  schools. Hit and weapon skill matter against enemies of different levels.
+- Epic and every higher equipment rarity cast a matching-colored beam and
+  ground ring, visible through dungeon lighting while within sight.
+  Lower tiers do not cast beams. Existing rarity weights are unchanged.
+- Companions still follow and fight, but NEVER collect loot. Walk over drops
+  yourself; full packs leave equipment on the ground. Fishing catches go
+  directly to the pack or onto reachable dry ground if full.
+- Furnishing drop chance and saved furnishings are unchanged. Fishing
+  fortune improves only equipment catches; the prior furnishing chance
+  is unchanged. Craftsmen, recipes, the Hearth, and all existing content
+  remain.
 
-## Retained v1.2 — The Great Inn
+## Retained features
 
-### Hearth expansion
+360-degree automatic targeting even while walking, projectile travel,
+collision-checked short dash, independent mobile touch inputs, 96-slot
+inventory with inspect/drag/equip/salvage/discard, vendor-only sales, 14
+rarity tiers, 30 enemy types, procedural floors and floor bosses, 7 classes,
+3 companions, cloak toggle, and the vast 17-room shared Hearth with 372
+discoverable furnishings. All artwork remains Deephearth's original art.
 
-- 88 × 67 tile Hearth with 17 accessible rooms, wall dividers, passage openings, solid
-  stone and timber architecture, a fireplace recess, coordinated hearth seating,
-  a taproom with a fitted bar, separate kitchen/pantry, four guest chambers, library
-  reading alcoves, a saga gallery, three separate craftsmen's workshops, cellar,
-  arrival vestibule, retreat, vault, and a winter garden.
-- 372 available furnishing records (all previous 300 retained by ID, plus 72 new).
-  Discoveries populate meaningful reserved slots, not arbitrary rooms. Dining furniture
-  surrounds tables, books sit on shelves or desks, casks sit behind the bar, beds and
-  cabinets share guest rooms, crafting stations sit in their corresponding workshops.
-  The last five previous table records now have room-appropriate names and visuals.
-  Decorative records use a mix of original atlas silhouettes and stylistic variants;
-  they are not 372 independently painted unique sprites.
-- The starting longhouse is mostly bare: only the building, structural fixtures,
-  windows, lights, the fireplace, fitted counters, and display shelves are present.
-  Loose furnishings remain earned. Rescued craftsmen get functional workstations
-  even before their workbench discovery is found. Furnished home chests are permanent,
-  not loot containers.
-- All seven dwarves receive original detailed, compact, shaded pixel-art sprites.
-  Separate idle, stride and attack artwork is provided for south, east, and north,
-  with west mirrored from east. v1.3 replaces the earlier two-pose walk loop with the new gait and cloak artwork. This is a 32-bit-inspired
-  visual style, not a change to the browser game engine.
-- Two original furniture atlases (32 detailed shapes) complement the prior procedural
-  assets, with additional wall-mounted textiles, decorative shelves and rugs.
-- Warm light, animated furnace glow, rich oak floors, masonry, door jambs, collision
-  footprints and depth-sort layering. Dungeon chest and furnishing-discovery artwork
-  also uses new assets, while the original dungeon map generation and enemy art are retained (combat updated in v1.4).
-
-## Your save
-
-The existing `deephearth-v1` local storage key and JSON save schema are unchanged.
-All old characters, levels, currency, equipment, talents, recipes, discoveries,
-craftsmen, dungeon runs and positions are retained. Characters saved inside the old
-Hearth spawn in the new entry vestibule once; this is intentional because the building
-has been rebuilt. Legacy saved dungeon seeds preserve their original map algorithm.
-
-## Play
-
-- WASD/arrows or touch joystick: move.
-- Space or hold Attack: basic attack.
-- 1 and 2 or ability buttons: signature abilities.
-- Shift or dodge button: dodge.
-- E / Interact: discover objects, collect caches, meet craftsmen and descend.
-- H / Hearthstone: return to the Hearth or return to the saved dungeon.
-- Gear, crafting, journal and settings are on the quick menu. Cloaks remain toggleable.
-- Export JSON saves regularly; restoring uses the same file format as before.
-
-## Validation
-
-The game scripts were exercised in a JavaScript + Canvas harness using the actual
-embedded atlases. All 17 rooms were reachable both bare and fully furnished, with
-372 distinct saved furnishing IDs, no overlapping solid furnishing footprints,
-and the designated wall-mounted lamps intentional. 300 procedurally generated dungeon
-maps passed connectivity, 90 passed collision connectivity, 60 packed maps regenerated
-identically, and 48 legacy v1.0 saved maps retained their original geometry. Smoke
-tests covered seven classes, combat/leveling, bosses/descent, gear and currency,
-crafting/recipes, Hearthstone return, previous save migration, and permanent home
-chests. Preview PNGs are rendered from the in-file game, not concept art. The actual
-browser binary was unavailable in this workspace, so a mobile browser playtest
-after deployment is still recommended.

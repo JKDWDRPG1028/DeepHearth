@@ -7,12 +7,12 @@ function compatible(it,slot){return !!it&&it.classId===cl.id&&slots(cl).includes
 function equipItem(id,slotOverride=null){
  normalizeBag();let i=player.bag.findIndex(o=>o.id===id);if(i<0)return false;let it=player.bag[i],slot=slotOverride||it.slot;if(!compatible(it,slot)){notify(it.level>player.level+2?'Requires level '+Math.max(1,it.level-2):'Will not fit this equipment slot');return false}
  let original=it.cell,old=player.gear[slot];player.bag.splice(i,1);delete it.cell;if(it.slot.startsWith('Ring'))it.slot=slot;player.gear[slot]=it;if(old){old.cell=original;player.bag.push(old)}
- player.hp=Math.min(player.hp,stat().hp);return true
+ clampResources();return true
 }
 function unequipItem(slot,cell=null){
  let item=player.gear[slot];if(!item||slot==='Weapon')return false;normalizeBag();if(cell===null)cell=firstFree();if(cell<0||cell>=PACK_SIZE)return false;let old=player.bag.find(i=>i.cell===cell);
  if(old){if(!compatible(old,slot))return false;return equipItem(old.id,slot)}
- delete player.gear[slot];item.cell=cell;player.bag.push(item);player.hp=Math.min(player.hp,stat().hp);return true
+ delete player.gear[slot];item.cell=cell;player.bag.push(item);clampResources();return true
 }
 function inventoryMove(from,to){
  if(!from||!to||from.kind===to.kind&&from.key===to.key)return false;normalizeBag();
@@ -47,13 +47,14 @@ function inventoryItem(id){return player.bag.find(i=>i.id===id)||Object.values(p
 function isTraderNear(){return current==='home'&&scene.props.some(p=>p.type==='vendor'&&dist(p,player)<60)}
 function inventoryPanel(id=null,vendor=false,scrollAt=0){
  if(vendor&&!isTraderNear())return;normalizeBag();inventorySelected=id;inventoryConfirm=null;let st=stat(),filled=new Map(player.bag.map(i=>[i.cell,i]));let html=header(vendor?'Borin Copperhand · Trader':'Inventory')+'<div class="inv-summary"><span>'+player.bag.length+' / '+PACK_SIZE+' pack slots</span><span class="inv-coins">'+coin(player.gold)+'</span><span>ATK '+st.damage.toFixed(0)+' · ARM '+st.armor.toFixed(0)+'</span></div>';
- if(!vendor){html+='<div class="inv-paper"><div class="inv-worn">'+slots(cl).map(s=>cellHtml('gear',s,player.gear[s])).join('')+'</div><div class="inv-model"><canvas id="inventoryModel" width="68" height="75"></canvas><strong>'+esc(cl.name)+'</strong><small>Level '+player.level+'</small><button id="cloak">'+(save.settings.cloak?'Hide cloak':'Show cloak')+'</button><button id="auto">Auto-equip '+(save.settings.auto?'on':'off')+'</button></div></div>'}
+ if(!vendor){html+='<div class="inv-paper"><div class="inv-worn">'+slots(cl).map(s=>cellHtml('gear',s,player.gear[s])).join('')+'</div><div class="inv-model"><canvas id="inventoryModel" width="68" height="75"></canvas><strong>'+esc(cl.name)+'</strong><small>Level '+player.level+'</small><button id="cloak">'+(save.settings.cloak?'Hide cloak':'Show cloak')+'</button><button id="showStats">Stats</button><button id="showMaterials">Materials</button><button id="auto">Auto-equip '+(save.settings.auto?'on':'off')+'</button></div></div>'}
  else html+='<p class="muted">Select a pack item to sell it to Borin. Equipped gear must be removed first.</p>';
  html+='<div class="inv-detail" id="invDetail"></div><div class="inv-packhead"><strong>Travel pack</strong><span>Tap · inspect / drag · move</span><div class="inv-paging"><button id="packUp" aria-label="Scroll pack up">▴</button><button id="packDown" aria-label="Scroll pack down">▾</button></div></div><div class="inv-scroll" id="invScroll"><div class="inv-pack">'+Array.from({length:PACK_SIZE},(_,i)=>cellHtml('bag',i,filled.get(i))).join('')+'</div></div>';
  openPanel(vendor?'vendor':'gear',html);closeButton();let model=$('inventoryModel');if(model)dwarf(model.getContext('2d'),34,67,cl,2,0,0,save.settings.cloak,1.85);
  document.querySelectorAll('.inv-cell[data-item]').forEach(b=>pixelGear(b.querySelector('canvas').getContext('2d'),inventoryItem(b.dataset.item)));$('invScroll').scrollTop=scrollAt;
  $('packUp').onclick=()=>{$('invScroll').scrollTop-=Math.max(80,$('invScroll').clientHeight*.75||120)};$('packDown').onclick=()=>{$('invScroll').scrollTop+=Math.max(80,$('invScroll').clientHeight*.75||120)};
  if($('cloak'))$('cloak').onclick=()=>{save.settings.cloak=!save.settings.cloak;persist();inventoryPanel(inventorySelected,false,$('invScroll').scrollTop)};
+ if($('showStats'))$('showStats').onclick=characterStatsPanel;if($('showMaterials'))$('showMaterials').onclick=materialsPanel;
  if($('auto'))$('auto').onclick=()=>{save.settings.auto=!save.settings.auto;persist();inventoryPanel(inventorySelected,false,$('invScroll').scrollTop)};
  document.querySelectorAll('.inv-cell').forEach(b=>{
  b.onclick=()=>selectInventory(b.dataset.item||null,vendor);
