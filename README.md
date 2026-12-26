@@ -1,0 +1,83 @@
+# Deephearth v1.2 — The Great Inn
+
+An original, dependency-free, top-down fantasy pixel-art dungeon crawler for GitHub Pages.
+The v1.2 expansion rebuilds the shared Hearth around an architectural plan instead of an
+open box of grid-arranged collectibles. All new character and furniture artwork was
+generated as original game sprites, keyed, scaled, and integrated into the renderer.
+The supplied reference images inform broad art direction only; none of their actual
+artwork, characters, furnishings, or game maps is copied.
+
+## Update an existing GitHub Pages repository
+
+1. In Deephearth, export your JSON save first as a backup.
+2. Extract **Deephearth-v1.2-update-only.zip**.
+3. Upload every extracted file to the existing repository root and replace any matching
+   filenames. The three new files `inn-assets.js`, `inn-art.js` and `inn.js` are required.
+4. Commit and reload the published GitHub Pages website after deployment. Do not delete
+   the old `art.js`, `art-overhaul.js`, `icon.svg`, or `.nojekyll` files.
+
+For a new repository use the complete `Deephearth-v1.2.zip`; upload all extracted files
+to the repository root and enable GitHub Pages for your main branch/root.
+
+## What changed
+
+- 88 × 67 tile Hearth with 17 accessible rooms, wall dividers, passage openings, solid
+  stone and timber architecture, a fireplace recess, coordinated hearth seating,
+  a taproom with a fitted bar, separate kitchen/pantry, four guest chambers, library
+  reading alcoves, a saga gallery, three separate craftsmen's workshops, cellar,
+  arrival vestibule, retreat, vault, and a winter garden.
+- 372 available furnishing records (all previous 300 retained by ID, plus 72 new).
+  Discoveries populate meaningful reserved slots, not arbitrary rooms. Dining furniture
+  surrounds tables, books sit on shelves or desks, casks sit behind the bar, beds and
+  cabinets share guest rooms, crafting stations sit in their corresponding workshops.
+  The last five previous table records now have room-appropriate names and visuals.
+  Decorative records use a mix of original atlas silhouettes and stylistic variants;
+  they are not 372 independently painted unique sprites.
+- The starting longhouse is mostly bare: only the building, structural fixtures,
+  windows, lights, the fireplace, fitted counters, and display shelves are present.
+  Loose furnishings remain earned. Rescued craftsmen get functional workstations
+  even before their workbench discovery is found. Furnished home chests are permanent,
+  not loot containers.
+- All seven dwarves receive original detailed, compact, shaded pixel-art sprites.
+  Separate idle, stride and attack artwork is provided for south, east, and north,
+  with west mirrored from east. The walking cycle alternates idle and stride;
+  the independently drawn cloak layer remains toggleable. This is a 32-bit-inspired
+  visual style, not a change to the browser game engine.
+- Two original furniture atlases (32 detailed shapes) complement the prior procedural
+  assets, with additional wall-mounted textiles, decorative shelves and rugs.
+- Warm light, animated furnace glow, rich oak floors, masonry, door jambs, collision
+  footprints and depth-sort layering. Dungeon chest and furnishing-discovery artwork
+  also uses new assets, while v1.1 dungeon maps, enemy art and mechanics are retained.
+
+## Your save
+
+The existing `deephearth-v1` local storage key and JSON save schema are unchanged.
+All old characters, levels, currency, equipment, talents, recipes, discoveries,
+craftsmen, dungeon runs and positions are retained. Characters saved inside the old
+Hearth spawn in the new entry vestibule once; this is intentional because the building
+has been rebuilt. Legacy saved dungeon seeds preserve their original map algorithm.
+
+## Play
+
+- WASD/arrows or touch joystick: move.
+- Space or hold Attack: basic attack.
+- 1 and 2 or ability buttons: signature abilities.
+- Shift or dodge button: dodge.
+- E / Interact: discover objects, collect caches, meet craftsmen and descend.
+- H / Hearthstone: return to the Hearth or return to the saved dungeon.
+- Gear, crafting, journal and settings are on the quick menu. Cloaks remain toggleable.
+- Export JSON saves regularly; restoring uses the same file format as before.
+
+## Validation
+
+The game scripts were exercised in a JavaScript + Canvas harness using the actual
+embedded atlases. All 17 rooms were reachable both bare and fully furnished, with
+372 distinct saved furnishing IDs, no overlapping solid furnishing footprints,
+and the designated wall-mounted lamps intentional. 300 procedurally generated dungeon
+maps passed connectivity, 90 passed collision connectivity, 60 packed maps regenerated
+identically, and 48 legacy v1.0 saved maps retained their original geometry. Smoke
+tests covered seven classes, combat/leveling, bosses/descent, gear and currency,
+crafting/recipes, Hearthstone return, previous save migration, and permanent home
+chests. Preview PNGs are rendered from the in-file game, not concept art. The actual
+browser binary was unavailable in this workspace, so a mobile browser playtest
+after deployment is still recommended.
