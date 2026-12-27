@@ -99,10 +99,11 @@ const ARCHER_CLOAK_MATERIALS=[
  ['#22263a','#566581','#a7afc6','#a39b8d','#c6c1e0']
 ];
 function archerMaterial(d){
+ if(d.classId!=='archer')return armoryMaterial(d);
  let p=(d.slot==='Weapon skin'?ARCHER_WEAPON_MATERIALS:ARCHER_CLOAK_MATERIALS)[d.slot==='Weapon skin'?d.tier*4+d.variant:d.tier*3+d.variant-4];
  return {dark:p[0],mid:p[1],light:p[2],trim:p[3],glow:p[4],fx:skinArt(d).fx,hood:skinArt(d).hood};
 }
-function archerDesign(d){if(!d||d.classId!=='archer')return null;return d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4]}
+function archerDesign(d){if(!d)return null;if(d.classId!=='archer')return armoryDesign(d);return d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4]}
 function archerArtTitle(d){let q=archerDesign(d);return q?q.title:skinArt(d).name}
 // Six grip locations, each from an original atlas pose. Rear idle holds the
 // bow on the other side; the game mirrors the entire right-facing frame for west.
@@ -241,7 +242,7 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
    }
    // Sewn hems and small fasteners sit in the fabric, not as broad bright lines.
    if(!['fur','feather','phoenix','ash','ragged','lava'].includes(q.kind)&&v>5&&border&&v%3===0)col=artMix(col,stitch,.30);
-   if(v<3&&q.kind!=='fur')col=artMix(col,T,.38);if(v>=3&&v<=5&&Math.abs(u)>=5&&Math.abs(u)<=8&&['royal','ivory','flame','living','phoenix','banner','silk'].includes(q.kind))col=artMix(col,T,v===3?.72:.35);
+   if(d.classId!=='archer')col=armoryClothDetail(col,d,q,u,v,fold,noise,D,M,H,T);if(v<3&&q.kind!=='fur')col=artMix(col,T,.38);if(v>=3&&v<=5&&Math.abs(u)>=5&&Math.abs(u)<=8&&['royal','ivory','flame','living','phoenix','banner','silk'].includes(q.kind))col=artMix(col,T,v===3?.72:.35);
   }
   archerPixel(r.a,w,h,x,y,col,255);
  }
@@ -280,10 +281,18 @@ function eraseOriginalArcherBow(dst,pose){
 function restoreArcherHand(dst,src,pose){let [x1,y1,x2,y2]=ARCHER_HANDS[pose];for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++){let i=(y*60+x)*4,r=src[i],g=src[i+1],b=src[i+2];if(src[i+3]>150&&r>95&&r>g*1.16&&g>b*1.09){for(let c=0;c<4;c++)dst[i+c]=src[i+c]}}}
 function archerHood(dst,source,d,pose,tick){
  let q=archerDesign(d),s=archerMaterial(d);if(!q.hood)return;
- let [cx,top]=HOOD_ANCHORS.archer[pose],bank=Math.floor(pose/2),front=bank===0,side=bank===1,r={w:60,h:46,a:dst};
+ let [cx,top]=HOOD_ANCHORS[d.classId][pose],bank=Math.floor(pose/2),front=bank===0,side=bank===1,r={w:60,h:46,a:dst};
  let peak=q.kind==='ragged'||q.kind==='eclipse'?-3:q.kind==='royal'||q.kind==='ivory'?-1:-2,
  outer=[[-1,peak],[-5,0],[-7,4],[-7,8],[-6,12],[-5,13],[5,13],[7,10],[7,5],[4,1],[1,peak]],
  opening=front?[[-3,5],[2,4],[4,6],[4,10],[3,15],[-3,15],[-4,10],[-4,7]]:side?[[2,4],[7,4],[9,9],[7,15],[0,15],[1,10]]:null;
+ if(d.classId!=='archer'){
+  // Tailored hood cuts: pelt cowl, square guard coif, narrow assassin
+  // hood, scholarly pointed cowl, armored broad hood and priestly veil.
+  const cuts={berserker:[1.10,.92],templar:[1.04,.83],rogue:[.85,1.08],sorcerer:[.96,1.18],knight:[1.10,.96],cleric:[.95,.91]};
+  let [sx,sy]=cuts[d.classId];outer=outer.map(([u,v])=>[u*sx, v<4?v*sy:v]);
+  if(d.classId==='rogue'||d.classId==='sorcerer'){peak-=1;outer[0][1]=peak;outer[outer.length-1][1]=peak+1}
+  if(d.classId==='templar'||d.classId==='knight'){outer[0][0]=-2;outer[outer.length-1][0]=2}
+ }
  let outerAt=(x,y)=>inPoly(x-cx+.5,y-top+.5,outer),openAt=(x,y)=>opening&&inPoly(x-cx+.5,y-top+.5,opening),{D,M,H,T}=archerCapePalette(d);
  for(let y=top+peak-1;y<=top+14;y++)for(let x=cx-9;x<=cx+9;x++){
   if(x<0||x>=60||y<0||y>=46||!outerAt(x,y)||openAt(x,y))continue;

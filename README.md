@@ -1,9 +1,26 @@
-# Deephearth v1.13 — The Archer’s Armory: Grit and Metal
+# Deephearth v1.14 — The Dwarven Armory
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## The Dwarven Armory (v1.14)
+
+Extends the Archer's approved gritty art treatment to the six other classes.
+252 updated appearances (144 weapons and 108 cloaks), for 294 total across
+all seven classes. Each class has 24 distinct weapons and 18 distinct cloak
+silhouettes; item inspection shows the design label and matching inventory icon.
+New weapon silhouettes have hand/pose anchors and preserve the original
+animation atlas. Visible dual-wield weapons, staff shafts, sword grips and
+short weapon hafts are fitted to the existing poses. Naturally concealed weapons
+remain concealed behind the character's body or shield. Templar shields and
+Cleric books are not changed by weapon skins.
+
+Individual materials, structural cuts, class-specific cloak construction,
+ornament, drape and hood shapes respect the existing six cosmetic rarity
+tiers. The approved Archer art remains unchanged. Existing items, stock,
+equipment stats, rarity/drop odds, controls and save data are unchanged.
 
 ## Grit and Metal (v1.13)
 
@@ -201,11 +218,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.13-Grit-and-Metal-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.14-Dwarven-Armory-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth v1.10 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say v1.13.
+   version appears, close/reopen the page and refresh. The menu should say v1.14.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
