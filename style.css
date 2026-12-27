@@ -143,3 +143,24 @@ html, body, #game, #game * {
 #interact.fishing-active{border-color:#75bdc6;background:radial-gradient(circle at 37% 25%,#3f656ae8,#15282def)}
 #interact.fishing-bite{border-color:#ffe79a;background:radial-gradient(circle at 37% 25%,#bb8a31,#4f371c);box-shadow:0 0 15px #ffc76a99,0 0 0 2px #ecc78080}
 #nearby.fishing-bite{color:#ffe58b;border-color:#d9b461;background:#292317ed;font-weight:700}
+
+/* v1.8 — Guild actions stay in the utility row, not on top of the attack wheel. */
+.utility-dock .action.hidden{display:none!important}
+.utility-dock .guild-lit{border-color:#a7ebce;box-shadow:0 0 10px #80d6a888}
+.utility-dock{flex-wrap:wrap;max-width:260px;justify-content:flex-end}
+.bulk-entry{display:flex;gap:6px;margin:6px 0}
+.bulk-entry button{flex:1;min-height:34px;font-size:12px}
+.bulk-toolbar{display:grid;gap:6px;margin:8px 0}
+.bulk-toolbar label{font-size:12px;color:#d1c4ab}
+.bulk-toolbar select,#modal select{width:100%;padding:8px;color:#f0dfc3;background:#1c282c;border:1px solid #8c7959;border-radius:5px;min-height:36px}
+.bulk-check{display:flex;align-items:center;gap:8px}
+.bulk-list{max-height:43vh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;border:1px solid #534b40;border-radius:5px;margin:8px 0}
+.bulk-row{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #504936;background:#171e23}
+.bulk-row input,.bulk-check input{accent-color:#d3ba82;width:20px;height:20px;flex:none}
+.bulk-row span{min-width:0}
+.bulk-row strong,.bulk-row small{display:block;line-height:1.4}
+.bulk-row small{font-size:10px;color:#c0b6a6}
+#bulkReview button{margin-right:6px}
+@media(max-width:550px){.utility-dock{max-width:216px;gap:5px;flex-wrap:wrap}.utility-dock .action{width:44px;height:44px}}
+@media(max-height:500px) and (orientation:landscape){.utility-dock{max-width:210px}}
+@media(min-height:501px){.utility-dock{flex-direction:row}}

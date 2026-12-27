@@ -135,9 +135,9 @@ function heroHit(e,num,school='physical',color='#ddd0b1',forcedCrit=null){
  let chance=school==='physical'?s.hit+(s.weaponSkill-(lv*5+d.tier*2))*.42:s.spellHit+(player.level-lv)*1.4-d.tier;
  chance=clamp(chance,58,99);if(Math.random()*100>=chance){addFloat(e.x,e.y-27,'Miss','#cfc3ab');return 0}
  let critical=forcedCrit===null?Math.random()*100<(school==='physical'?s.crit:s.spellCrit):forcedCrit;
- let n=outgoingMitigation(e,num*(critical?1.75:1),school,s.armorPen),dealt=Math.min(e.hp,n);
+ let n=outgoingMitigation(e,num*(critical?1.75:1)*(buff.guildRally>0?1.30:1),school,s.armorPen),dealt=Math.min(e.hp,n);
  damageEnemy(e,n,color,critical);
- let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0);if(steal>0&&dealt>0)healHero(dealt*steal);return dealt
+ let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0);if(steal>0&&dealt>0)healHero(dealt*steal);return dealt
 }
 let survivalBarrier=0,survivalPotency=1;
 function survivalScale(){return Math.min(1.75,1+stat().power3/100)}

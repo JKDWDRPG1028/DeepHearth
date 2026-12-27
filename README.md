@@ -1,9 +1,55 @@
-# Deephearth v1.7.1 — Oaths of the Deep: Fishing Update
+# Deephearth v1.8 — Secrets of the World Tree
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## Secrets of the World Tree (v1.8)
+
+- **Mass sell** is available when physically trading with Borin. **Mass salvage**
+  converts selected unequipped items to crafting scrap. The selection screen
+  initially excludes Epic+ and possible upgrades. Check the filters, review the
+  total, then confirm. The bank chest near the Hearth arrival vestibule (and
+  another at the palace) stores 240 equipment items per dwarf.
+- Two to six telegraphed traps appear on each normal dungeon floor. A triggered
+  trap is spent, but deals serious area damage if you remain inside its marked
+  circle. Dash out before it fires.
+- Hidden entrances are seeded, one independent roll per eligible type per newly
+  generated frontier floor. Reloading does not reroll them. Revisits do not
+  generate new secret entrances, World Tree shards, or royal discoveries.
+  Ordinary decoration is not an entrance; examine the prompt when close.
+  - Ladder: 5% per floor for any class. One Nameless Artisan service per chamber:
+    replace one attribute on a non-starter item with a compatible chosen
+    attribute. The item can be reforged once in its lifetime.
+  - Barred door: 1% for Rogue and Archer. Six dangerous traps, a non-lootable
+    treasure chamber, and Loki. Stealth lasts 15 seconds (90s cooldown); offense
+    breaks it and your pet stops attacking. Pickpocket within short range while
+    hidden, once per living enemy. Discovery or an empty pocket can result.
+    Stronger and higher-level enemies have better equipment odds.
+  - Open door: 5% for Berserker, Knight and Templar. Traverse traps and defeat
+    the guardians to reach Tyr. Rally lasts 12 seconds (+30% damage, +12 points
+    life steal; 75s cooldown).
+  - Storm drain: 5% for Sorcerer and Cleric. The rootwater sewer contains traps
+    and guardians; Odin teaches Well of Knowledge (30 seconds; 120s cooldown).
+    It gives one random effect: +30% basic attack speed, fire aura, or periodic
+    frost shackles. Bosses resist prolonged shackles.
+- Guilds have persistent membership, assignments, reputation tiers and one-time
+  reputation-gated vendor purchases. Complete rotating enemy-specific assignments
+  and report to the recruiter or your Hearth representative. Guild representatives
+  for discovered guilds stay in the Hearth; each dwarf must find their own
+  recruiter to learn the abilities. Check Menu or Journal > Guild journal.
+  Use the additional ability buttons or keyboard 4 (guild), 5 (pickpocket).
+- Initiated casters can find a World Tree shard on 3.5% of newly generated
+  frontier floors. There is no pity timer. Fifty shards on one caster unlock a
+  shared royal palace and a portal in the Hearth. The palace has an original
+  celestial floor plan, bank, trade, trainer and rescued craftsmen, with 96
+  independent royal furnishings only discoverable after the unlock (7.5% chance
+  of one per new frontier floor until complete). Enter/exit at the portal.
+- Guild encounters are separate scenes; your original floor is saved while
+  inside. Returning, dying, or using Hearthstone restores the parent floor;
+  save/reload resumes the secret scene. Defeated foes, spent traps, obtained
+  loot and used reforge services remain spent.
 
 ## What changed in v1.7.1
 
@@ -20,11 +66,11 @@ outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.7.1-Fishing-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.7 GitHub repository,
-   replacing files with the same names. The new fishing.js script is required.
+2. Extract **Deephearth-v1.8-Secrets-of-the-World-Tree-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.7.1 GitHub repository,
+   replacing files with the same names. The new guilds.js and bank-bulk.js scripts are required.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say 1.7.1.
+   version appears, close/reopen the page and refresh. The menu should say 1.8.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
