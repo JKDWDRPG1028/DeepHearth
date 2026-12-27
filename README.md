@@ -1,9 +1,29 @@
-# Deephearth v1.15 — Iron Resolve
+# Deephearth v1.15.1 — Iron Resolve: equipment freeze hotfix
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.15.1 — Equipment freeze recovery
+
+Fixes a risky character artwork path activated by non-common equipment and
+appearance skins. Character sprites now use a lossless, offline pixel table
+from the original motion atlas instead of reading image pixels back from an
+offscreen canvas at runtime. The equipment and cosmetic visuals are retained.
+If optional graphics allocation still fails, the original animated character
+sprite or a simple item icon is used for the rest of the session; equipment,
+attributes, inventory, loot and progression are unaffected.
+
+The animation loop is scheduled before rendering, and unexpected unrecoverable
+frame errors pause the game and provide reload/export actions instead of
+silently freezing. Automatic saves are blocked during such a fault to preserve
+the last written save. No change to the save key or format is required.
+
+Upload **all** files from the update-only archive, including motion-pixels.js.
+Do not clear browser website data or reset characters. Open your existing
+Rogue when the title reads v1.15.1. If the problem persists, export the existing
+save from the title screen for diagnosis.
 
 ## Iron Resolve (v1.15)
 
@@ -251,11 +271,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.15-Iron-Resolve-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.15.1-Equipment-Freeze-Hotfix-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth v1.10 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say v1.15.
+   version appears, close/reopen the page and refresh. The menu should say v1.15.1.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

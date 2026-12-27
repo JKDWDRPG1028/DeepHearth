@@ -137,20 +137,29 @@ function updateEncounter(){let el=$('encounter');if(!el)return;if(!player||pause
 // Regional scene detailing deliberately uses the original game's pixel palette.
 function drawRegionDetail(c,x,y,i,n){if(n<.925||n>.965)return;let px=x*32+7+Math.floor(n*100)%17,py=y*32+12+(Math.floor(n*1000)%13);if(i===0){rect(c,px-3,py,7,3,'#343a3e');rect(c,px,py-2,3,2,'#9a9a8b');rect(c,px+2,py-1,3,1,'#bfac77')}else if(i===1){rect(c,px,py-4,2,5,'#8b8e64');rect(c,px-3,py-7,7,3,'#496a3e');rect(c,px-2,py-8,5,2,'#83a56c');rect(c,px+7,py,4,2,'#617c4c')}else if(i===2){poly(c,[[px-4,py],[px-2,py-7],[px+2,py-11],[px+5,py]],'#779da6');rect(c,px+1,py-8,1,6,'#cae4e8')}else if(i===3){rect(c,px-4,py,11,2,'#453535');rect(c,px-1,py-1,5,1,'#b76d47');rect(c,px+2,py-2,2,1,'#f3aa5e')}else{rect(c,px-2,py,6,2,'#5c446d');rect(c,px,py-3,3,3,'#9f7ac3');rect(c,px+1,py-4,1,1,'#e0bdf6')}}
 const equipmentFrames=new Map();
+// Artwork must never stop combat, inventory, or save loading. A failed optional
+// composite degrades to the original animated sprite for this session only.
+let equipmentArtFault=false;
+function failEquipmentArt(error){if(!equipmentArtFault)console.warn('Deephearth equipment artwork fallback:',error);equipmentArtFault=true;equipmentFrames.clear()}
+function plainHero(c,x,y,cdef,dir,phase,att,cloak,scale){dwarf(c,x,y,cdef,dir,phase,att,cloak,scale)}
+
 function heroDwarf(c,x,y,cdef,dir=2,phase=0,att=0,cloak=true,scale=1){
+ if(equipmentArtFault){plainHero(c,x,y,cdef,dir,phase,att,cloak,scale);return}
+ try{
  let chest=player.gear.Chest,weapon=player.gear.Weapon,helm=player.gear.Helm,cr=chest?.rarity||0,wr=weapon?.rarity||0,hr=helm?.rarity||0,ws=skinDef(player.skins?.['Weapon skin']),cs=cloak?skinDef(player.skins?.['Cloak skin']):null;
- if(!dhReady(dhMotionAtlas)||(!cr&&!wr&&!hr&&!ws&&!cs)){dwarf(c,x,y,cdef,dir,phase,att,cloak,scale);return}
+ if(!cr&&!wr&&!hr&&!ws&&!cs){plainHero(c,x,y,cdef,dir,phase,att,cloak,scale);return}
  let n=dhClassIndex[cdef.id],bank=dir===0?2:dir===2?0:1,row=(cloak?30:0)+bank*10+dhMotionFrame(phase,att),fxTick=skinAnimated(ws)||skinAnimated(cs)?Math.floor(clock*6)%4:0,key=[n,row,cr,wr,hr,ws?.id||'',cs?.id||'',fxTick].join(':');
- let frame=equipmentFrames.get(key);
- if(!frame){frame=imageCanvas(60,46);let k=frame.getContext('2d');k.drawImage(dhMotionAtlas,n*60,row*46,60,46,0,0,60,46);let data=k.getImageData(0,0,60,46),a=data.data,raw=(ws||cs)?new Uint8ClampedArray(a):null;
+ let frame=equipmentFrames.get(key);if(frame){equipmentFrames.delete(key);equipmentFrames.set(key,frame)}
+ if(!frame){frame=imageCanvas(60,46);let k=frame.getContext('2d');if(!k)throw Error('Equipment canvas unavailable');let data=k.createImageData(60,46),a=data.data;a.set(motionPixels(n,row));let raw=(ws||cs)?new Uint8ClampedArray(a):null;
   const color=r=>{let h=RARITIES[r][1];return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]};let cc=color(cr),wc=color(wr),hc=color(hr);
   for(let yy=0;yy<46;yy++)for(let xx=0;xx<60;xx++){let i=(yy*60+xx)*4;if(a[i+3]<230)continue;let r=a[i],g=a[i+1],b=a[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b),bright=(r+g+b)/3;if(bright<70)continue;let dx=Math.abs(xx-29.5),tint=null,weight=0;let metal=max-min<48&&bright>105; // only lit metal and cloth accents, not facial skin/beards
    if(wr&&dx>9&&yy>=12&&yy<=39&&metal){tint=wc;weight=.28+Math.min(wr,6)*.04}
    else if(hr&&yy<11&&dx<9&&metal){tint=hc;weight=.22+Math.min(hr,6)*.035}
    else if(cr&&yy>=25&&yy<=35&&dx<=8&&!(r>g*1.23&&g>b*1.12)){tint=cc;weight=.22+Math.min(cr,6)*.035}
    if(tint){for(let z=0;z<3;z++)a[i+z]=Math.round(a[i+z]*(1-weight)+tint[z]*weight*bright/170)}
-  }if(ws||cs){let plain=null;if(cs){let pc=imageCanvas(60,46),pk=pc.getContext('2d');pk.drawImage(dhMotionAtlas,n*60,(row-30)*46,60,46,0,0,60,46);plain=pk.getImageData(0,0,60,46)}if(cdef.id==="archer")applyArcherLayers(data,plain,n,row,ws,cs,raw,fxTick);else applyArmoryLayers(data,plain,n,row,ws,cs,raw,fxTick)}k.putImageData(data,0,0);if(equipmentFrames.size>450)equipmentFrames.clear();equipmentFrames.set(key,frame)}
- c.save();c.translate(Math.round(x),Math.round(y));a11Shadow(c,0,0,Math.max(6,Math.round(8*scale)));if(dir===3)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(frame,-Math.floor(60*scale/2),-Math.round(43*scale),Math.round(60*scale),Math.round(46*scale));c.restore();
+  }if(ws||cs){let plain=null;if(cs){plain={data:motionPixels(n,row-30)}}if(cdef.id==="archer")applyArcherLayers(data,plain,n,row,ws,cs,raw,fxTick);else applyArmoryLayers(data,plain,n,row,ws,cs,raw,fxTick)}k.putImageData(data,0,0);if(equipmentFrames.size>=96)equipmentFrames.delete(equipmentFrames.keys().next().value);equipmentFrames.set(key,frame)}
+ c.save();try{c.translate(Math.round(x),Math.round(y));a11Shadow(c,0,0,Math.max(6,Math.round(8*scale)));if(dir===3)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(frame,-Math.floor(60*scale/2),-Math.round(43*scale),Math.round(60*scale),Math.round(46*scale))}finally{c.restore()}
+ }catch(error){failEquipmentArt(error);plainHero(c,x,y,cdef,dir,phase,att,cloak,scale)}
 }
 // Optional old-region expeditions preserve the complete frontier floor and loot.
 // No progression or rescue-lead credit is granted for repeating shallower floors.
