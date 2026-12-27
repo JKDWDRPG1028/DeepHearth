@@ -1,9 +1,102 @@
-# Deephearth v1.9 — Elements & the Black Market
+# Deephearth v1.13 — The Archer’s Armory: Grit and Metal
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## Grit and Metal (v1.13)
+
+Art-only revision for all 42 Archer appearance items. Materials are now
+independently colored rather than driven by rarity colors: aged wood, tarnished
+metals, antler, dark steel, weathered leather, layered wool, embroidered cloth
+and restrained arcane inlays. The bows have shaded tapered cross-sections,
+beveled surfaces and less luminous strings, arrows and particles. Capes use
+sculpted drape, gathered folds, material-specific irregular feather/fur
+textures, sewn hems, small metal fastenings and less cartoon-like hoods.
+
+All distinct item IDs, loot chances, cosmetic stats (none), transfer rules,
+cloak toggle, save data and existing directional animations are preserved.
+Six other classes retain their prior art.
+
+## The Archer’s Armory (v1.12)
+
+The first class-specific cosmetic silhouette overhaul. All 42 archer skins
+(24 bows and 18 cloaks) have distinct authored geometry and material details,
+with individual inventory icons and design labels in item inspection.
+
+- Bows include field, antler, recurve, crescent, geared, crystalline, winged,
+  magma, dragon-jaw, siege, fractured, living-root and orbiting profiles.
+  The underlying bow is removed from each pose and the new design fits the
+  original hand grip. A nocked arrow and bowstring appear on the attack pose.
+- Cloaks include short fur mantles, split leather, scalloped hems, feathered
+  cowls, banners, ragged shadows, gold regalia, phoenix and astral tails.
+  Twelve hood variants follow the original head and body in all four facings.
+- New shapes are rendered on the existing animation rig, preserving the
+  original body, movement, combat, class restrictions, item IDs, item names,
+  save data, loot sources, drop odds and currency values. The other six classes
+  retain their v1.11 artwork. No cosmetic items need to be rediscovered.
+
+## Rarity Forged (v1.11)
+
+Visual-only overhaul of all 294 existing cosmetics. Every skin keeps its
+original item ID, name, class restriction, sell value, slot and drop rate.
+Existing cosmetic items automatically receive their upgraded appearance;
+no item has to be rediscovered.
+
+- Uncommon: weathered iron, copper, wood, bronze, plain textured fabric.
+- Rare: ice-tempered steel, sea glass, moonstone, sapphire, silver embroidery
+  and an optional raven-feather hood.
+- Epic: amethyst and night crystal, shadowsteel, animated violet witchfire,
+  runic brocade and hooded duskweave/starveil.
+- Legendary: sunsteel, molten obsidian with branching incandescent cracks,
+  ancient gold, dragonfire, three hooded flame/gold/lava cloaks.
+- Mythic: bloodmoon, magma, crimson star and void ruby, hooded ash, vermilion
+  flame and eclipse designs.
+- Divine: radiant Aesir light, living World Tree, frozen aurora and celestial
+  starfire, hooded dawn, World Tree and astral designs.
+
+Material-specific shading, etched details, class motifs, split/ragged hems,
+localized four-phase flicker and limited attached pixel effects are rendered
+on the existing character animation atlas. Fitted hood geometry follows the
+front, side, rear and attack poses rather than floating on a separate sprite.
+All 84 hooded skins follow the cloak toggle. Underlying equipment, movement,
+damage, inventory, bank and loot probabilities remain unchanged.
+
+## Relics of Appearance (v1.10)
+
+Collect 294 cosmetic items across the seven dwarf classes. For each of six
+cosmetic rarities, each class has four weapon appearances and three cloak
+appearances (42 per class). Skins use the existing weapon silhouettes and
+movement/attack poses with unique material palettes, finishes and cloak
+patterns. No ordinary equipment attribute, armor, damage or condition is
+modified; both appearance slots are separate from underlying gear.
+
+Any dwarf can discover another class's skin; only the appropriate class can
+equip it. Use Inventory → Appearances to equip/remove, or drag between a pack
+cell and its corresponding appearance slot. The cloak toggle still applies.
+A physical appearance occupies one pack slot unless equipped or stored; removing
+a skin requires available pack space. Duplicate skins can be sold individually
+or via mass sell at traders, but cannot be salvaged into crafting materials.
+Use the Shared cosmetic bank at your Hearth bank chest to deposit/withdraw
+skins between dwarves (400 slots). Ordinary equipment banks remain personal.
+
+Every appearance drop has a rarity-colored beacon. All class/skin choices
+within the rolled tier are equally likely. Rates are independent of magic find:
+
+| Cosmetic rarity | Boss per kill | Other enemy per kill | Pot per break |
+| --- | ---: | ---: | ---: |
+| Uncommon | 0.8% | 0.032% | 0.012% |
+| Rare | 0.2% | 0.008% | 0.003% |
+| Epic | 0.035% | 0.0014% | 0.000525% |
+| Legendary | 0.006% | 0.00024% | 0.00009% |
+| Mythic | 0.00075% | 0.00003% | 0.00001125% |
+| Divine | 0.0001% | 0.000004% | 0.0000015% |
+
+Pots and defeated enemies are the only sources. No appearances from chests,
+barrels, caches, fishing, crafting, shop stock or pickpocketing. Existing
+equipment drop odds are unchanged. Existing v1.9 saves gain empty cosmetic
+slots and an empty shared stash automatically.
 
 ## Elements & the Black Market (v1.9)
 
@@ -108,11 +201,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.9-Elements-and-Black-Market-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.8.2 GitHub repository,
+2. Extract **Deephearth-v1.13-Grit-and-Metal-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.10 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say v1.9.
+   version appears, close/reopen the page and refresh. The menu should say v1.13.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
