@@ -1,9 +1,35 @@
-# Deephearth v1.8.2 — Secrets of the World Tree
+# Deephearth v1.9 — Elements & the Black Market
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## Elements & the Black Market (v1.9)
+
+- The Thieves Guild's Stealth and Pickpocket have no cooldown. Stealth lasts
+  15 seconds and costs 20 energy; pickpocketing costs 8 energy, requires stealth,
+  and is limited to one attempt per living enemy. A successful theft always
+  awards extra currency, sometimes equipment; normal enemy drops are unchanged.
+- Six elemental affinities (frost, fire, poison, lightning, nature, shadow) are
+  rolled independently of enemy species. Elemental colors identify enemies and
+  damaging telegraphs. Physical melee remains 55% physical, 45% elemental;
+  ranged spells and area hazards use their elemental damage school. Armor still
+  protects against the physical portion.
+- Enemy rarity is independent of species and boss rank: Common 72%, Uncommon
+  20%, Rare 6.5%, Epic 1.3%, Legendary 0.2%. Rarer variants have increased health,
+  damage, XP and a small loot bonus. Normal equipment rarity weights are unchanged.
+- Every requested resistance can roll on gear and appear in normal level-up and
+  ascension choices. Existing arcane resistance and general resistance remain.
+- Each dungeon floor has a seeded 10% chance of one closed wooden door leading
+  to Varg Blackcoin's safe Black Market shop. All classes can enter. Seven
+  normal armor listings and one guaranteed Legendary/Ancient/Mythic listing;
+  the rare listing is expensive (at least 175 silver plus floor scaling).
+  Stock, prices and purchased items persist. Buy, sell, mass sell and repair
+  at the vendor. Exiting returns you to the same floor.
+- Interact to break dungeon pots for small currency drops; they do not respawn
+  when the same floor is reloaded. Existing saves migrate once, preserving
+  dungeon progress, guild recruitment, inventory and home discoveries.
 
 ## Recruiters at the Hearth (v1.8.2)
 
@@ -39,9 +65,9 @@ equipment discovery rates are unchanged.
     replace one attribute on a non-starter item with a compatible chosen
     attribute. The item can be reforged once in its lifetime.
   - Barred door: 1% for Rogue and Archer. Six dangerous traps, a non-lootable
-    treasure chamber, and Loki. Stealth lasts 15 seconds (90s cooldown); offense
+    treasure chamber, and Loki. Stealth lasts 15 seconds (no cooldown, 20 energy); offense
     breaks it and your pet stops attacking. Pickpocket within short range while
-    hidden, once per living enemy. Discovery or an empty pocket can result.
+    hidden, once per living enemy (8 energy, no cooldown). Discovery can result; successful thefts yield additional currency and possibly gear.
     Stronger and higher-level enemies have better equipment odds.
   - Open door: 5% for Berserker, Knight and Templar. Traverse traps and defeat
     the guardians to reach Tyr. Rally lasts 12 seconds (+30% damage, +12 points
@@ -82,11 +108,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.8.2-Hearth-Recruiters-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.8.1 GitHub repository,
+2. Extract **Deephearth-v1.9-Elements-and-Black-Market-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.8.2 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say 1.8.2.
+   version appears, close/reopen the page and refresh. The menu should say v1.9.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
