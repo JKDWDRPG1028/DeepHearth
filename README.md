@@ -1,9 +1,42 @@
-# Deephearth v1.14 — The Dwarven Armory
+# Deephearth v1.15 — Iron Resolve
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## Iron Resolve (v1.15)
+
+A targeted melee balance pass informed by scripted comparisons of the actual
+combat engine and an extensive progression, loot, dungeon, profession and save
+audit. Archer and Sorcerer retain their original basic attacks, dash, and boss
+patterns. The five close-combat classes gain innate training, listed in their
+character statistics panel:
+
+| Class | Direct melee reduction | Projectile reduction | Reach added | Dash (base pixels / energy / cooldown) | Basic boss damage bonus |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Berserker | 23% | 10% | 6 | 64 / 13 / 2.45s | 10% |
+| Templar | 30% | 19% | 7 | 62 / 13 / 2.55s | 14% |
+| Rogue | 20% | 9% | 7 | 69 / 12 / 2.15s | 8% |
+| Knight | 26% | 14% | 11 | 64 / 13 / 2.45s | 28% |
+| Cleric | 22% | 12% | 6 | 64 / 13 / 2.45s | 10% |
+
+Direct protection is multiplicative, not additive to existing resistances,
+armor, block or defensive skills. Ground effects, trap and ailment damage
+remain dangerous. Successful primary melee basic hits recover a small capped
+amount of health (not healing from companion attacks or each cleaved target).
+Melee dashes retain the same fast 0.145-second motion, with a 0.315-second
+total evasion window; moving and dashing remain simultaneous. After eight
+seconds safely outside combat, melee characters regenerate at least 0.45%
+maximum health each second. The five survival abilities cost less and recharge
+more quickly. Greatsword recovery between basic attacks is 0.70s rather than
+0.77s. Bosses facing melee characters have clearer heavy-attack preparation
+and recovery windows; their health, damage, hazard radii and hazard counts
+are unchanged.
+
+No new save fields, reset or migration required. All gear, cosmetic art,
+companions, furnishings, drop chances, professions, guilds, world generation,
+rarities and ascension rules remain intact.
 
 ## The Dwarven Armory (v1.14)
 
@@ -218,11 +251,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.14-Dwarven-Armory-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.15-Iron-Resolve-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth v1.10 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say v1.14.
+   version appears, close/reopen the page and refresh. The menu should say v1.15.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

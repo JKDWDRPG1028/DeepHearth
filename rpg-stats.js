@@ -18,14 +18,27 @@ const STAT_DESC={
 };
 Object.assign(STAT_NAMES,{strength:'Strength',agility:'Agility',stamina:'Stamina',intellect:'Intellect',spirit:'Spirit',damage:'Weapon damage',attackPower:'Attack power',spellPower:'Spell power',healPower:'Healing power',hp:'Maximum health',crit:'Physical critical chance',spellCrit:'Spell critical chance',hit:'Physical hit chance',spellHit:'Spell hit chance',weaponSkill:'Weapon skill',defense:'Defense skill',dodgeChance:'Passive evasion',parry:'Parry chance',blockChance:'Block chance',blockValue:'Block value',fireRes:'Fire resistance',frostRes:'Frost resistance',poisonRes:'Poison resistance',lightningRes:'Lightning resistance',natureRes:'Nature resistance',shadowRes:'Shadow resistance',arcaneRes:'Arcane resistance',resist:'General resistance',mana:'Maximum mana',manaRegen:'Mana regeneration',mana5:'Mana per 5 sec',maxEnergy:'Maximum energy',goldFind:'Gold find',armorPen:'Armor penetration',lifeSteal:'Life steal',petPower:'Companion power',petSpeed:'Companion speed',fishFortune:'Fishing fortune',power3:'Survival potency',skillcd3:'Survival recovery'});
 const SURVIVAL={
- berserker:{name:'Last Stand',short:'Stand',icon:'ᛏ',cost:24,cd:32,duration:4.5,desc:'Heal 8% of maximum health and reduce all incoming damage by 32% for 4.5 seconds.'},
+ berserker:{name:'Last Stand',short:'Stand',icon:'ᛏ',cost:20,cd:27,duration:4.5,desc:'Heal 8% of maximum health and reduce all incoming damage by 32% for 4.5 seconds.'},
  archer:{name:'Windstep',short:'Wind',icon:'➶',cost:22,cd:29,duration:4,desc:'Move 28% faster and gain 25 percentage points of direct physical evasion for 4 seconds.'},
- templar:{name:'Ancestral Guard',short:'Guard',icon:'⛨',cost:29,cd:35,duration:4.5,desc:'Restore a small amount of health, reduce all damage by 38% and increase shield block chance by 45 points for 4.5 seconds.'},
- rogue:{name:'Ash Veil',short:'Veil',icon:'◐',cost:23,cd:30,duration:3,desc:'Gain 42 points of direct physical evasion, 20% movement speed and 25% damage reduction for 3 seconds.'},
+ templar:{name:'Ancestral Guard',short:'Guard',icon:'⛨',cost:24,cd:29,duration:4.5,desc:'Restore a small amount of health, reduce all damage by 38% and increase shield block chance by 45 points for 4.5 seconds.'},
+ rogue:{name:'Ash Veil',short:'Veil',icon:'◐',cost:19,cd:25,duration:3,desc:'Gain 42 points of direct physical evasion, 20% movement speed and 25% damage reduction for 3 seconds.'},
  sorcerer:{name:'Rune Ward',short:'Ward',icon:'ᛟ',cost:30,cd:34,duration:5,desc:'Conjure a ward for 5 seconds that absorbs 30% of maximum health plus a bonus from healing power.'},
- knight:{name:'Rallying Roar',short:'Rally',icon:'ᚦ',cost:24,cd:32,duration:4.5,desc:'Slow foes within 100 pixels and reduce all incoming damage by 35% for 4.5 seconds.'},
- cleric:{name:'Sanctuary',short:'Sanct.',icon:'✚',cost:31,cd:36,duration:5,desc:'Regenerate 3% maximum health each second and reduce damage by 22% for 5 seconds.'}
+ knight:{name:'Rallying Roar',short:'Rally',icon:'ᚦ',cost:19,cd:25,duration:4.5,desc:'Slow foes within 100 pixels and reduce all incoming damage by 35% for 4.5 seconds.'},
+ cleric:{name:'Sanctuary',short:'Sanct.',icon:'✚',cost:25,cd:30,duration:5,desc:'Regenerate 3% maximum health each second and reduce damage by 22% for 5 seconds.'}
 };
+// Melee training offsets the unavoidable exposure required to land attacks.
+ // Only direct melee/projectile damage receives this protection; ground hazards,
+ // traps and damage-over-time still demand avoidance. No save fields are needed.
+const MELEE_TRAINING={
+ berserker:{melee:.23,projectile:.10,reach:6,dash:64,dashCost:13,dashCD:2.45,bossDamage:.10,sustain:.09,sustainCap:.016,label:'Blooded resilience'},
+ templar:{melee:.30,projectile:.19,reach:7,dash:62,dashCost:13,dashCD:2.55,bossDamage:.14,sustain:.045,sustainCap:.009,label:'Shield discipline'},
+ rogue:{melee:.20,projectile:.09,reach:7,dash:69,dashCost:12,dashCD:2.15,bossDamage:.08,sustain:.05,sustainCap:.009,label:'Evasive footwork'},
+ knight:{melee:.26,projectile:.14,reach:11,dash:64,dashCost:13,dashCD:2.45,bossDamage:.28,sustain:.07,sustainCap:.012,label:'Steel discipline'},
+ cleric:{melee:.22,projectile:.12,reach:6,dash:64,dashCost:13,dashCD:2.45,bossDamage:.10,sustain:.07,sustainCap:.013,label:'Sacred fortitude'}
+};
+function meleeTraining(c=cl){return MELEE_TRAINING[c.id]||null}
+function meleeRecovery(dealt){let t=meleeTraining();if(!t||dealt<=0||current!=='dungeon')return;let healed=healHero(Math.min(dealt*t.sustain,stat().hp*t.sustainCap));if(healed>=1)addFloat(player.x,player.y-38,'+'+Math.round(healed),'#9ad0a3')}
+function attackReach(c=cl){return c.range+8+(meleeTraining(c)?.reach||0)}
 function usesMana(c=cl){return MANA_CLASSES.has(c.id)}
 function shieldEquipped(){return cl.id==='templar'&&!!player.gear['Off-hand']}
 function statFor(c,p){
@@ -54,7 +67,7 @@ function statFor(c,p){
  s.regen=flat('regen',.16+spi*.035);s.maxEnergy=Math.round(flat('maxEnergy',100));s.energy=flat('energy',4.1);
  s.mana=mag?Math.round(flat('mana',100+intel*2.0)):0;
  s.manaRegen=mag?flat('manaRegen',1.45+spi*.12):0;s.mana5=mag?flat('mana5',2):0;
- s.speed=Math.min(c.speed*1.48,flat('speed',c.speed));s.dodge=Math.min(112,flat('dodge',54));
+ s.speed=Math.min(c.speed*1.48,flat('speed',c.speed));s.dodge=Math.min(112,flat('dodge',meleeTraining(c)?.dash||54));
  for(let k of ['find','goldFind','fishFortune','petPower','petSpeed','cooldown','attack','resist','armorPen','lifeSteal','power1','power2','power3','skillcd1','skillcd2','skillcd3',...RES_KEYS])s[k]=pct(k);
  for(let [k,cap] of Object.entries({find:175,goldFind:300,fishFortune:100,petPower:250,petSpeed:100,cooldown:150,attack:150,resist:42,armorPen:75,lifeSteal:20,power3:75,...Object.fromEntries(RES_KEYS.map(k=>[k,60]))}))s[k]=Math.min(cap,s[k]);
  for(let i=0;i<REGIONS.length;i++){let count=setCount(p,i);if(count>=2)s.resist=Math.min(42,s.resist+2);if(count>=3){s.physicalDamage*=1.03;s.magicDamage*=1.03;s.damage*=1.03}}return s
@@ -91,7 +104,7 @@ function rollItemAffixes(stats,c,slot,f,r){
 }
 function itemStatScore(it,c=cl){let weights={hp:.18,damage:2,attackPower:1.05,spellPower:c.id==='sorcerer'?1.65:1.1,healPower:c.id==='cleric'?1.5:.65,armor:1.2,strength:1.45,agility:1.5,stamina:1.15,intellect:1.3,spirit:1.05,crit:1.5,spellCrit:1.5,hit:1.05,spellHit:1.05,weaponSkill:.7,defense:.7,regen:4,energy:2.5,manaRegen:3,mana5:1.3,maxEnergy:.4,mana:.35,speed:.3,dodge:.35,find:.5,goldFind:.28,fishFortune:.28,blockValue:1.1,blockChance:1.4,lifeSteal:2.1,armorPen:1.1,petPower:.5,petSpeed:.25};let valid=new Set(eligibleStats(c));return Object.entries(it.stats||{}).reduce((n,[k,v])=>n+((valid.has(k)||c.id==='sorcerer'&&k==='crit')?v*(weights[k]??1)*(FAVORED[c.id].includes(k)?1.12:1):0),0)}
 function upgradeText(key,val){return '+'+val.toFixed(1)+(PERCENT_STATS.has(key)?' pp':'%')+' '+(key==='crit'&&cl&&cl.id==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[key]||key)}
-function itemStatText(it){return Object.entries(it.stats||{}).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'+'+(Math.round(v*100)/100)+(PERCENT_STATS.has(k)?'%':'')+' '+(k==='crit'&&it.classId==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[k]||k)).join(' · ')}
+function itemStatText(it){if(isCosmetic(it))return skinClassName(it)+' only · Appearance only; no attributes';return Object.entries(it.stats||{}).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'+'+(Math.round(v*100)/100)+(PERCENT_STATS.has(k)?'%':'')+' '+(k==='crit'&&it.classId==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[k]||k)).join(' · ')}
 function selectTalentOptions(pending){
  if(pending.options)return pending.options;
  const eligible=eligibleStats(cl),fav=FAVORED[cl.id].filter(k=>eligible.includes(k)),abilities=['power1','power2','power3','skillcd1','skillcd2','skillcd3'],utility=['power3','skillcd3','find','goldFind','fishFortune','petPower','petSpeed','speed','dodge','regen','maxEnergy','energy',...RES_KEYS,'resist'];
@@ -117,6 +130,7 @@ function characterStatsPanel(){
  ];
  let labels={weaponDamage:'Weapon damage',physicalDamage:'Physical damage',magicDamage:'Magical damage'},desc={weaponDamage:'Base weapon output before power',physicalDamage:'Damage before enemy armor and critical hits',magicDamage:'Base spell attack damage before enemy resistance'};
  let html=header('Character statistics')+'<div class="stats-summary"><b>Level '+player.level+' · '+esc(cl.name)+'</b><button id="statsBack">Inventory</button></div>';
+ let t=meleeTraining();if(t)html+='<section class="stat-group"><h3>'+t.label+'</h3><div class="stat-row"><span><strong>Melee training</strong><small>Direct melee damage −'+Math.round(t.melee*100)+'%, projectile damage −'+Math.round(t.projectile*100)+'%. Ground hazards, traps and ailments are unchanged.</small></span></div><div class="stat-row"><span><strong>Close-quarters mastery</strong><small>Basic boss strikes deal '+Math.round(t.bossDamage*100)+'% more damage. Primary basic hits restore a small amount of health. After 8 seconds safely out of combat, recover at least 0.45% health per second. Dash costs '+t.dashCost+' energy and has a brief 0.315-second total evasion window.</small></span></div></section>';
  for(let [label,keys] of groups){html+='<section class="stat-group"><h3>'+label+'</h3>'+keys.map(k=>'<div class="stat-row"><span><strong>'+esc(labels[k]||STAT_NAMES[k])+'</strong><small>'+esc(desc[k]||STAT_DESC[k]||'')+'</small></span><b>'+Number(st[k]||0).toFixed(['hp','maxEnergy','mana'].includes(k)?0:1)+(PERCENT_STATS.has(k)?'%':'')+'</b></div>').join('')+'</section>'}
  openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel()
 }
@@ -172,6 +186,7 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor)
  }
  let armorReduction=Math.min(.67,st.armor/(st.armor+62+player.floor*9)),elementReduction=Math.min(.60,(st[school+'Res']||0)/100);if(physical)v*=1-armorReduction;else if(mixed)v*=.55*(1-armorReduction)+.45*(1-elementReduction);else v*=1-elementReduction;
  v*=1-Math.min(.42,st.resist/100);
+ let training=meleeTraining();if(training&&direct){if(kind==='melee')v*=1-training.melee;else if(kind==='projectile')v*=1-training.projectile}
  
  // Limit stacked reductions, so the survival button matters without making
  // permanent immunity possible. Dash retains its short deliberate invulnerability.
@@ -180,7 +195,7 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor)
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
  v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
-function isBeacon(l){return l.type==='gear'&&l.item&&l.item.rarity>=4}
+function isBeacon(l){return !!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){
  if(!isBeacon(l))return;let col=RARITIES[l.item.rarity][1],h=63+Math.sin(clock*3+l.x*.02)*4;
  c.save();c.globalAlpha=.94;

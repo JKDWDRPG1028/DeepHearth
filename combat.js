@@ -30,14 +30,14 @@ function aimAttack(range){
 function inArc(origin,target,aim,r,cos=.12){let d=dist(origin,target);return d<r&&(d<5||((target.x-origin.x)*aim.x+(target.y-origin.y)*aim.y)/d>=cos)&&lineClear(origin,target)}
 function resolveAttack(a){
  if(current!=='dungeon'||paused)return;
- const dmg=a.damage,r=cl.range+8;
+ const dmg=a.damage,r=attackReach();
  // Reacquire at contact, not just at windup: the hero and enemy may have
  // moved during the attack. In-range unobstructed targets take priority,
  // even when the joystick is held in the opposite direction.
  let target=nearestEnemy(a.ranged?cl.range+14:r-.001);
  a.aim=aimAtEnemy(target,a.aim);face(player,a.aim.x,a.aim.y);
  if(a.ranged){launchBolt(player,a.aim,cl.id==='archer'?365:300,r+15,dmg,cl.id==='archer'?'#f0cea0':'#9cceff',false,a.crit,cl.id==='sorcerer'?'arcane':'physical',player.level);burst(player.x+a.aim.x*8,player.y+a.aim.y*8-10,'#e3d7bb',3)}
- else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64);let dealt=heroHit(e,damage,'physical','#ddd0b1',a.crit);if(dealt>0&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
+ else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64)*(ENEMIES[e.type].tier===3?1+(meleeTraining()?.bossDamage||0):1);let dealt=heroHit(e,damage,'physical','#ddd0b1',a.crit);if(i===0&&dealt>0)meleeRecovery(dealt);if(dealt>0&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
  attackFlash=Math.max(attackFlash,.16)
 }
 function startDash(dx,dy,length,duration,followHit=null){if(length<1)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
@@ -45,7 +45,7 @@ function advanceDash(dt){let d=dash;if(!d)return;let elapsed=Math.min(dt,d.left)
  for(let i=0;i<n;i++){let x=player.x,y=player.y;move(player,d.dx*step/n,d.dy*step/n,8);travel+=Math.hypot(player.x-x,player.y-y)}
  phase=motionPhase(phase,travel,dt);d.left-=elapsed;d.remaining-=step;if(d.left<=.0001||d.remaining<=.01||travel<step*.25){dash=null;phase=0;let f=d.followHit;if(f){let e=scene.enemies.find(e=>e.id===f.id&&!e.dead);if(e&&dist(e,player)<cl.range+15&&lineClear(player,e)){heroHit(e,f.dmg,'physical','#c3a2e8');attackFlash=.18}}}
 }
-function drawDashTrail(c){for(let t of dashTrail){let life=clamp((t.until-clock)/.16,0,1);if(life<=0)continue;c.save();c.globalAlpha=life*.25;dwarf(c,t.x,t.y,cl,t.dir,phase,0,save.settings.cloak);c.restore()}if(dash){let {dx,dy}=dash;c.strokeStyle='#c7eaff8a';c.lineWidth=1;for(let i=-1;i<=1;i++){let x=player.x-dx*7-dy*i*6,y=player.y-9-dy*7+dx*i*6;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx*16,y-dy*16);c.stroke()}}}
+function drawDashTrail(c){for(let t of dashTrail){let life=clamp((t.until-clock)/.16,0,1);if(life<=0)continue;c.save();c.globalAlpha=life*.25;heroDwarf(c,t.x,t.y,cl,t.dir,phase,0,save.settings.cloak);c.restore()}if(dash){let {dx,dy}=dash;c.strokeStyle='#c7eaff8a';c.lineWidth=1;for(let i=-1;i<=1;i++){let x=player.x-dx*7-dy*i*6,y=player.y-9-dy*7+dx*i*6;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx*16,y-dy*16);c.stroke()}}}
 function drawStrikeEffect(c){let a=lastSwing;if(!a||a.until<=clock)return;let k=clamp((a.until-clock)/.15,0,1),angle=Math.atan2(a.aim.y,a.aim.x);c.save();c.globalAlpha=k*.86;c.strokeStyle='#edd8a9';c.lineWidth=2.5;c.beginPath();c.arc(a.x,a.y-9,a.r,angle-1.13,angle+1.13);c.stroke();c.globalAlpha=k*.26;c.lineWidth=5;c.beginPath();c.arc(a.x,a.y-9,a.r-3,angle-.98,angle+.98);c.stroke();c.restore()}
 function launchBolt(origin,aim,speed,range,damage,color,enemy=false,critical=false,school='physical',level=1){if(enemy)color=ELEMENT_COLORS[school]||color;shots.push({x:origin.x,y:origin.y,vx:aim.x*speed,vy:aim.y*speed,life:range/speed,ballistic:true,enemy,dmg:damage,critical,color,school,level})}
 function updateProjectiles(dt){
@@ -60,15 +60,15 @@ function updateProjectiles(dt){
 function buildField(){let s=scene,px=Math.floor(player.x/32),py=Math.floor(player.y/32),start=py*s.W+px;if(pathfield&&pathfield.scene===s&&pathfield.start===start&&clock-pathfield.time<.45)return pathfield;let distances=new Int16Array(s.W*s.H);distances.fill(-1);let q=[start];distances[start]=0;for(let i=0;i<q.length;i++){let at=q[i],x=at%s.W,y=Math.floor(at/s.W);for(let [xx,yy] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){let k=yy*s.W+xx;if(xx<0||yy<0||xx>=s.W||yy>=s.H||s.map[k]!==1||distances[k]>=0)continue;distances[k]=distances[at]+1;q.push(k)}}return pathfield={scene:s,start,time:clock,distances}}
 function routeToHero(e){let s=scene,f=buildField(),tx=Math.floor(e.x/32),ty=Math.floor(e.y/32),d=f.distances[ty*s.W+tx],best=null;for(let [x,y] of [[tx-1,ty],[tx+1,ty],[tx,ty-1],[tx,ty+1]]){let dd=f.distances[y*s.W+x],p={x:x*32+16,y:y*32+16};if(dd>=0&&(d<0||dd<d)&&walkable(p.x,p.y,5)){d=dd;best=p}}return best||player}
 function enemyHazard(x,y,r,delay,life,damage,color,type,school='physical',level=player.floor){color=ELEMENT_COLORS[school]||color;hazards.push({x,y,r,delay,totalDelay:delay,life,damage,color,type,school,level,tick:0,hit:false})}
-function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3;face(e,dx,dy);
+function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);
  let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
- let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?.65:kind==='charge'?.76:.85;
- let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(boss?1.15:1.0)+Math.random()*.35;
- if(kind==='pressure'){enemyHazard(player.x,player.y,43,1.0,.28,e.damage*1.55,'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(boss){enemyHazard(player.x,player.y,39,.84,.26,e.damage*1.66,'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,1.06,.23,e.damage*1.52,'#ca7bcf','blast',enemySchool(d,e),e.level)}}
+ let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?(closeBoss?.85:.65):kind==='charge'?(closeBoss?.98:.76):closeBoss?1.10:.85;
+ let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35;
+ if(kind==='pressure'){enemyHazard(player.x,player.y,43,wind+.15,.28,e.damage*1.55,'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(boss){enemyHazard(player.x,player.y,39,closeBoss?wind+.13:.84,.26,e.damage*1.66,'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,closeBoss?wind+.44:1.06,.23,e.damage*1.52,'#ca7bcf','blast',enemySchool(d,e),e.level)}}
  else if(!['melee','charge','heal'].includes(kind)){
  let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
  let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,wind+.13,d.attack==='poison'?2.7:.28,e.damage*(boss?1.80:1.55),color,d.attack,enemySchool(d,e),e.level);
- if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,1.08,.26,e.damage*1.54,'#df775d','blast',enemySchool(d,e),e.level)
+ if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,closeBoss?wind+.45:1.08,.26,e.damage*1.54,'#df775d','blast',enemySchool(d,e),e.level)
  }for(let h of hazards.slice(hazardStart))h.caster=e.id;}
 function updateEnemies(dt){
  let origin=scene;for(let e of origin.enemies){if(scene!==origin||paused)break;if(e.dead)continue;e.flash=Math.max(0,(e.flash||0)-dt);e.cd=Math.max(0,(e.cd||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.hitDelay=Math.max(0,(e.hitDelay||0)-dt);let d=ENEMIES[e.type],distance=dist(e,player),canSee=distance<260&&lineClear(e,player);e.guildRoot=Math.max(0,(e.guildRoot||0)-dt);if(guildStealth()){e.aggro=false;interruptEnemy(e);e.charge=null;continue}
