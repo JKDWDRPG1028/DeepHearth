@@ -2,7 +2,7 @@
 /* A purpose-built longhouse. The floor plan and display coordinates are
    stable; only the furnishings collected on expeditions are switched on. */
 function designInn(){
- const W=88,H=67,map=new Uint8Array(W*H),floorStyle=new Uint8Array(W*H),props=[],rooms=[],architecture=[],owned=new Set(save.home.decor),slots={};
+ const W=116,H=67,map=new Uint8Array(W*H),floorStyle=new Uint8Array(W*H),props=[],rooms=[],architecture=[],owned=new Set(save.home.decor),slots={};
  const room=(name,wing,x,y,w,h,stone=false)=>{let r={name,wing,x,y,w,h,stone};rooms.push(r);carve(x,y,w,h,stone);return r};
  function carve(x,y,w,h,stone=false){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){map[j*W+i]=1;floorStyle[j*W+i]=stone?1:0}}
  function hor(x1,x2,y,w=3,stone=false){carve(x1,y,x2-x1+1,w,stone)}
@@ -17,6 +17,8 @@ function designInn(){
  room('Guest Chamber III','hall',44,5,6,10);
  room('Guest Chamber IV','hall',51,5,6,10);
  room('Hall of Sagas','trophy',60,5,24,11,true);
+ room('Hall of Conquests','trophy',89,5,24,16,true);
+ room('Vault Relic Gallery','trophy',89,23,24,14,true);
  room('Library of Runes','library',60,19,24,16);
  room('Blacksmith','workshop',60,39,7,12,true);
  room('Leatherworker','workshop',68,39,7,12);
@@ -31,6 +33,7 @@ function designInn(){
  ver(15,19,16,3,true);ver(34,38,16,3,true);ver(37,41,41,3,true);
  hor(34,37,45,2);hor(48,51,45,2,true);ver(15,19,70,3,true);
  ver(34,39,70,3,true);hor(60,83,36,2,true);for(let x of [62,70,79])ver(37,39,x,3,true);
+ hor(83,89,10,3,true);ver(20,23,98,3,true);
  ver(50,55,70,3,true);hor(26,30,34,2);
  ver(50,53,41,3,true);hor(34,51,53,2,true);ver(54,55,34,3,true);ver(54,55,49,3,true);
  carve(49,38,2,1,true);
@@ -148,6 +151,7 @@ function designInn(){
   add('table',50.5,62.5,85,71,22,{visual:'desk'});add('chair',50.5,63.65,29,22,14,{visual:'armchair'});
   add('chest',46.1,63.2,49,42,16,{homeDecor:true});add('anvil',55.0,63.0,47,39,19);
  }
+ addConquestDisplays(add);
  for(let r of rooms){let xx=r.x+r.w/2;for(let [x,y] of [[r.x+.62,r.y+.8],[r.x+r.w-.62,r.y+.8]])add('torch',x,y,26,0,0);if(r.w>=14){for(let x of [r.x+4,r.x+r.w-4])add('torch',x,r.y+r.h-1.0,26,0,0)}}
  return {W,H,map,floorStyle,props,rooms,architecture,enemies:[],loot:[],biome:0,start:{x:43*32,y:45.5*32},floor:0,seen:new Set(),home:true,bossDead:false,layoutVersion:3,slots};
 }

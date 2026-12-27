@@ -1,10 +1,49 @@
-# Deephearth v1.15.1 — Iron Resolve: equipment freeze hotfix
+# Deephearth v1.16 — Legends of the Deep
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
-eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
+eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 
+## v1.16 — Legends of the Deep
+
+Three connected, optional long-term pursuits, using original content:
+
+- **Wandering legends:** 3% chance per newly generated forward dungeon floor
+  (independent of the vault roll); six named legendary enemies, six fixed
+  elemental affinities, visible golden marks and distinct telegraphed attack
+  patterns. They patrol, scale with floor level and do not unlock the floor's
+  main stairs. Each first victory permanently awards its unique display trophy.
+  Repeat kills grant a normal bonus equipment roll, not a guaranteed high rarity.
+- **Hall of Conquests:** two walkable stone rooms attached east of the existing
+  Hall of Sagas: the Hall of Conquests and Vault Relic Gallery. Eleven unique
+  pedestals begin empty. Winning encounters fills them permanently. Trophy
+  progress and the five-key ring are shared by all seven dwarves. The Hearth
+  panel, Journal and physical ledger provide tracking.
+- **Ancient vaults:** 3% chance per new forward floor (0.6% per type). Five
+  themed vault instances — Kings, Ancestors, Magi, Fallen and Wild — with traps,
+  sentries, a named guardian, an ancient treasury and a unique display relic.
+  Each requires its matching seal. Keys drop from ordinary foes (0.01%),
+  elites (0.15%), main floor bosses (1.5%), and roaming legends (20%). These
+  are per-kill chances to drop any of the five seals, independently of gear
+  rarity; a seal must be picked up by the hero. The key is consumed once, the
+  gate stays unlocked for that saved expedition, and the treasury can only
+  be opened once. Clear all four enemies to open it. Three standard
+  equipment rolls, currency, scrap and a regional ingredient come from the
+  cache. High-rarity equipment is never guaranteed. Existing gear, furnishing,
+  cosmetic, profession, and craftsman drop tables are unchanged.
+- Existing saves and active floors are preserved. New opportunities appear
+  on future forward floors; reloading or revisiting an old floor cannot
+  reroll them. The equipment-freeze hotfix remains in place.
+
+Validation: 1,100 freshly generated floors yielded 31 wandering legends
+and 32 vault gates. A programmatic game/canvas test verified previous-version
+save migration, all six named legends, five vaults, six distinct attack
+patterns, key pickup and one-time consumption, guarded treasure, reentry,
+saved chamber restoration, shared trophy persistence, home connectivity
+and rendering. All 54 assertions passed. This is automated simulation,
+not an extensive human playthrough or a physical iPhone test.
+ 
 ## v1.15.1 — Equipment freeze recovery
 
 Fixes a risky character artwork path activated by non-common equipment and
@@ -271,11 +310,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.15.1-Equipment-Freeze-Hotfix-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.10 GitHub repository,
+2. Extract **Deephearth-v1.16-Legends-of-the-Deep-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say v1.15.1.
+   version appears, close/reopen the page and refresh. The title should say v1.16.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
