@@ -46,12 +46,11 @@ function gardenNodeWait(p,now=Date.now()){return Math.max(0,(save.home.grounds.n
 function plotState(p){return save.home.grounds.plots[p.id]||null}
 function gatherNode(p,now=Date.now()){
  if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||dist(player,p)>60||!p.node||p.node==='plot'||gardenNodeWait(p,now)>0)return false;
- if(p.node==='pond'&&!player.bait){notify('Fishing requires dungeon bait');return false}
+ if(p.node==='pond')return startFishing(p,now);
  // Timers are wall-clock-based and shared across dwarves. One charge per node,
  // including during offline time; no inventory accrual or repeated reroll.
  save.home.grounds.nodes[p.id]=now+NODE_TIMERS[p.node];
- let profession=p.node==='pond'?'fishing':p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85+(p.node==='pond'?Math.min(.25,stat().fishFortune/400):0)),id=p.node==='herb'?p.ingredient:p.node==='ore'?'ore':'fish';
- if(p.node==='pond'){player.bait--;player.stats.fish++;if(Math.random()<.18){persist();notify('The fish escaped. Pond needs time to rest.');return true}}
+ let profession=p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85),id=p.node==='herb'?p.ingredient:'ore';
  addMat(id,grade);let msg=matLabel(id,grade);
  if(p.node==='ore'&&Math.random()<.18){let r=rollMatGrade(skillLevel('mining')/85);addMat('gem',r);msg+=' + '+matLabel('gem',r)}
  if(p.node==='herb'&&Math.random()<.13){let r=rollMatGrade();addMat('seed',r);msg+=' + '+matLabel('seed',r)}
@@ -76,7 +75,7 @@ function gardenPrompt(p){
  if(p.type==='gardenDoor')return current==='garden'?'Enter Grand Mead Hall':'Enter Hearth grounds';
  if(p.type==='workstation')return save.home.craftsmen.includes(p.craft)?'Use '+CRAFTSMEN.find(c=>c.id===p.craft).job+' station':'Craftsman missing — rescue in dungeon';
  if(p.node==='plot'){let state=plotState(p);return state?(state.ready<=Date.now()?'Harvest barley':'Growing • '+formatWait(state.ready-Date.now())):'Plant barley seeds'}
- let wait=gardenNodeWait(p);return wait?p.name+' • ready in '+formatWait(wait):p.node==='pond'?'Fish • '+player.bait+' bait':(p.node==='ore'?'Mine ore & gems':'Gather '+p.name)
+ let wait=gardenNodeWait(p);return wait?p.name+' • ready in '+formatWait(wait):p.node==='pond'?'Cast line • '+player.bait+' bait':(p.node==='ore'?'Mine ore & gems':'Gather '+p.name)
 }
 function travelGrounds(enter){
  if(enter&&current!=='home'||!enter&&current!=='garden')return false;
@@ -135,7 +134,7 @@ function drawGroundProp(c,p){
 
  if(p.type==='gardenRock'||p.type==='gardenOre'){rockArt(c,x,y,p.variant||0,p.type==='gardenOre',ready)}
  else if(p.type==='gardenHerb'){shrubArt(c,x,y,p.variant||0,ready,p.ingredient)}
- else if(p.type==='gardenPond'){let dir=p.id==='pond-west'?-1:1,tip=y+dir*39,top=Math.min(y,tip)-8;rect(c,x-9,top,18,Math.abs(tip-y)+16,'#493c2c');for(let i=0;i<10;i++){let yy=top+2+i*5;rect(c,x-8,yy,16,4,i%2?'#9a784d':'#ad8858');rect(c,x-8,yy,16,1,'#d0ad73')}for(let xx of [x-10,x+8]){rect(c,xx,top-1,3,Math.abs(tip-y)+20,'#6b5136')}let r=10+Math.sin(clock*2)*3,ry=tip+dir*13;c.strokeStyle=ready?'#c6e5bd':'#5f8278';c.lineWidth=1;c.beginPath();c.ellipse(x,ry,r,3,0,0,Math.PI*2);c.stroke();if(ready)rect(c,x+1,ry-2,2,3,'#f0d2a3')}
+ else if(p.type==='gardenPond'){let dir=p.id==='pond-west'?-1:1,tip=y+dir*39,top=Math.min(y,tip)-8;rect(c,x-9,top,18,Math.abs(tip-y)+16,'#493c2c');for(let i=0;i<10;i++){let yy=top+2+i*5;rect(c,x-8,yy,16,4,i%2?'#9a784d':'#ad8858');rect(c,x-8,yy,16,1,'#d0ad73')}for(let xx of [x-10,x+8]){rect(c,xx,top-1,3,Math.abs(tip-y)+20,'#6b5136')}let r=10+Math.sin(clock*2)*3,ry=tip+dir*13;c.strokeStyle=ready?'#c6e5bd':'#5f8278';c.lineWidth=1;c.beginPath();c.ellipse(x,ry,r,3,0,0,Math.PI*2);c.stroke();}
  else if(p.type==='gardenPlot'){let state=plotState(p),mature=state&&state.ready<=now;rect(c,x-42,y-27,84,49,'#493723');rect(c,x-39,y-24,78,43,'#715136');rect(c,x-40,y-26,80,3,'#ad8250');rect(c,x-40,y+19,80,4,'#412e24');for(let j=0;j<4;j++){let yy=y-20+j*10;rect(c,x-36,yy,72,3,'#3f3028');rect(c,x-36,yy+3,72,1,'#99704a');if(state)for(let i=0;i<7;i++){let xx=x-33+i*11;rect(c,xx,yy-(mature?9:3),1,mature?10:5,mature?'#c6ac5d':'#78a35a');rect(c,xx-2,yy-(mature?8:2),5,mature?3:1,mature?'#e0c67b':'#88af60')}}}
  else if(p.type==='gardenFence'){if(p.vertical){rect(c,x-3,y-17,6,35,'#715436');rect(c,x-2,y-16,2,34,'#bc935e')}else{rect(c,x-16,y-10,32,5,'#715436');rect(c,x-16,y-10,32,1,'#c29661');rect(c,x-16,y-2,32,5,'#5b442f');rect(c,x-2,y-17,5,24,'#977043');rect(c,x-2,y-17,5,2,'#cfaa70')}return}
  else if(p.type==='gardenSign'){rect(c,x-2,y-20,4,22,'#5e4630');rect(c,x-19,y-28,38,13,'#6b4e31');rect(c,x-19,y-28,38,2,'#c9a46d');c.save();c.font='7px system-ui';c.textAlign='center';c.fillStyle='#efe0b5';c.fillText(p.text,x,y-19);c.restore();return}

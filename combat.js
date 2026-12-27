@@ -1,9 +1,11 @@
 "use strict";
 // Deephearth's own combat, exploration, and loot systems. Native units are world pixels.
 const DH_GEAR_WEIGHTS=[65,25,7,2.1,.62,.14,.048,.012,.003,.0008,.0003,.00012,.000055,.000018];
-function rollGearRarity(find=0,source=0){
+function rollGearRarity(find=0,source=0,recipe=false){
  let boost=1+Math.min(1.75,Math.max(0,find)/100)+Math.min(.65,Math.max(0,source)*.48);
- let weights=DH_GEAR_WEIGHTS.map((w,i)=>i>=3?w*boost:w),n=Math.random()*weights.reduce((a,b)=>a+b,0);
+ let weights=DH_GEAR_WEIGHTS.map((w,i)=>i>=3?w*boost:w);
+ if(!recipe)for(let i=4;i<weights.length;i++){let removed=weights[i]*.25;weights[i]-=removed;weights[0]+=removed}
+ let n=Math.random()*weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<weights.length;i++){n-=weights[i];if(n<=0)return i}return 0;
 }
 let strike=null,dash=null,dashTrail=[],lastSwing=null,hurtFlash=0,shake=0,combatUpdating=false,pathfield=null,lightMask=null,lastReveal=-1;
@@ -12,7 +14,7 @@ function upgradeEnemy(e){let d=ENEMIES[e.type];if(!d)return;if(e.balance!==17){l
  // Every loaded floor starts without stale, unrendered attack telegraphs.
  e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false
 }
-function resetCombat(){strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
+function resetCombat(){cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
 function impact(n){shake=Math.max(shake,n)}
 function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
 function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}

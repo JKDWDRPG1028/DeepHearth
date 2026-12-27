@@ -138,3 +138,8 @@ html, body, #game, #game * {
 #encounter.hidden{display:none}.encounter-title{display:flex;justify-content:space-between;gap:4px;align-items:center}.encounter-title b{font-family:Georgia,serif}.encounter-title span{font-size:9px;color:#d1bf9f;white-space:nowrap}.encounter-bar,.castbar{position:relative;background:#30232c;border:1px solid #51403a;height:7px;margin-top:4px;overflow:hidden}.encounter-bar i,.castbar i{display:block;height:100%;background:linear-gradient(#c46c64,#7a363a)}.castbar{height:14px}.castbar i{background:linear-gradient(#ceb16a,#927243)}.castbar span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;color:#fff4df;text-shadow:0 1px 2px #000}.recipe-card>button{margin-top:5px}.recipe-card .progress{margin:6px 0}.recipe-card small{display:block}
 @media(max-width:550px){#encounter{left:12px;transform:none;top:112px;width:calc(100vw - 151px);max-width:220px}}
 @media(max-height:500px) and (orientation:landscape){#encounter{top:75px;left:50%;transform:translateX(-50%);width:min(220px,40vw)}}
+
+/* The existing Interact control becomes Reel while a line is in the water. */
+#interact.fishing-active{border-color:#75bdc6;background:radial-gradient(circle at 37% 25%,#3f656ae8,#15282def)}
+#interact.fishing-bite{border-color:#ffe79a;background:radial-gradient(circle at 37% 25%,#bb8a31,#4f371c);box-shadow:0 0 15px #ffc76a99,0 0 0 2px #ecc78080}
+#nearby.fishing-bite{color:#ffe58b;border-color:#d9b461;background:#292317ed;font-weight:700}

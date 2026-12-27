@@ -1,18 +1,30 @@
-# Deephearth v1.7 — Oaths of the Deep
+# Deephearth v1.7.1 — Oaths of the Deep: Fishing Update
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 
+## What changed in v1.7.1
+
+- Epic and higher equipment rolls are 25% less likely, including named boss
+  equipment. Normal recipe rarity and furnishing discovery are unchanged.
+- Fishing is interactive in dungeon pools and the Hearth grounds. Approach a
+  fishable pool and interact to cast. Watch the bobber, then tap Reel (E on a
+  keyboard) when the bobber splashes and the bite prompt appears. There may
+  be no bite, and even a perfectly timed reel can fail. Fishing skill improves
+  your chances. Moving, combat or leaving interrupts the cast. One bait and
+  the pool charge or pond cooldown are spent per cast, not per catch. Dungeon
+  gear catches go to your pack or onto dry ground if your pack is full.
+
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.7-Oaths-of-the-Deep-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.6 GitHub repository,
-   replacing files with the same names. The new saga.js script is required.
+2. Extract **Deephearth-v1.7.1-Fishing-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.7 GitHub repository,
+   replacing files with the same names. The new fishing.js script is required.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say 1.7.
+   version appears, close/reopen the page and refresh. The menu should say 1.7.1.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

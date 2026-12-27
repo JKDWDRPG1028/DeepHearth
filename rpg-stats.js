@@ -148,7 +148,7 @@ function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquip
 function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.22}[cl.id]||0)*survivalPotency)}
 function survivalAbility(){
  if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;
- let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;
+ let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;cancelFishing('Fishing interrupted — bait lost');
  survivalPotency=survivalScale();buff.survival=s.duration;survivalBarrier=0;cd[3]=s.cd/(1+Math.min(150,st.cooldown+st.skillcd3)/100);
  if(cl.id==='berserker'){let gain=healHero(st.hp*.08*survivalPotency);if(gain>.1)addFloat(player.x,player.y-32,'+'+Math.round(gain),'#91e5a6')}
  if(cl.id==='templar'){let gain=healHero((st.hp*.035+st.healPower*.55)*survivalPotency);if(gain>.1)addFloat(player.x,player.y-32,'+'+Math.round(gain),'#91e5a6')}
