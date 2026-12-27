@@ -1,22 +1,23 @@
-# Deephearth v1.8.1 — Secrets of the World Tree
+# Deephearth v1.8.2 — Secrets of the World Tree
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 30 enemy types, 372 furnishings, 19-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 
-## Permanent guild access (v1.8.1)
+## Recruiters at the Hearth (v1.8.2)
 
-The first eligible guild entrance is still rare: barred door 1%, open door 5%,
-storm drain 5%. Once the dwarf enters that guild for the first time, a single
-randomly positioned entrance is guaranteed on every dungeon floor, including
-saved floors and revisits. Discovery is per dwarf, and classes remain restricted.
-The first trial is still required to recruit and learn the guild ability. Once
-recruited, freshly entered guild doors arrive directly in the inner sanctum
-for quick quest turn-ins and vendors. Previously visited trials keep their saved
-state. Known guild entrances are marked on the minimap only once explored.
-Reforge ladders remain 5% on newly generated frontier floors; World Tree
-shard, furnishing and equipment odds are unchanged.
+Initial discovery rates remain unchanged: barred door 1%, open door 5%, storm
+drain 5%. Discover and complete the initial trial once per eligible dwarf.
+After swearing the oath, Loki, Tyr or Odin permanently provides assignments,
+turn-ins and reputation rewards in the Hearth (and the unlocked palace).
+Their location is marked on the minimap. New entrances to that guild never
+spawn for that dwarf again. An unfinished initiation remains retryable if
+the dwarf leaves or falls before recruitment. Existing active v1.8.1 rooms
+can still be exited safely; any remaining side-room loot is preserved until
+collected. Previously recruited characters need not repeat the trial.
+The re-roll ladder remains rare (5%). World Tree shard, furnishing and
+equipment discovery rates are unchanged.
 
 ## Secrets of the World Tree (v1.8)
 
@@ -31,7 +32,8 @@ shard, furnishing and equipment odds are unchanged.
 - Hidden entrances are seeded, one independent roll per eligible type per newly
   generated frontier floor. Reloading does not reroll them. Revisits do not
   generate first-time secret entrances, World Tree shards, or royal discoveries.
-  Discovered guild entrances are always available.
+  Only discovered but unfinished initiations remain available; after recruitment,
+  the recruiter is at the Hearth and new guild entrances stop spawning.
   Ordinary decoration is not an entrance; examine the prompt when close.
   - Ladder: 5% per floor for any class. One Nameless Artisan service per chamber:
     replace one attribute on a non-starter item with a compatible chosen
@@ -50,8 +52,8 @@ shard, furnishing and equipment odds are unchanged.
     frost shackles. Bosses resist prolonged shackles.
 - Guilds have persistent membership, assignments, reputation tiers and one-time
   reputation-gated vendor purchases. Complete rotating enemy-specific assignments
-  and report to the recruiter or your Hearth representative. Guild representatives
-  for discovered guilds stay in the Hearth; each dwarf must find their own
+  and report to the named recruiter at the Hearth. Recruiters
+  for discovered and completed guilds stay in the Hearth; each dwarf must find their own
   recruiter to learn the abilities. Check Menu or Journal > Guild journal.
   Use the additional ability buttons or keyboard 4 (guild), 5 (pickpocket).
 - Initiated casters can find a World Tree shard on 3.5% of newly generated
@@ -80,11 +82,11 @@ shard, furnishing and equipment odds are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.8.1-Guild-Access-update-only.zip**. Upload ALL its
-   contents to the root of the existing Deephearth v1.8 GitHub repository,
+2. Extract **Deephearth-v1.8.2-Hearth-Recruiters-update-only.zip**. Upload ALL its
+   contents to the root of the existing Deephearth v1.8.1 GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The menu should say 1.8.1.
+   version appears, close/reopen the page and refresh. The menu should say 1.8.2.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
