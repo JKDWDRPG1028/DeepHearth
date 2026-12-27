@@ -1,6 +1,7 @@
 "use strict";
 // Secret societies, rare discoveries, and the World Tree. All probabilities
-// are per newly generated frontier floor, independent of ordinary loot.
+// are per newly generated frontier floor until an eligible dwarf discovers
+// its guild. Discovered guilds then receive one entrance on every floor.
 const GUILD_DATA={
  thief:{name:"Thieves Guild",leader:"LOKI",classes:["rogue","archer"],color:"#c29ae6",chance:.01,arch:"gratedNiche",zone:"The Gilded Veil",targets:[8,12,16,19,22],verb:"Pickpocket"},
  fighter:{name:"Fighters Guild",leader:"TYR",classes:["berserker","knight","templar"],color:"#e3a570",chance:.05,arch:"niche",zone:"Hall of the Iron Oath",targets:[2,4,14,17,21,23],verb:"Slay"},
@@ -12,10 +13,33 @@ const PALACE_COLLECTION=Array.from({length:96},(_,i)=>{let types=[["banner","Sil
 const GUILD_PROP_TYPES=["guildGate","guildExit","guildLeader","guildVendor","guildTrap","guildTreasure","worldShard","palaceDecor","palacePortal","bankChest"];
 let secretParent=null,guildPulse=0;
 function guildFor(id){return Object.keys(GUILD_DATA).find(k=>GUILD_DATA[k].classes?.includes(id))}
-function normGuildHero(p){p.bank ||= [];p.guild ||= {};let g=p.guild;g.joined=!!g.joined;g.rep=Math.max(0,Math.floor(g.rep||0));g.step=Math.max(0,Math.floor(g.step||0));g.count=Math.max(0,Math.floor(g.count||0));g.shards=Math.min(50,Math.max(0,Math.floor(g.shards||0)));g.cooldowns ||= {};g.rewards ||= [];p.secretActive ||= null;return p}
+function normGuildHero(p){p.bank ||= [];p.guild ||= {};let g=p.guild;g.joined=!!g.joined;let kind=guildFor(p.classId);g.discovered=!!g.discovered||g.joined||[p.run,p.frontier?.run].some(r=>r?.props?.some(q=>q.type==="guildGate"&&q.kind===kind&&(q.side||q.id===p.secretActive)));g.rep=Math.max(0,Math.floor(g.rep||0));g.step=Math.max(0,Math.floor(g.step||0));g.count=Math.max(0,Math.floor(g.count||0));g.shards=Math.min(50,Math.max(0,Math.floor(g.shards||0)));g.cooldowns ||= {};g.rewards ||= [];p.secretActive ||= null;return p}
 function normGuildSave(s){s.home.palace ||= {unlocked:false,decor:[]};s.home.guilds ||= [];for(let p of Object.values(s.chars)){normGuildHero(p);let k=guildFor(p.classId);if(p.guild.joined&&k&&!s.home.guilds.includes(k))s.home.guilds.push(k)}return s}
 function isHub(){return current==="home"||current==="palace"}
 function guildJoined(k=guildFor(cl?.id)){return !!player?.guild?.joined&&guildFor(cl.id)===k}
+function guildDiscovered(k=guildFor(player?.classId)){return !!player?.guild?.discovered&&guildFor(player.classId)===k}
+// Stable, seeded placement on a connected, walkable floor. Used as a safety
+// net when a floor has no suitable decorative wall entrance.
+function guaranteedGuildGate(s,kind,rand){
+ let primary=guildGatePoint(s,kind,rand);
+ // Reachability via the same grid used by normal dungeon pathing.
+ const start=Math.floor(s.start.y/32)*s.W+Math.floor(s.start.x/32),reachable=new Set([start]),queue=[start];
+ for(let i=0;i<queue.length;i++){let at=queue[i],x=at%s.W,y=Math.floor(at/s.W);for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let xx=x+dx,yy=y+dy,k=yy*s.W+xx;if(xx<1||yy<1||xx>=s.W-1||yy>=s.H-1||s.map[k]!==1||reachable.has(k))continue;reachable.add(k);queue.push(k)}}
+ if(primary&&reachable.has(Math.floor(primary.y/32)*s.W+Math.floor(primary.x/32)))return primary;
+ const type=GUILD_DATA[kind].arch,spot=k=>({x:(k%s.W)*32+16,y:Math.floor(k/s.W)*32+16});
+ let candidates=queue.filter(k=>type==="grate"||s.map[k-s.W]===2).map(spot).filter(p=>s.props.every(q=>q.used||dist(q,p)>30)&&dist(p,s.start)>100);
+ if(!candidates.length)candidates=queue.filter(k=>type==="grate"||s.map[k-s.W]===2).map(spot).filter(p=>s.props.every(q=>q.used||dist(q,p)>23));
+ if(!candidates.length)candidates=queue.map(spot).filter(p=>s.props.every(q=>q.used||dist(q,p)>23));
+ if(!candidates.length)candidates=[spot(start)];
+ let p=candidates[Math.floor(rand()*candidates.length)];return {...p,ax:p.x,ay:type==="grate"?p.y:p.y-17,arch:type,added:true}
+}
+function ensureKnownGuildGate(s){
+ let k=guildFor(player?.classId);
+ if(!k||!guildDiscovered(k)||s.props.some(p=>p.type==="guildGate"&&p.kind===k))return;
+ let p=guaranteedGuildGate(s,k,rng(s.seed^0x58b38d72));
+ s.props.push({...p,id:"guildGate-"+k,type:"guildGate",kind:k});
+}
+
 function guildFloorPoint(s,rand,avoid=75){
  let rooms=s.rooms.slice(1),valid=p=>s.map[Math.floor(p.y/32)*s.W+Math.floor(p.x/32)]===1&&dist(p,s.start)>avoid&&s.props.every(q=>q.used||dist(p,q)>35)&&s.enemies.every(e=>e.dead||dist(e,p)>27);
  for(let i=0;i<180;i++){let r=rooms[Math.floor(rand()*rooms.length)],x=r.x+1+Math.floor(rand()*Math.max(1,r.w-2)),y=r.y+1+Math.floor(rand()*Math.max(1,r.h-2)),p={x:x*32+16,y:y*32+16};if(valid(p))return p}
@@ -33,41 +57,50 @@ function addGuildFloor(s,packed){
  if(s.secretKind||s.home)return;
  if(!packed?.guildGenerated){
   let random=rng(s.seed^0x6743b119),roll=rng(s.seed^0x5a3f706d),types=["reroll",guildFor(player?.classId)].filter(Boolean);
-  if(!player?.frontier){for(let k of types){let hit=roll()<GUILD_DATA[k].chance;if(hit){let p=guildGatePoint(s,k,random);if(p)s.props.push({...p,id:"guildGate-"+k,type:"guildGate",kind:k})}}
+  if(!player?.frontier){for(let k of types){let hit=roll()<GUILD_DATA[k].chance;if(hit){let p=k==="reroll"?guildGatePoint(s,k,random):guaranteedGuildGate(s,k,random);if(p)s.props.push({...p,id:"guildGate-"+k,type:"guildGate",kind:k})}}
    if(guildJoined("mage")&&player.guild.shards<50&&roll()<WORLD_TREE_SHARD_RATE){let p=guildFloorPoint(s,random);if(p)s.props.push({...p,id:"worldShard",type:"worldShard"})}
    if(save.home.palace.unlocked&&roll()<PALACE_DECOR_RATE){let available=PALACE_COLLECTION.filter(d=>!save.home.palace.decor.includes(d.id)),p=guildFloorPoint(s,random);if(p&&available.length)s.props.push({...p,id:"palaceDecor",type:"palaceDecor",decorIndex:available[Math.floor(random()*available.length)].id})}
   }
   for(let i=0,n=2+Math.floor(random()*5);i<n;i++){let p=guildFloorPoint(s,random);if(p)s.props.push({...p,id:"guildTrap-"+i,type:"guildTrap",trap:i%3,hard:false})}
  }
+ // Also backfill already saved floors and revisits without rerolling their rare loot.
+ ensureKnownGuildGate(s);
  s.guildGenerated=true;
  for(let p of s.props.filter(p=>p.type==="guildGate")){if(!s.architecture.some(a=>a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})}
 }
 function secretPack(s){return {enemies:s.enemies.map(e=>({...e})),loot:s.loot.map(l=>({...l})),spent:s.props.filter(p=>p.used).map(p=>p.id),seen:Array.from(s.seen),pos:{x:player.x,y:player.y}}}
 function secretScene(parent,gate){
- let kind=gate.kind,small=kind==="reroll",W=small?15:48,H=small?15:34,map=new Uint8Array(W*H),props=[],rooms=[],enemies=[],loot=[],seed=(parent.seed^((kind.length+1)*71331))>>>0,random=rng(seed);
+ let kind=gate.kind,small=kind==="reroll",shortcut=!small&&gate.sanctuary===true,W=small?15:48,H=small?15:34,map=new Uint8Array(W*H),props=[],rooms=[],enemies=[],loot=[],seed=(parent.seed^((kind.length+1)*71331))>>>0,random=rng(seed);
  let carve=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j*W+i]=1},room=(name,x,y,w,h)=>{rooms.push({name,x,y,w,h});carve(x,y,w,h)},point=(x,y)=>({x:x*32+16,y:y*32+16});
  let add=(id,type,x,y,extra={})=>props.push({id,type,...point(x,y),...extra});
  if(small){room("Chamber of Fate",3,3,9,9);add("return","guildExit",7,10);add("recruit","guildLeader",7,5,{kind});add("t1","torch",4,4);add("t2","torch",10,4)}
  else{
   room("Threshold",3,24,8,7);room("Hall of Snares",15,23,11,8);room("Trial chamber",29,19,13,10);room("The long passage",28,5,12,9);room("Inner sanctum",7,3,15,13);
   carve(10,26,6,3);carve(25,25,5,3);carve(34,13,3,7);carve(21,8,8,3);
-  add("return","guildExit",5,28);add("recruit","guildLeader",14,6,{kind});
-  for(let [i,[x,y]] of [[12,27],[19,26],[27,26],[35,17],[33,10],[24,9]].entries())add("trial-"+i,"guildTrap",x,y,{trap:i%3,hard:true});
+  if(shortcut)add("return","guildExit",14,12);else add("return","guildExit",5,28);add("recruit","guildLeader",14,6,{kind});
+  if(!shortcut)for(let [i,[x,y]] of [[12,27],[19,26],[27,26],[35,17],[33,10],[24,9]].entries())add("trial-"+i,"guildTrap",x,y,{trap:i%3,hard:true});
   for(let [i,[x,y]] of [[4,25],[9,25],[16,24],[24,24],[30,20],[40,20],[29,6],[38,6],[8,4],[20,4],[8,14],[20,14]].entries())add("torch-"+i,"torch",x,y);
   if(kind==="mage"){for(let x=30;x<=39;x++)for(let y=22;y<=23;y++)map[y*W+x]=3;for(let x=9;x<=11;x++)for(let y=9;y<=13;y++)map[y*W+x]=3;for(let x=17;x<=19;x++)for(let y=9;y<=13;y++)map[y*W+x]=3;}
   if(kind==="thief"){for(let [i,[x,y]] of [[9,5],[11,5],[17,5],[19,5],[8,8],[20,8],[9,13],[19,13],[12,14],[16,14]].entries())add("hoard-"+i,"guildTreasure",x,y,{silver:i%3===0})}
-  if(kind==="fighter"||kind==="mage"){let ids=kind==="fighter"?[4,12,17,19,21]:[10,15,16,22];for(let [i,[x,y]] of [[21,25],[31,26],[38,25],[35,12],[30,8]].entries()){let type=ids[Math.floor(random()*ids.length)],e=makeEnemy(ENEMIES[type],point(x,y),parent.floor,"guard-"+i);enemies.push(e)}}
+  if(!shortcut&&(kind==="fighter"||kind==="mage")){let ids=kind==="fighter"?[4,12,17,19,21]:[10,15,16,22];for(let [i,[x,y]] of [[21,25],[31,26],[38,25],[35,12],[30,8]].entries()){let type=ids[Math.floor(random()*ids.length)],e=makeEnemy(ENEMIES[type],point(x,y),parent.floor,"guard-"+i);enemies.push(e)}}
   if(kind==="fighter"){for(let [i,[x,y]] of [[10,5],[18,5],[8,12],[20,12]].entries())add("arms-"+i,"guildTreasure",x,y,{arms:true})}
  }
  let floor=map.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!floor[y*W+x]&&[-1,0,1].some(dx=>[-1,0,1].some(dy=>floor[(y+dy)*W+x+dx]===1||floor[(y+dy)*W+x+dx]===3)))map[y*W+x]=2;
  let side=gate.side; if(side){enemies=side.enemies||enemies;loot=side.loot||[];for(let p of props)if(side.spent?.includes(p.id))p.used=true;for(let e of enemies){if(!e.dead&&(e.aggro||e.wind>0||e.hp<e.max)){e.hp=e.max;e.x=e.originX;e.y=e.originY}upgradeEnemy(e)}}
- let s={W,H,map,props,rooms,enemies,loot,biome:kind==="mage"?1:kind==="thief"?4:kind==="fighter"?3:0,start:small?point(7,9):point(6,27),floor:parent.floor,seed,seen:new Set(side?.seen||[]),home:false,bossDead:false,secretKind:kind,gateId:gate.id};
+ let s={W,H,map,props,rooms,enemies,loot,biome:kind==="mage"?1:kind==="thief"?4:kind==="fighter"?3:0,start:small?point(7,9):shortcut?point(14,9):point(6,27),floor:parent.floor,seed,seen:new Set(side?.seen||[]),home:false,bossDead:false,secretKind:kind,gateId:gate.id};
  s.architecture=buildArchitecture(s);return s
 }
 function transitionTo(s,pos=s.start){resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];player.statuses={};scene=s;player.x=pos.x;player.y=pos.y;if(pet){pet.x=player.x-18;pet.y=player.y+10}near=null;lastHit=0;repairLoot();updateVisibility()}
 function enterGuildGate(gate,restore=false){
- if(!gate||scene.secretKind||!restore&&inCombat())return false;if(gate.kind!=="reroll"&&guildFor(cl.id)!==gate.kind)return false;
- secretParent=scene;let enter=secretScene(scene,gate);player.secretActive=gate.id;current="dungeon";transitionTo(enter,restore&&gate.side?.pos?gate.side.pos:enter.start);if(!walkable(player.x,player.y)){player.x=enter.start.x;player.y=enter.start.y}if(!restore){persist();notify(GUILD_DATA[gate.kind].zone,4)}return true
+ if(!gate||scene.secretKind||!scene.props.includes(gate)||!restore&&inCombat())return false;if(gate.kind!=="reroll"&&guildFor(cl.id)!==gate.kind)return false;
+ let newlyDiscovered=gate.kind!=="reroll"&&!guildDiscovered(gate.kind);
+ if(gate.kind!=="reroll"){
+  player.guild.discovered=true;
+  // Keep an existing trial exactly as saved; only newly entered gates grant
+  // the convenient sanctum arrival after the oath has been sworn.
+  if(guildJoined(gate.kind)&&!gate.side&&!restore)gate.sanctuary=true;
+ }
+ secretParent=scene;let enter=secretScene(scene,gate);player.secretActive=gate.id;current="dungeon";transitionTo(enter,restore&&gate.side?.pos?gate.side.pos:enter.start);if(!walkable(player.x,player.y)){player.x=enter.start.x;player.y=enter.start.y}if(!restore){persist();notify(newlyDiscovered?GUILD_DATA[gate.kind].zone+" · entrance permanently discovered":GUILD_DATA[gate.kind].zone,4)}return true
 }
 function saveSecretVisit(){if(!secretParent||!scene?.secretKind)return null;let gate=secretParent.props.find(p=>p.id===scene.gateId);if(gate)gate.side=secretPack(scene);return {parent:secretParent,gate}}
 function exitGuildGate(saveNow=true){
@@ -75,10 +108,10 @@ function exitGuildGate(saveNow=true){
 }
 function restoreGuildGate(){if(current!=="dungeon"||!player.secretActive)return;let gate=scene.props.find(p=>p.id===player.secretActive&&p.type==="guildGate");if(!gate||!enterGuildGate(gate,true))player.secretActive=null}
 function guildTrialReady(){return scene.secretKind==="reroll"||scene.enemies.every(e=>e.dead)}
-function guildPrompt(p){return ({guildGate:({reroll:"Climb the hidden ladder",thief:"Slip through the barred door",fighter:"Enter the open doorway",mage:"Descend the storm drain"})[p.kind],guildExit:"Return to the dungeon",guildLeader:"Speak with "+GUILD_DATA[p.kind]?.leader,guildVendor:GUILD_DATA[p.kind]?.name+" · assignments & vendor",worldShard:"Recover a World Tree shard",palaceDecor:"Recover "+PALACE_COLLECTION[p.decorIndex]?.name,bankChest:"Open bank chest",palacePortal:current==="palace"?"Return to the Hearth":"Enter the World Tree Palace"})[p.type]||""}
+function guildPrompt(p){if(p.type==="guildGate"&&p.kind!=="reroll"&&guildDiscovered(p.kind))return "Enter "+GUILD_DATA[p.kind].name;return ({guildGate:({reroll:"Climb the hidden ladder",thief:"Slip through the barred door",fighter:"Enter the open doorway",mage:"Descend the storm drain"})[p.kind],guildExit:"Return to the dungeon",guildLeader:"Speak with "+GUILD_DATA[p.kind]?.leader,guildVendor:GUILD_DATA[p.kind]?.name+" · assignments & vendor",worldShard:"Recover a World Tree shard",palaceDecor:"Recover "+PALACE_COLLECTION[p.decorIndex]?.name,bankChest:"Open bank chest",palacePortal:current==="palace"?"Return to the Hearth":"Enter the World Tree Palace"})[p.type]||""}
 function guildInteract(p){
  switch(p.type){
- case "guildGate":if(!enterGuildGate(p))notify("Cannot enter during combat");return true;
+ case "guildGate":if(p.kind!=="reroll"&&guildFor(cl.id)!==p.kind){notify("This entrance is sealed to your class");return true}if(!enterGuildGate(p))notify("Cannot enter during combat");return true;
  case "guildExit":if(inCombat())notify("Escape combat first");else exitGuildGate();return true;
  case "guildLeader":if(inCombat()||!guildTrialReady()){notify("Clear the trial chambers first");return true}if(p.kind==="reroll")rerollPanel(p);else guildPanel(p);return true;
  case "guildVendor":if(p.kind!==guildFor(cl.id)){notify("This guild serves other dwarven disciplines");return true}guildPanel(p);return true;
@@ -97,6 +130,7 @@ function guildPanel(p){
  let k=guildFor(cl.id),g=player.guild,d=GUILD_DATA[k],access=guildAccess(p),canJoin=access&&p.type==="guildLeader"&&scene.secretKind===k,t=guildTask(),ready=t&&g.count>=t.need;
  let ability=k==="thief"?"Stealth: undetectable for 15 seconds (90s recovery). Attacking ends stealth. Pickpocket once per living enemy while hidden.":k==="fighter"?"Rally: +30% damage and +12 percentage points life steal for 12 seconds (75s recovery).":"Well of Knowledge: 30 seconds of one random blessing — +30% basic casting speed, a burning aura, or frost chains (120s recovery).";
  let html=header(d.name)+'<div class="profession-banner"><b>'+d.leader+' · '+(g.joined?guildRank(g.rep):'Uninitiated')+'</b><small>Reputation '+g.rep+' · '+esc(ability)+'</small></div>';
+ if(g.discovered)html+='<p class="muted">Entrance discovered · one randomly located entrance on every dungeon floor.</p>';
  if(!g.joined)html+='<p>Survive the hidden trial and swear your oath. This unlocks the guild ability and a permanent guild representative in the Hearth.</p>'+(canJoin?'<button id="joinGuild" class="primary">Swear the oath</button>':'<p>Seek the hidden entrance in the depths.</p>');
  else{
   if(k==="mage")html+='<h3>Roots of eternity</h3><p>Recover 50 extraordinarily rare World Tree shards from newly explored dungeon floors. Each shard grants 25 reputation. At 50, a portal opens in the Hearth.</p><div class="progress"><i style="width:'+g.shards*2+'%"></i></div><p>'+g.shards+' / 50 shards</p>';
@@ -192,9 +226,9 @@ function validateGuildSave(s){
  if(s.home.guilds!=null&&(!Array.isArray(s.home.guilds)||s.home.guilds.some(k=>!["thief","fighter","mage"].includes(k))||new Set(s.home.guilds).size!==s.home.guilds.length))return false;let palace=s.home.palace;if(palace!=null&&(!obj(palace)||typeof palace.unlocked!=="boolean"||!Array.isArray(palace.decor)||palace.decor.some(i=>!int(i,0,PALACE_COLLECTION.length-1))||new Set(palace.decor).size!==palace.decor.length))return false;
  for(let [id,p] of Object.entries(s.chars)){
   if(p.bank!=null&&(!Array.isArray(p.bank)||p.bank.length>BANK_SIZE||!p.bank.every(i=>item(i,id))))return false;
-  if(p.guild!=null){let g=p.guild;if(!obj(g)||typeof g.joined!=="boolean"||!int(g.rep)||!int(g.step)||!int(g.count)||!int(g.shards,0,50)||!obj(g.cooldowns)||!Object.values(g.cooldowns).every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(g.rewards)||g.rewards.some(i=>!int(i,0,3))||new Set(g.rewards).size!==g.rewards.length)return false}
+  if(p.guild!=null){let g=p.guild;if(!obj(g)||typeof g.joined!=="boolean"||g.discovered!=null&&typeof g.discovered!=="boolean"||!int(g.rep)||!int(g.step)||!int(g.count)||!int(g.shards,0,50)||!obj(g.cooldowns)||!Object.values(g.cooldowns).every(n=>Number.isFinite(n)&&n>=0)||!Array.isArray(g.rewards)||g.rewards.some(i=>!int(i,0,3))||new Set(g.rewards).size!==g.rewards.length)return false}
   if(p.secretActive!=null&&(!p.run||typeof p.secretActive!=="string"||!p.run.props.some(q=>q.type==="guildGate"&&q.id===p.secretActive)))return false;
-  for(let run of [p.run,p.frontier?.run].filter(Boolean))for(let prop of run.props){if(prop.type==="guildGate"){if(!GUILD_DATA[prop.kind]||prop.kind!=="reroll"&&guildFor(id)!==prop.kind||!point({x:prop.ax,y:prop.ay}))return false;let d=prop.side;if(d!=null){if(!obj(d)||!point(d.pos)||!Array.isArray(d.enemies)||!d.enemies.every(e=>point(e)&&typeof e.id==="string"&&int(e.type,0,ENEMIES.length-1)&&Number.isFinite(e.hp)&&Number.isFinite(e.max)&&e.max>0&&int(e.level,1)&&Number.isFinite(e.damage)&&Number.isFinite(e.originX)&&Number.isFinite(e.originY))||!Array.isArray(d.loot)||!d.loot.every(l=>point(l)&&typeof l.id==="string"&&(l.type==="gear"?item(l.item,id):l.type==="recipe"?obj(l.recipe)&&l.recipe.classId===id:l.type==="ingredient"?Object.hasOwn(INGREDIENTS,l.ingredient)&&int(l.grade,0,7)&&int(l.amount||1,1):["currency","bait","material"].includes(l.type)&&int(l.amount,1)))||!Array.isArray(d.spent)||!d.spent.every(v=>typeof v==="string")||!Array.isArray(d.seen)||!d.seen.every(v=>int(v,0,48*34-1)))return false}}else if(prop.type==="palaceDecor"&&!int(prop.decorIndex,0,PALACE_COLLECTION.length-1))return false;else if(prop.type==="guildTrap"&&!int(prop.trap,0,2))return false}
+  for(let run of [p.run,p.frontier?.run].filter(Boolean))for(let prop of run.props){if(prop.type==="guildGate"){if(prop.sanctuary!=null&&typeof prop.sanctuary!=="boolean"||!GUILD_DATA[prop.kind]||prop.kind!=="reroll"&&guildFor(id)!==prop.kind||!point({x:prop.ax,y:prop.ay}))return false;let d=prop.side;if(d!=null){if(!obj(d)||!point(d.pos)||!Array.isArray(d.enemies)||!d.enemies.every(e=>point(e)&&typeof e.id==="string"&&int(e.type,0,ENEMIES.length-1)&&Number.isFinite(e.hp)&&Number.isFinite(e.max)&&e.max>0&&int(e.level,1)&&Number.isFinite(e.damage)&&Number.isFinite(e.originX)&&Number.isFinite(e.originY))||!Array.isArray(d.loot)||!d.loot.every(l=>point(l)&&typeof l.id==="string"&&(l.type==="gear"?item(l.item,id):l.type==="recipe"?obj(l.recipe)&&l.recipe.classId===id:l.type==="ingredient"?Object.hasOwn(INGREDIENTS,l.ingredient)&&int(l.grade,0,7)&&int(l.amount||1,1):["currency","bait","material"].includes(l.type)&&int(l.amount,1)))||!Array.isArray(d.spent)||!d.spent.every(v=>typeof v==="string")||!Array.isArray(d.seen)||!d.seen.every(v=>int(v,0,48*34-1)))return false}}else if(prop.type==="palaceDecor"&&!int(prop.decorIndex,0,PALACE_COLLECTION.length-1))return false;else if(prop.type==="guildTrap"&&!int(prop.trap,0,2))return false}
  }return true
 }
 
