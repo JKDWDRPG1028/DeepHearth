@@ -1,6 +1,6 @@
 "use strict";
 // Independent seeded discoveries: keep old geometry and all unrelated RNG unchanged.
-const DUNGEON_ORE_RATE=.40,DUNGEON_HERB_RATE=.50,EXTRA_POOL_RATE=.29;
+const DUNGEON_ORE_RATE=.70,DUNGEON_HERB_RATE=.75,EXTRA_POOL_RATE=.65;
 function validDungeonNode(p){
  return typeof p.used==='boolean'&&Number.isInteger(p.variant)&&p.variant>=0&&p.variant<=5&&
  (p.type==='dungeonOre'||p.type==='dungeonHerb'&&['sage','root','bloom'].includes(p.ingredient))
@@ -38,7 +38,7 @@ function gatherDungeonNode(p){
  trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85),id=ore?'ore':p.ingredient;
  addMat(id,grade);let msg=matLabel(id,grade);
  if(Math.random()<(ore?.18:.13)){let g=rollMatGrade(ore?skillLevel(profession)/85:0),extra=ore?'gem':'seed';addMat(extra,g);msg+=' + '+matLabel(extra,g)}
- if(ore){let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
+ if(ore){let stones=rawStoneDrops();if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
 }
 function drawDungeonGathering(c,p){
  if(p.type==='dungeonOre'){rockArt(c,p.x,p.y,p.variant,true,true)}

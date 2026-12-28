@@ -51,12 +51,12 @@ function runeBonus(it,id=it?.rune){
  let amount=Math.round(Math.min(d.cap,d.base+Math.max(0,it.level-1)*d.scale+it.rarity*d.rar)*100)/100;
  return {key,amount,def:d}
 }
-function effectiveItemStats(it){let values=it?.stats||{},b=runeBonus(it);return b?{...values,[b.key]:(values[b.key]||0)+b.amount}:values}
+function effectiveItemStats(it){let b=runeBonus(it);if(!b&&!it?.sockets?.some(Boolean))return it?.stats||{};let values={...(it?.stats||{})};if(b)values[b.key]=(values[b.key]||0)+b.amount;return applySocketStats(it,values)}
 function runeDescription(it,id=it?.rune){let b=runeBonus(it,id);return b?b.def.name+" · +"+b.amount+(PERCENT_STATS.has(b.key)?"%":"")+" "+(STAT_NAMES[b.key]||b.key):""}
 function runeCost(it,id){let b=runeBonus(it,id);if(!b)return null;let grade=Math.min(5,MAT_GEAR_TIER[it.rarity]||0),amount=2+Math.floor(it.rarity/4),scrap=2+Math.floor(it.rarity/2);
  return {items:[["dust",grade,amount],[b.def.mat,grade,1]],scrap,gold:Math.ceil(1100+it.level*95+it.rarity*it.rarity*140)}
 }
-function validRuneItem(it){return it?.rune==null||typeof it.rune==="string"&&!!runeBonus(it)}
+function validRuneItem(it){return validSocketItem(it)&&(it?.rune==null||typeof it.rune==="string"&&!!runeBonus(it))}
 function validHiddenSave(s){
  let h=s.home.hiddenRealms,count=n=>Number.isSafeInteger(n)&&n>=0,obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  if(h!=null&&(!obj(h)||![h.shops,h.carvings,h.settlements].every(count)||typeof h.relic!=="boolean"))return false;

@@ -1,9 +1,56 @@
-# Deephearth v1.26.1 — Kaldhavn
+# Deephearth v1.27 — Jewels of the Deep
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
-outdoor grounds, 96-slot pack and existing art. This environment update preserves the animated companions and all existing content.
+outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.27 — Jewels of the Deep
+
+- 52 distinct gemstone families cover all implemented equipment stats, each
+  with eight material grades. Mine a vein in the dungeon or outdoor grounds
+  for a 55% chance of a raw stone and a 20% conditional chance for a second.
+  Original uncut gemstones still drop for existing jewelry recipes.
+- Rescue Torvik Gemwise and approach him or the Jewelcrafting Station in the
+  Hearth to cut raw stones into single-stat jewels. Cutting uses the raw
+  stone, gold, scrap and grade-specific profession skill; it trains the
+  shared jewelcrafting skill. A selectable Stone Codex lists all 52 families.
+  Raw and cut gems are inspectable colored material stacks. The satchel has
+  All, Raw Stones, Cut Jewels and Other filters.
+- Non-starter Uncommon and above items have a stable item-ID-based chance to
+  have sockets, from 10% at Uncommon up to 100% at the highest rarity.
+  Eligible pieces have one to three sockets; more sockets become possible
+  at higher rarities. Existing equipment receives the same stable
+  calculation without changing item rolls. Grade limits follow gear rarity.
+  Only compatible class stats may be socketed; a setting fee is charged.
+  Recover a fitted jewel for twice its setting fee; it returns to the shared
+  material satchel. Bonuses affect real gear attributes, item score, combat,
+  and the Stats panel, alongside existing runes. Salvaging/selling/discarding
+  equipment also loses the installed jewels unless extracted first.
+- New dungeon floors independently roll for ore (70%), herbs (75%), and
+  supplemental fishing pools (65% when no base pool already exists and
+  a reachable reservoir is available). The original 20% pool roll remains
+  unchanged, preserving old floor layouts. Dungeon resources remain finite.
+  Missing craftsmen now have a 5% chance per floor, increasing to 7.5% with
+  depth; the 18-guardian rescue guarantee is unchanged.
+- A true shared bank replaces the old list-based personal equipment storage.
+  1,920 gear slots, 400 appearance slots and 1,200 material/supply stack slots
+  display paged square grids. Tap an item, then a destination cell, drag
+  between cells, or use Deposit/Withdraw. Move or swap items, split or
+  combine stacks, and inspect stats and socketed gems. Includes ingredients,
+  raw stones, cut jewels, tonics, provisions, scrap, fishing bait and vault
+  keys. Stored materials are not used for crafting until withdrawn.
+  Only the item's class may withdraw class-bound equipment; all appearances
+  and supplies can be transferred. Existing personal-bank items migrate
+  into the shared bank; cosmetic bank contents are preserved.
+- Existing saved floors do not reroll their discoveries. Save key and format
+  remain compatible. Kaldhavn's 2% and pet sanctuary's 1% rates are unchanged.
+
+Validated using the actual JS/Canvas engine: all 52 stone families, 10,000
+mining rolls, socket stats, cutting costs, extraction, bank migration,
+transfer and drag handlers, stack and save validation, 200 generated floors
+and regression checks for arena, Kaldhavn and fishing. Physical iPhone play
+and browser layout require user testing.
 
 ## v1.26.1 — Kaldhavn discovery rate
 
@@ -667,7 +714,7 @@ equipment discovery rates are unchanged.
   converts selected unequipped items to crafting scrap. The selection screen
   initially excludes Epic+ and possible upgrades. Check the filters, review the
   total, then confirm. The bank chest near the Hearth arrival vestibule (and
-  another at the palace) stores 240 equipment items per dwarf.
+  another at the palace) originally stored 240 equipment items per dwarf; v1.27 migrates these into a shared vault.
 - Two to six telegraphed traps appear on each normal dungeon floor. A triggered
   trap is spent, but deals serious area damage if you remain inside its marked
   circle. Dash out before it fires.
@@ -724,11 +771,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.26.1-Kaldhavn-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.27-Jewels-of-the-Deep-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.26.1.
+   version appears, close/reopen the page and refresh. The title should say v1.27.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
@@ -814,8 +861,7 @@ rarities require greater profession skill, exact-grade ingredients, currency,
 scrap and the correct rescued craftsman. Legendary and above recipes also
 require an appropriate regional catalyst from elite monsters and guardians.
 
-Rescuing a craftsman still has the v1.6 exceptionally rare 1.2–2% chance per
-new floor. Every new deepest-floor guardian slain also earns a rescue lead.
+Rescuing a craftsman now has a 5–7.5% chance per new floor (v1.27). Every new deepest-floor guardian slain also earns a rescue lead.
 After 18 leads, the next newly generated main floor guarantees a missing
 craftsman if one remains. Finding one resets the leads. Existing craftsmen
 and learned recipes are retained. Furnishing drop probabilities are unchanged.
