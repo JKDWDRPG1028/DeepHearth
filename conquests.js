@@ -104,22 +104,22 @@ function planConquestAttack(e,d){
 }
 function addConquestDisplays(add){
  const c=conquestCounts();
- LEGENDS.forEach((l,i)=>add("conquestDisplay",92+(i%3)*7.5,9+Math.floor(i/3)*6,55,48,18,{index:i,collection:"legend",owned:c.legends[i]>0}));
- VAULTS.forEach((v,i)=>add("conquestDisplay",92+(i%3)*7.5,26+Math.floor(i/3)*6,55,48,18,{index:i,collection:"vault",owned:c.vaults[i]>0}));
- add("conquestLedger",99.5,19,37,30,12,{id:"conquest-ledger"});
- for(let y of [5.5,23.5])for(let x of [90.5,96,103,111])add("window",x,y,42);
- for(let y of [12,29])for(let x of [89.75,112.25])add("post",x,y,22,21,15,{h:52});
+ // Compact, wall-backed cabinetry leaves every route through the gallery clear.
+ const legendX=[91.5,95.1,98.7,104.3,107.9,111.5],vaultX=[91.5,96.5,101.5,106.5,111.5];
+ LEGENDS.forEach((l,i)=>add("conquestDisplay",legendX[i],6.9,52,50,22,{index:i,collection:"legend",owned:c.legends[i]>0}));
+ VAULTS.forEach((v,i)=>add("conquestDisplay",vaultX[i],24.9,52,50,22,{index:i,collection:"vault",owned:c.vaults[i]>0}));
+ add("conquestLedger",90.5,18.5,37,30,12,{id:"conquest-ledger"});
+ for(let y of [8.8,18.8,26.8,35.8])for(let x of [89.65,112.35])add("torch",x,y,26,0,0);
  for(let [x,y] of [[86.5,11.5],[99.5,21.5]])add("threshold",x,y,90,0,0,{w:90,ground:true,vertical:x===86.5});
- for(let y of [6.5,18.8,24.5,35.8])for(let x of [91,110.5])add("torch",x,y,26,0,0);
 }
-function conquestPrompt(p){if(p.type==="vaultChest")return "Unseal the ancient treasury";if(p.type==="conquestLedger")return "Read the conquest ledger";if(p.type==="conquestDisplay"){let t=p.collection==="legend"?LEGENDS[p.index].trophy:VAULTS[p.index].relic;return p.owned?"Inspect "+t:"Empty pedestal · "+t;}if(p.type==="guildGate"&&isVault(p.kind)){let v=VAULTS[vaultIndex(p.kind)];return p.unlocked?"Enter "+v.name:"Unlock "+v.name+" · "+v.key}}
+function conquestPrompt(p){if(p.type==="vaultChest")return "Unseal the ancient treasury";if(p.type==="conquestLedger")return "Read the conquest ledger";if(p.type==="conquestDisplay"){let t=p.collection==="legend"?LEGENDS[p.index].trophy:VAULTS[p.index].relic;return p.owned?"Inspect "+t:"Empty display · "+t;}if(p.type==="guildGate"&&isVault(p.kind)){let v=VAULTS[vaultIndex(p.kind)];return p.unlocked?"Enter "+v.name:"Unlock "+v.name+" · "+v.key}}
 function conquestPanel(){
  let c=conquestCounts(),l=c.legends.filter(n=>n>0).length,v=c.vaults.filter(n=>n>0).length;
  let html=header("Hall of Conquests")+'<div class="profession-banner"><b>'+ (l+v)+' / '+(LEGENDS.length+VAULTS.length)+' trophies displayed</b><small>Shared by all seven dwarves. Visit the new wing east of the Hall of Sagas.</small></div><h3>Wandering legends · '+l+' / '+LEGENDS.length+'</h3>'+LEGENDS.map((d,i)=>'<div class="recipe-card"><strong style="color:'+d.color+'">'+esc(d.name)+'</strong><small>'+esc(d.pattern)+'<br>'+ (c.legends[i]?'Trophy: '+esc(d.trophy)+' · '+c.legends[i]+' slain':'Trophy not yet earned')+'</small></div>').join('')+'<h3>Ancient vaults · '+v+' / '+VAULTS.length+'</h3><p class="muted">Each matching seal opens one ancient vault; unlocked doors remain open for that expedition. Keys are shared between characters.</p>'+VAULTS.map((d,i)=>'<div class="recipe-card"><strong style="color:'+d.color+'">'+esc(d.name)+'</strong><small>'+esc(d.key)+' × '+c.keys[i]+' · '+c.vaults[i]+' cleared<br>'+(c.vaults[i]?esc(d.relic)+' displayed':'Relic not yet recovered')+'</small></div>').join('');
  openPanel("conquests",html);closeButton()
 }
 function conquestSummary(){let c=conquestCounts();return '<div class="recipe-card"><strong>Hall of Conquests</strong><small>'+ (c.legends.filter(Boolean).length+c.vaults.filter(Boolean).length)+' / 11 trophies · '+c.keys.reduce((a,b)=>a+b,0)+' ancient keys</small><button id="viewConquests">Conquest ledger</button></div>'}
-function drawConquestInlay(c,p){let x=p.x,y=p.y+8,col=p.collection==="legend"?LEGENDS[p.index].color:VAULTS[p.index].color;poly(c,[[x-48,y-15],[x-28,y-35],[x+28,y-35],[x+48,y-15],[x+48,y+15],[x+28,y+35],[x-28,y+35],[x-48,y+15]],"#343a3e");poly(c,[[x-44,y-14],[x-26,y-31],[x+26,y-31],[x+44,y-14],[x+44,y+14],[x+26,y+31],[x-26,y+31],[x-44,y+14]],"#776956");rect(c,x-38,y-20,76,40,"#4c4944");for(let dx of [-35,35])for(let dy of [-14,14])poly(c,[[x+dx,y+dy-4],[x+dx+4,y+dy],[x+dx,y+dy+4],[x+dx-4,y+dy]],p.owned?col:"#7e7466")}
+function drawConquestInlay(c,p){/* No oversized floor platforms. */}
 function drawConquestProp(c,p){
  let x=p.x,y=p.y;
  if(p.type==="guildGate"&&isVault(p.kind)){let v=VAULTS[vaultIndex(p.kind)];rect(c,p.ax-12,p.ay-28,24,6,"#40382f");rect(c,p.ax-10,p.ay-27,20,3,v.color);poly(c,[[p.ax,p.ay-23],[p.ax+5,p.ay-17],[p.ax,p.ay-11],[p.ax-5,p.ay-17]],p.unlocked?"#d4c9aa":v.color);rect(c,p.ax-1,p.ay-17,2,5,"#221f24");return true}
@@ -127,8 +127,16 @@ function drawConquestProp(c,p){
  if(p.type==="conquestLedger"){shadow(c,x,y,16);rect(c,x-10,y-23,20,24,"#684630");rect(c,x-13,y-26,26,7,"#9f7445");rect(c,x-16,y-35,32,13,"#332b26");poly(c,[[x-14,y-33],[x-2,y-35],[x,y-31],[x+2,y-35],[x+14,y-33],[x+14,y-24],[x,y-22],[x-14,y-24]],"#cfb991");for(let j=0;j<3;j++){rect(c,x-11,y-32+j*3,8,1,"#86785b");rect(c,x+3,y-32+j*3,8,1,"#86785b")}return true}
  if(p.type==="conquestMonument"){let v=VAULTS[p.index];shadow(c,x,y,15);rect(c,x-15,y-6,30,8,"#292c31");rect(c,x-12,y-35,24,31,"#50515a");rect(c,x-14,y-38,28,5,"#77767b");rect(c,x-8,y-31,4,20,"#77767b");poly(c,[[x,y-31],[x+8,y-21],[x,y-11],[x-8,y-21]],v.color);rect(c,x-1,y-26,2,10,"#292c31");return true}
  if(p.type!=="conquestDisplay")return false;
- let a=p.collection==="legend"?LEGENDS:VAULTS,d=a[p.index],col=d.color;shadow(c,x,y,27);rect(c,x-24,y-10,48,12,"#33393c");rect(c,x-22,y-22,44,14,"#64646a");rect(c,x-25,y-26,50,6,"#988879");rect(c,x-22,y-25,44,2,"#c0ad88");rect(c,x-16,y-16,32,7,"#252c30");rect(c,x-12,y-14,24,3,p.owned?col:"#67605b");
- if(!p.owned){rect(c,x-9,y-28,18,2,"#504950");return true}
+ let a=p.collection==="legend"?LEGENDS:VAULTS,d=a[p.index],col=d.color;shadow(c,x,y,22);
+ // Full-height oak cabinet: recessed charcoal backing, bronze inlay, fitted lower doors.
+ rect(c,x-27,y-72,54,73,"#211b1b");vhOak(c,x-25,y-70,50,69,"#694832",p.index,true);
+ rect(c,x-21,y-64,42,39,"#292b2c");rect(c,x-19,y-62,38,35,"#394041");
+ rect(c,x-23,y-25,46,3,"#c69a60");rect(c,x-23,y-22,46,2,"#38271e");
+ for(let k of [-20,1]){vhOak(c,x+k,y-19,19,16,"#6c4a33",p.index,true);vhCarve(c,x+k+2,y-17,15,10,"#8a633f",true);rect(c,x+k+8,y-7,3,2,"#b19a72")}
+ rect(c,x-27,y-70,54,4,"#ad8050");rect(c,x-27,y-2,54,3,"#382c24");
+ for(let k of [-23,23]){rect(c,x+k-1,y-66,3,42,"#9b764e");rect(c,x+k-2,y-66,5,4,"#c6a064")}
+ rect(c,x-8,y-68,16,3,p.owned?col:"#aa8b5b");
+ if(!p.owned){rect(c,x-9,y-29,18,2,"#827354");return true}
  // Individual silhouettes, not recolors of a single trophy.
  c.save();c.translate(x,y-26);
  const gem=(xx,yy,w,h,color)=>poly(c,[[xx,yy-h],[xx+w,yy],[xx,yy+h],[xx-w,yy]],color);

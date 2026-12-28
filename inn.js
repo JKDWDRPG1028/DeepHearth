@@ -68,9 +68,7 @@ function designInn(){
  for(let x of [33,40,47,54])add('window',x,5.15,34);
  for(let x of [12,21])add('window',x,5.15,38);
  for(let x of [63,68,74,81])add('window',x,5.12,40);
- for(let x of [38.85,47.15])for(let y of [23.7,31.6])add('post',x,y,28,24,21,{h:77,grand:true});
- for(let x of [10.2,24.8])for(let y of [24.3,31.6])add('post',x,y,24,21,19,{h:62});
- for(let x of [32,39,46,53]){add('threshold',x+1,15.35,64,0,0,{w:64,ground:true});add('post',x+.03,15.5,15,0,0);add('post',x+1.97,15.5,15,0,0)}
+ for(let x of [32,39,46,53]){add('threshold',x+1,15.35,64,0,0,{w:64,ground:true})}
  for(let [x,y] of [[28.5,27.5],[57.8,27.5],[42.5,39.7],[37.5,17.5],[49.5,17.5],[17.5,17.4],[17.4,36.5],[71.5,17.5],[71.5,37.8],[71.5,53.2]]){add('threshold',x,y,90,0,0,{w:90,ground:true,vertical:x===28.5||x===57.8});}
  // The empty bar has room for an innkeeper behind it; the stove and casks
  // are recoverable. Kitchen work surfaces run along the back wall.

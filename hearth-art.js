@@ -364,7 +364,7 @@ function enhanceValhalla(s){
   if(r.name.includes('Garden'))floor(r.x,r.y,r.w,r.h,1);
   // North wall panels appear only where genuine solid wall exists and
   // no mounted window/fixture would overlap. They are built-in architecture.
-  for(let x=r.x+2.5;x<r.x+r.w-1.5;x+=3.4){let y=r.y+.10,k=(r.y-1)*s.W+Math.floor(x);if(s.map[k]!==2)continue;let occupied=s.props.some(p=>['window','fireplace','curtain','banner','trophyHead','shield'].includes(p.type)&&Math.abs(p.x-x*32)<(p.size||32)*.65+22&&Math.abs(p.y-y*32)<55);if(!occupied)add('vhPanel',x,y,58,30)}
+  for(let x=r.x+2.5;x<r.x+r.w-1.5;x+=3.4){if(r.name==='Hall of Conquests'||r.name==='Vault Relic Gallery')continue;let y=r.y+.10,k=(r.y-1)*s.W+Math.floor(x);if(s.map[k]!==2)continue;let occupied=s.props.some(p=>['window','fireplace','curtain','banner','trophyHead','shield','conquestDisplay','arenaDoor'].includes(p.type)&&Math.abs(p.x-x*32)<(p.size||32)*.65+22&&Math.abs(p.y-y*32)<55);if(!occupied)add('vhPanel',x,y,58,30)}
  }
  floor(40,19,6,19,2);floor(40,19,6,4,3);floor(31,21,6,15,4);floor(49,21,6,15,4);
  floor(11,19,6,6,2);floor(16,5,11,5,3);floor(60,39,7,12,1);
@@ -375,15 +375,14 @@ function enhanceValhalla(s){
  add('vhAisle',43,30.25,192,480,{ground:true});
  add('vhMosaic',43,43.6,108,108,{ground:true});
  add('vhMosaic',72,10.0,97,97,{ground:true});
- add('vhMosaic',101,13.0,125,125,{ground:true});
- add('vhMosaic',101,30.0,94,94,{ground:true});
+ // Galleries remain unobstructed; display cabinets are the focal points.
  // Short paired rails sit on real, blocked footprints, with a wide central
  // approach and access from either side; never across a doorway.
  for(let x of [40.2,45.8])add('vhRail',x,23.0,57,0,{fw:57,fd:9});
- for(let [x,y] of [[37.6,17.85],[49.5,17.85],[17.5,17.65],[17.5,36.7],[71.5,17.65],[71.5,37.7],[71.5,53.25],[42.5,39.7]])add('vhArch',x,y,90,0,{});
+ // Open thresholds deliberately have no foreground arch obscuring the player.
  // Supporting pillars of the longhouse's larger wings, aligned with
  // partition walls and kept away from the primary travel lanes.
- for(let [x,y] of [[61.0,24.3],[83.0,24.3],[61.0,31.5],[83.0,31.5],[90.0,10.0],[112,10.0],[90,30],[112,30],[61.1,59.3],[82.9,59.3]])add('post',x,y,21,0,{h:60,fw:17,fd:15});
+ // Real masonry and carved wall trim support the rooms, not floating posts.
  // Permanent structural lanterns light the walkways, not free collectible
  // furnishings. Re-use existing light system, plus new warm/cool pools.
  for(let [x,y] of [[37.75,22.9],[48.25,22.9],[37.75,30.7],[48.25,30.7],[43,38.0],[13.3,26.2],[21.8,27.8],[42.4,42.0],[71.5,23.0],[71.5,32.0]])add('torch',x,y,25,0,{grand:true});

@@ -1,9 +1,37 @@
-# Deephearth v1.24 — Deep Delver’s Fortune
+# Deephearth v1.25 — Tyr’s Iron Ring
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This balance update preserves the animated companions and all existing content.
+
+## v1.25 — Tyr’s Iron Ring
+
+- Odin's Palace now unlocks after 30 World Tree shards. Each eligible
+  frontier floor retains its 10% chance. Existing counts are retained;
+  a previously locked Palace with 30+ collected shards unlocks on loading.
+- Tyr assigns a separate nine-stage Trials of Iron chain (173 enemy kills
+  including ten bosses). Each stage must be reported to Tyr; earlier
+  repeatable guild assignments and Rally remain unchanged. Initiated
+  Berserkers, Knights and Templars may enter the shared arena after unlock.
+- A purpose-built arena via the Hall of Conquests gate features five
+  monster champions and seven class-based dwarven rivals, on a persistent
+  24-hour rotating roster. Each uses powerful boss attacks plus individually
+  named telegraphed attacks; challengers scale with the fighter's level.
+  Victory awards one guaranteed Epic-or-higher piece and two additional
+  boss-weighted rolls, coin, experience, reputation and materials. Each
+  daily challenger may be rewarded only once per shared Hearth. Failure or
+  retreat allows retries; defeat incurs normal durability and currency
+  penalties. Overflow gear is stored and claimed at the arena gate.
+- The original expedition remains safe while dueling. Loading a save made
+  inside the arena returns the fighter to the Hearth with any earned rewards
+  intact. An unfinished fight resets.
+- Replaced all eleven enormous trophy islands with carved, wall-side oak
+  cabinets. Removed unattached pillars and foreground doorway arches from
+  the Hearth, preserving masonry, wall carvings, thresholds and purposeful
+  balustrades. The Gallery floor is open and trophy discovery remains unchanged.
+- This is a targeted update, retaining the v1.24 rarity and farming changes,
+  existing inventory, cosmetic, pet, puzzle, profession and save systems.
 
 ## v1.24 — Deep Delver’s Fortune
 
@@ -22,8 +50,8 @@ outdoor grounds, 96-slot pack and existing art. This balance update preserves th
   furnishing chances. These are odds per item rolled, not per defeated enemy;
   there is no guaranteed high-rarity drop or pity counter.
 - After joining Odin, each newly generated frontier floor has a 10% chance
-  (previously 3.5%) to contain one World Tree shard. The 50-shard Palace
-  requirement and all existing shard progress are preserved.
+  (previously 3.5%) to contain one World Tree shard. The Palace requirement was 50 at that release; v1.25 reduces it to 30.
+  All existing shard progress is preserved.
 - Each of the two Hearth fishing ponds has seven casts, consuming one bait
   and one charge per actual cast whether or not the catch succeeds. Once
   depleted, that pond refills to seven after 12 real hours. Partial stock
@@ -677,11 +705,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.24-Deep-Delvers-Fortune-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.25-Tyrs-Iron-Ring-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.24.
+   version appears, close/reopen the page and refresh. The title should say v1.25.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
