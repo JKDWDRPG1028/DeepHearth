@@ -1,9 +1,23 @@
-# Deephearth v1.25 — Tyr’s Iron Ring
+# Deephearth v1.26 — Kaldhavn
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
-outdoor grounds, 96-slot pack and existing art. This balance update preserves the animated companions and all existing content.
+outdoor grounds, 96-slot pack and existing art. This environment update preserves the animated companions and all existing content.
+
+## v1.26 — Kaldhavn
+
+- The exceptionally rare ancient settlement (0.25% chance per eligible floor)
+  now uses an original, continuous 1024 × 1536 illustrated cavern, with a
+  river, waterfalls, three wooden bridges, mine tracks, crystal and mushroom
+  grottos, a forge, an inn, and a council terrace.
+- Hand-traced walkable paths and obstruction geometry keep players out of
+  deep water, rocks and large fixtures. Water reflections animate over
+  the painted background. The minimap follows the new geography.
+- Existing residents, vendors, Covenant quest, rewards and discovery chances
+  are unchanged. Old settlement saves preserve interactions and loot and
+  relocate players safely to the new entrance. Subsequent visits remember
+  the new position and exploration.
 
 ## v1.25 — Tyr’s Iron Ring
 
@@ -705,11 +719,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.25-Tyrs-Iron-Ring-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.26-Kaldhavn-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.25.
+   version appears, close/reopen the page and refresh. The title should say v1.26.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

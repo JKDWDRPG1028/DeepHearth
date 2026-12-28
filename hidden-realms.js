@@ -108,6 +108,7 @@ function settlementStock(parent,gate){
  stock.push({item:it,price:Math.max(22000+l*400,it.value*32),sold:false});gate.settlementStock=stock;return stock
 }
 function buildHiddenScene(parent,gate){
+ if(gate.kind==="kaldhavn")return buildKaldhavnScene(parent,gate);
  let k=gate.kind,town=k==="kaldhavn",W=town?48:20,H=town?34:17,map=new Uint8Array(W*H),floorStyle=new Uint8Array(W*H),props=[],rooms=[],seed=(parent.seed^(town?0x76b4aa12:0x3a2c8fe0))>>>0;
  const point=(x,y)=>({x:x*32+16,y:y*32+16});
  const carve=(x,y,w,h,wood=false)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){map[j*W+i]=1;floorStyle[j*W+i]=wood?0:1}};
@@ -213,7 +214,7 @@ function drawHiddenProp(c,p){
   rect(c,xx-1,yy-22,2,16,col);rect(c,xx-4,yy-16,8,1,col);if(p.hiddenVisited)glow(c,xx,yy-10,22,col+"33");return true
  }
  if(p.type==="hiddenRelic"){drawHiddenStone(c,x,y,p.owned);return true}
- if(p.type==="hiddenInscription"){drawHiddenStone(c,x,y,true);let done=hiddenGate("kaldhavn")?.inscriptions?.includes(p.index);if(done)rect(c,x-5,y-18,10,2,"#c6be88");return true}
+ if(p.type==="hiddenInscription"){if(scene?.kaldhavn){drawKaldhavnInscription(c,p);return true}drawHiddenStone(c,x,y,true);let done=hiddenGate("kaldhavn")?.inscriptions?.includes(p.index);if(done)rect(c,x-5,y-18,10,2,"#c6be88");return true}
  if(p.type==="hiddenResident"){let d=KALDHAVN_RESIDENTS[p.index];if(!d)return true;dwarf(c,x,y,{...CLASSES[d.classIndex],color:d.color},2,0,0,false);c.font="bold 9px Georgia";c.textAlign="center";c.fillStyle="#d9c4a0";c.fillText(d.name,x,y-43);return true}
  if(["hiddenCarver","hiddenMerchant","hiddenHerbalist","hiddenInnkeeper","hiddenElder"].includes(p.type)){
   let styles={hiddenCarver:[6,"#788a82","Ragna Flintscribe"],hiddenMerchant:[5,"#987b5b","Torfa Stonebreaker"],hiddenHerbalist:[1,"#779575","Yrsa Mosskeeper"],hiddenInnkeeper:[0,"#bd9163","Bera"],hiddenElder:[6,"#bbb49a","Elder Arvid"]},[i,col,name]=styles[p.type];
