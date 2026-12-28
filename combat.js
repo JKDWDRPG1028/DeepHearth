@@ -89,9 +89,16 @@ function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||sce
  else if(!h.hit&&dist(h,player)<h.r){h.hit=true;damagePlayer(h.damage,h.school||'physical','area',h.level)}
  }if(scene===origin)hazards=hazards.filter(h=>h.life>0)}
 function updateCompanion(dt){
- if(!pet)return;pet.cd-=dt;let st=stat(),foe=current==='dungeon'&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};if(pet.id!=='raven'&&!lineClear(pet,target))target=routeToHero(pet);let d=dist(pet,target);if(d>(foe?pet.range*.7:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);let step=pet.speed*(1+Math.min(100,st.petSpeed)/100)*dt;if(pet.id==='raven'){pet.x+=dx/d*Math.min(step,d);pet.y+=dy/d*Math.min(step,d)}else move(pet,dx/d*step,dy/d*step,4);pet.phase+=dt*10}
- if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&pet.id!=='raven')){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y}
- if(current==='dungeon'&&foe&&pet.cd<=0&&dist(pet,foe)<pet.range&&lineClear(pet,foe)&&lineClear(player,foe)){pet.cd=1.55;let dmg=pet.damage*.58*(buff.pack>0?1.35:1)*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100)*(pet.id==='panther'&&Math.random()<.25?1.45:1);damageEnemy(foe,outgoingMitigation(foe,dmg,'physical',0),'#bbd5a8')}
+ if(!pet)return;let origin=scene;tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
+ if(!d.fly&&!lineClear(pet,target))target=routeToHero(pet);let distance=dist(pet,target);pet.moving=false;
+ if(distance>(foe?d.range*.70:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);if(Math.abs(dx)>Math.abs(dy)*.35)pet.side=dx<0?-1:1;let step=d.speed*(1+Math.min(100,st.petSpeed)/100)*dt,ox=pet.x,oy=pet.y;if(d.fly){pet.x+=dx/distance*Math.min(step,distance);pet.y+=dy/distance*Math.min(step,distance)}else move(pet,dx/distance*step,dy/distance*step,4);pet.moving=Math.hypot(pet.x-ox,pet.y-oy)>.05}
+ if(d.fly||pet.moving)pet.phase=(pet.phase||0)+dt*(d.fly?5.8:7.2);else pet.phase=0;
+ if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&!d.fly)){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y}
+ if(current==='dungeon'&&foe&&!foe.dead&&pet.cd<=0&&dist(pet,foe)<d.range&&lineClear(pet,foe)&&lineClear(player,foe)){
+  pet.cd=d.rate||1.55;faceMotion(pet,foe.x-pet.x,foe.y-pet.y);if(Math.abs(foe.x-pet.x)>2)pet.side=foe.x<pet.x?-1:1;
+  let base=d.damage*.58*(buff.pack>0?1.35:1)*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100),damage=petHitDamage(d,foe,base);damageEnemy(foe,outgoingMitigation(foe,damage,d.school||'physical',0),d.color);if(scene===origin)petStrikeSpecial(d,foe,base)
+ }
+ if(scene===origin)tickPetSupport()
 }
 // Loot is deposited on legal ground, including drops from old saved runs.
 function lootSpot(x,y,fallback){if(walkable(x,y,5))return {x,y};let best=null,sc=Infinity;for(let r=1;r<=6;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;let a=x+dx*12,b=y+dy*12;if(!walkable(a,b,5))continue;let v=Math.hypot(a-x,b-y)+(fallback?Math.hypot(a-fallback.x,b-fallback.y)*.20:0);if(v<sc){sc=v;best={x:a,y:b}}}if(best)return best}return fallback&&walkable(fallback.x,fallback.y,5)?{x:fallback.x,y:fallback.y}:{...scene.start}}

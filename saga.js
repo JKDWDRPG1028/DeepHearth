@@ -127,7 +127,7 @@ function itemCondition(it){return Math.max(0,Math.min(100,Number.isFinite(it.con
 function damageGear(){for(let it of Object.values(player.gear))it.condition=Math.max(0,itemCondition(it)-10)}
 function repairCost(){return Object.values(player.gear).reduce((n,it)=>n+Math.ceil((100-itemCondition(it))*Math.max(1,it.value)*.012),0)}
 function repairGear(){let cost=repairCost();if(!isTraderNear()||!cost||player.gold<cost)return false;player.gold-=cost;for(let it of Object.values(player.gear))it.condition=100;persist();return true}
-function resetEncounter(s){if(!s||s.home)return;for(let e of s.enemies){if(e.dead)continue;if(e.aggro||e.hp<e.max||e.wind>0){e.hp=e.max;e.x=e.originX;e.y=e.originY;e.aggro=false;e.wind=0;e.intent=null;e.charge=null;e.stun=0;e.slow=0;e.cd=1}}}
+function resetEncounter(s){if(!s||s.home)return;for(let e of s.enemies){if(e.dead)continue;delete e.petVenom;if(e.aggro||e.hp<e.max||e.wind>0){e.hp=e.max;e.x=e.originX;e.y=e.originY;e.aggro=false;e.wind=0;e.intent=null;e.charge=null;e.stun=0;e.slow=0;e.cd=1}}}
 function restoreCooldowns(){let now=Date.now();cd=player.cooldownUntil.map(t=>Math.max(0,Math.min(120,(t-now)/1000)))}
 function markCooldown(i){player.cooldownUntil[i]=Date.now()+cd[i]*1000;persist()}
 function saveCooldowns(){let now=Date.now();player.cooldownUntil=cd.map(n=>now+Math.max(0,n)*1000)}

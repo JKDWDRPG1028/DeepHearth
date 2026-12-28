@@ -1,9 +1,45 @@
-# Deephearth v1.21 — Hall of the Ancestors
+# Deephearth v1.22 — Wild Oaths
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
-release preserves the v1.6 seven classes, three companions, 14 gear rarities,
+release preserves the v1.6 seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.22 — Wild Oaths
+
+- Ten original new companions bring the collection to thirteen. Raven and Wolf
+  are the only two starter choices for a new character. The existing Panther
+  becomes discoverable, but any Panther actually equipped in a previous save
+  is grandfathered into the shared collection. Existing saves retain equipment,
+  furnishing discoveries, professions, guilds, talents, and dungeon state.
+- A single independent **1%** roll per newly generated frontier floor (not per
+  pet) places a reachable paw-marked Wild Sanctuary door while unbonded
+  companions remain. Old floors and revisits do not reroll. Each sanctuary
+  is assigned a currently unowned species and persists with its parent floor.
+  Five connected chambers, 30–36 randomized instant explosive traps, and at
+  least one safe walking route; mistakes cost health and normal death penalties,
+  but a failed attempt does not remove the sanctuary. Reach and interact with
+  the animal on the inner dais to bond it permanently, once. No loot pickup.
+- Open Menu > Companions to inspect all thirteen abilities and the shared
+  collection. Summon any bonded companion at your Hearth, grounds, or palace.
+  One active companion per dwarf. Newly created dwarves must still start with
+  Raven or Wolf. Active, undiscovered, and bonded companions are distinguished.
+- New art: original, shaded pixel sprites for each creature with distinct
+  silhouettes, translucent shadows, anchored ground movement, mirrored side
+  directions, flying hover and alternate wing frames for Raven, Hawk and Owl.
+  The sanctuary itself has unique engraved pressure plates and a lit bond dais.
+- Raven: nearby trap marking. Wolf: +35% pet damage vs foes below 40% HP.
+  Black Panther: 25% chance at +75% pet-strike damage. Runebound Bear:
+  one 28% melee damage reduction per 18s. Ember Drake: 55% pet-strike damage
+  to up to three nearby additional foes per 12s. Moss Tortoise: heal 5% of max
+  HP below 40% health in combat per 30s. Storm Hawk: restores 8 energy and
+  4% max mana on a strike when resources are missing per 16s. Spirit Elk:
+  +8% movement out of combat. Rune Fox: 22% trap damage reduction. Cave Bat:
+  1.2s stun/interrupt per 14s, bosses slowed instead. Crystal Beetle: 15%
+  chance of one additional Common ore/gem when manually mining. Fen Serpent:
+  90% pet-strike damage over 4s per 10s. Astral Owl: largest recovering
+  signature/survival cooldown reduced by 1.5s per 16s, excluding Dash.
+  Companion damage remains modest, and cooldown timestamps persist in saves.
 
 ## v1.21 — Hall of the Ancestors
 
@@ -568,11 +604,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.21-Hall-of-the-Ancestors-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.22-Wild-Oaths-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.21.
+   version appears, close/reopen the page and refresh. The title should say v1.22.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

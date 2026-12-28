@@ -223,3 +223,14 @@ html, body, #game, #game * {
 .inv-cell.inv-trade-selected:after{content:"✓";position:absolute;top:0;left:0;color:#f7df99;background:#44351c;border-radius:2px;font:700 12px system-ui;padding:0 3px;pointer-events:none}
 .inv-layout:has(.trade-mode) .inv-cell{touch-action:pan-y}
 .inv-layout:has(.trade-mode) .inv-scroll{max-height:min(44dvh,460px)}
+
+/* Wild Oaths companion collection: dedicated scrollable panel rather than a
+   wall of summon buttons in the pause menu. */
+.wild-pet-list{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+.wild-pet-card{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;padding:10px;border:1px solid #61523c;background:linear-gradient(135deg,#262328,#1a191f);border-radius:9px}
+.wild-pet-card.selected{border-color:#cfb37d;background:linear-gradient(135deg,#3a3028,#27242a)}
+.wild-pet-card.locked{border-color:#49444c}.wild-pet-card canvas{width:68px;height:64px;image-rendering:pixelated}
+.wild-pet-card div{min-width:0;display:flex;flex-direction:column;gap:4px}.wild-pet-card small{line-height:1.3;color:#bcb2a4}
+.wild-pet-card .wild-pet-ability{color:#d5b77d;font-size:12px;font-weight:600}.wild-pet-card button{align-self:flex-start;margin-top:4px}
+.wild-bond{text-align:center;padding:8px}.wild-bond canvas{width:180px;height:134px;image-rendering:pixelated;background:radial-gradient(ellipse,#46524588 5%,transparent 72%)}
+@media(min-width:720px){.wild-pet-list{grid-template-columns:1fr 1fr}}
