@@ -1,9 +1,36 @@
-# Deephearth v1.22 — Wild Oaths
+# Deephearth v1.23 — Living Companions
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
-release preserves the v1.6 seven classes, thirteen companions, 14 gear rarities,
+release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
-outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+outdoor grounds, 96-slot pack and existing art. It brings every companion to life with original directional sprite animation.
+
+## v1.23 — Living Companions
+
+- All thirteen companions now use 143 original illustrated sprite poses in a
+  shared pixel-art atlas, with front, rear and side motion and attack art.
+  East and west share mirrored side poses. Ground creatures alternate foot
+  positions; gait phase advances with actual distance traveled, not frame rate.
+  Stationary creatures breathe subtly without drifting. Winged creatures
+  have their own flap timings and distinct wing poses. The Fen Serpent
+  alternates extended and coiled silhouettes instead of walking.
+- Each species attacks with its own pose, briefly leaning or lunging towards
+  its actual target. The animations are visual only, with no changes to pet
+  damage, attack frequency, collision, movement speed or ability balance.
+- Unique visual cues reflect real companion ability events: trap marking,
+  snarls, critical slashes, rune ward, fire breath, healing moss, storm
+  energy, spectral trails, trap protection, sonic stun, gem recovery,
+  venom and astral cooldown effects. Effects expire automatically.
+- Companion collection previews animate too. The original starter pair,
+  sanctuary chance, trap layout, unlock conditions, existing companions
+  and all save data are retained. Pets still do not collect loot.
+- Verified in the actual JavaScript game engine and Canvas renderer:
+  all 143 artwork poses load; all 52 species/direction combinations have
+  distinct movement and attack poses; all 13 attack during real combat;
+  247 live game renders; proc effects trigger and expire; existing save
+  migration preserves collection, equipment and currency. A 96-frame
+  animated preview shows the actual game animation renderer enlarged.
+  Physical iPhone touch and performance testing have not been performed.
 
 ## v1.22 — Wild Oaths
 
@@ -604,11 +631,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.22-Wild-Oaths-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.23-Living-Companions-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.22.
+   version appears, close/reopen the page and refresh. The title should say v1.23.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

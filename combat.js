@@ -15,7 +15,7 @@ function upgradeEnemy(e,seed=player?.seed||1){let d=ENEMIES[e.type];if(!d)return
  // Every loaded floor starts without stale, unrendered attack telegraphs.
  e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false
 }
-function resetCombat(){cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
+function resetCombat(){resetPetVisual();cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
 function impact(n){shake=Math.max(shake,n)}
 function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
 function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}
@@ -89,13 +89,13 @@ function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||sce
  else if(!h.hit&&dist(h,player)<h.r){h.hit=true;damagePlayer(h.damage,h.school||'physical','area',h.level)}
  }if(scene===origin)hazards=hazards.filter(h=>h.life>0)}
 function updateCompanion(dt){
- if(!pet)return;let origin=scene;tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
+ if(!pet)return;let origin=scene;tickPetVisual(pet,dt);tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
  if(!d.fly&&!lineClear(pet,target))target=routeToHero(pet);let distance=dist(pet,target);pet.moving=false;
- if(distance>(foe?d.range*.70:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);if(Math.abs(dx)>Math.abs(dy)*.35)pet.side=dx<0?-1:1;let step=d.speed*(1+Math.min(100,st.petSpeed)/100)*dt,ox=pet.x,oy=pet.y;if(d.fly){pet.x+=dx/distance*Math.min(step,distance);pet.y+=dy/distance*Math.min(step,distance)}else move(pet,dx/distance*step,dy/distance*step,4);pet.moving=Math.hypot(pet.x-ox,pet.y-oy)>.05}
+ if(distance>(foe?d.range*.70:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);if(Math.abs(dx)>Math.abs(dy)*.35)pet.side=dx<0?-1:1;let step=d.speed*(1+Math.min(100,st.petSpeed)/100)*dt,ox=pet.x,oy=pet.y;if(d.fly){pet.x+=dx/distance*Math.min(step,distance);pet.y+=dy/distance*Math.min(step,distance)}else move(pet,dx/distance*step,dy/distance*step,4);let travel=Math.hypot(pet.x-ox,pet.y-oy);pet.moving=travel>.05;if(pet.moving)advancePetGait(pet,travel)}
  if(d.fly||pet.moving)pet.phase=(pet.phase||0)+dt*(d.fly?5.8:7.2);else pet.phase=0;
- if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&!d.fly)){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y}
+ if(dist(pet,player)>210||(!walkable(pet.x,pet.y,3)&&!d.fly)){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y;pet.moving=false;pet.gait=0}
  if(current==='dungeon'&&foe&&!foe.dead&&pet.cd<=0&&dist(pet,foe)<d.range&&lineClear(pet,foe)&&lineClear(player,foe)){
-  pet.cd=d.rate||1.55;faceMotion(pet,foe.x-pet.x,foe.y-pet.y);if(Math.abs(foe.x-pet.x)>2)pet.side=foe.x<pet.x?-1:1;
+  pet.cd=d.rate||1.55;faceMotion(pet,foe.x-pet.x,foe.y-pet.y);if(Math.abs(foe.x-pet.x)>2)pet.side=foe.x<pet.x?-1:1;beginPetAttack(pet,d,foe);
   let base=d.damage*.58*(buff.pack>0?1.35:1)*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100),damage=petHitDamage(d,foe,base);damageEnemy(foe,outgoingMitigation(foe,damage,d.school||'physical',0),d.color);if(scene===origin)petStrikeSpecial(d,foe,base)
  }
  if(scene===origin)tickPetSupport()

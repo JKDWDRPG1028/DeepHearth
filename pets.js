@@ -46,7 +46,7 @@ function petDefinition(){return PET_BY_ID.get(player?.pet)||PET_BY_ID.get("raven
 function petReady(id,now=Date.now()){return now>=(player.petTimers?.[id]||0)}
 function petSpend(id,now=Date.now()){player.petTimers??={};player.petTimers[id]=Math.floor(now+PET_TIMERS[id]*1000)}
 function petCooldown(id,now=Date.now()){return Math.max(0,(player.petTimers?.[id]||0)-now)/1000}
-function summonPet(id){let p=PET_BY_ID.get(id);if(!p||!petOwned(id)||!player||!["home","garden","palace"].includes(current))return false;player.pet=id;pet={...p,x:player.x-18,y:player.y+8,dir:1,side:1,cd:0,phase:0,moving:false};persist();notify(p.name+" accompanies you",3);return true}
+function summonPet(id){let p=PET_BY_ID.get(id);if(!p||!petOwned(id)||!player||!["home","garden","palace"].includes(current))return false;player.pet=id;pet={...p,x:player.x-18,y:player.y+8,dir:1,side:1,cd:0,phase:0,moving:false};resetPetVisual(pet);persist();notify(p.name+" accompanies you",3);return true}
 function companionPanel(){
  let here=["home","garden","palace"].includes(current),html=header("Companions")+ '<div class="profession-banner"><b>'+ownedPetCount()+' / '+PETS.length+' bonded</b><small>One companion accompanies each dwarf. Collection shared at the Hearth.</small></div><p class="muted">Raven and Wolf are starter choices. Discover the others in the depths: a single 1% roll per new floor, then survive an explosive trap sanctuary. No companion collects loot.</p>'+(here?'':'<p class="warning">Return to the Hearth, grounds or palace to change your companion.</p>')+'<div class="wild-pet-list">'+PETS.map(p=>{let owned=petOwned(p.id),active=player.pet===p.id,cd=active?petCooldown(p.id):0;return '<div class="wild-pet-card '+(active?'selected':'')+' '+(!owned?'locked':'')+'"><canvas width="68" height="64" data-wild-preview="'+p.id+'" data-wild-locked="'+(!owned?'1':'0')+'"></canvas><div><strong style="color:'+p.color+'">'+esc(p.name)+'</strong><small>'+esc(p.role)+' · '+(active?'Active':owned?'Bonded':'Undiscovered')+'</small><b class="wild-pet-ability">'+esc(p.ability)+'</b><small>'+esc(p.desc)+'</small>'+(cd>0?'<small>Recovery '+Math.ceil(cd)+'s</small>':'')+(owned&&!active&&here?'<button data-summon-pet="'+p.id+'">Summon</button>':'')+'</div></div>'}).join('')+'</div>';
  openPanel("companions",html);closeButton();document.querySelectorAll("[data-wild-preview]").forEach(e=>{let c=e.getContext("2d");if(!c)return;c.save();if(e.dataset.wildLocked==="1")c.filter="grayscale(1) brightness(.40)";petArt(c,34,51,e.dataset.wildPreview,0,1,1.33);c.restore()});
@@ -129,15 +129,15 @@ function petTrapFactor(){return player?.pet==="fox"?.78:1}
 function petMoveFactor(){return player?.pet==="elk"&&!inCombat()?1.08:1}
 function petMeleeGuard(v,kind,now=Date.now()){
  if(player?.pet!=="bear"||kind!=="melee"||v<=0||!petReady("bear",now)||!pet||dist(pet,player)>150)return v;
- petSpend("bear",now);addFloat(player.x,player.y-43,"Stoneguard","#dcb27c");return v*.72
+ petSpend("bear",now);queuePetVisual("bear",player);addFloat(player.x,player.y-43,"Stoneguard","#dcb27c");return v*.72
 }
 function petMiningBonus(random=Math.random){
  if(player?.pet!=="beetle"||random()>=.15)return "";
- let id=random()<.7?"ore":"gem";addMat(id,0);let msg=matLabel(id,0);log("Gem Seeker · "+msg);return msg
+ let id=random()<.7?"ore":"gem";addMat(id,0);queuePetVisual("beetle",player);let msg=matLabel(id,0);log("Gem Seeker · "+msg);return msg
 }
 function petHitDamage(d,foe,damage,random=Math.random){
- if(d.id==="wolf"&&foe.hp/foe.max<.40)return damage*1.35;
- if(d.id==="panther"&&random()<.25){addFloat(foe.x,foe.y-37,"Night Pounce",d.color);return damage*1.75}
+ if(d.id==="wolf"&&foe.hp/foe.max<.40){queuePetVisual("wolf",foe);return damage*1.35;}
+ if(d.id==="panther"&&random()<.25){queuePetVisual("panther",foe);addFloat(foe.x,foe.y-37,"Night Pounce",d.color);return damage*1.75}
  return damage
 }
 function petStrikeSpecial(d,e,base,now=Date.now()){
@@ -157,7 +157,7 @@ function petStrikeSpecial(d,e,base,now=Date.now()){
   for(let q of waits){if(q.i===3)continue;let a=equippedTrial(q.i);if(a){q.trial=a.id;q.left=Math.max(0,(player.trialReady[a.id]||0)-now)/1000}}
   let a=waits.sort((a,b)=>b.left-a.left)[0];if(a.left>0){trigger=true;if(a.trial)player.trialReady[a.trial]=Math.max(now,player.trialReady[a.trial]-1500);else cd[a.i]=Math.max(0,cd[a.i]-1.5)}
  }
- if(trigger){petSpend(d.id,now);addFloat(player.x,player.y-39,d.ability,d.color);return true}return false
+ if(trigger){petSpend(d.id,now);queuePetVisual(d.id,["hawk","owl"].includes(d.id)?player:e);addFloat(player.x,player.y-39,d.ability,d.color);return true}return false
 }
 function tickPetVenom(dt){
  if(current!=="dungeon")return;let origin=scene;
@@ -165,9 +165,9 @@ function tickPetVenom(dt){
 }
 function tickPetSupport(now=Date.now()){
  if(current!=="dungeon"||player?.pet!=="tortoise"||!inCombat()||!petReady("tortoise",now)||!pet||dist(pet,player)>140)return false;
- let st=stat();if(player.hp>=st.hp*.40)return false;petSpend("tortoise",now);let healed=healHero(st.hp*.05);addFloat(player.x,player.y-38,"Mossward +"+Math.round(healed),"#a7d795");return healed>0
+ let st=stat();if(player.hp>=st.hp*.40)return false;petSpend("tortoise",now);let healed=healHero(st.hp*.05);if(healed>0)queuePetVisual("tortoise",player);addFloat(player.x,player.y-38,"Mossward +"+Math.round(healed),"#a7d795");return healed>0
 }
 function drawPetTrapSense(c){
  if(current!=="dungeon"||player?.pet!=="raven")return;
- for(let p of scene.props){if(p.type!=="guildTrap"||p.used||dist(p,player)>150||!lineClear(player,p))continue;c.save();c.strokeStyle="#eac785";c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.ellipse(p.x,p.y-1,15,11,0,0,Math.PI*2);c.stroke();c.setLineDash([]);vhDiamond(c,p.x,p.y-20,3,4,"#f6d795");c.restore()}
+ for(let p of scene.props){if(p.type!=="guildTrap"||p.used||dist(p,player)>150||!lineClear(player,p))continue;c.save();c.strokeStyle="#eac785";c.lineWidth=1;c.setLineDash([3,3]);c.lineDashOffset=-clock*9;c.beginPath();c.ellipse(p.x,p.y-1,15,11,0,0,Math.PI*2);c.stroke();c.setLineDash([]);vhDiamond(c,p.x,p.y-20,3,4,"#f6d795");c.restore()}
 }
