@@ -1,9 +1,21 @@
-# Deephearth v1.17 — Hidden Realms
+# Deephearth v1.17.1 — Pack First
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.17.1 — Pack First
+
+- Inventory opens directly to the 96-slot travel pack with more vertical space.
+- Compact Equipment and Appearances tabs reveal their respective slots without
+  removing the bag grid. Tap the active tab again or select Pack to fold it away.
+- Item inspection only opens after selecting an item; the close button hides it.
+- Mass salvage is below the pack; vendor mass selling and repairing remain
+  available. Equipped items, cosmetic items, saved progress, rarity odds and
+  other gameplay systems are unchanged.
+- Automated interaction and old-save migration checks passed. Real mobile
+  browser layout has not been verified in this environment.
 
 ## v1.17 — Hidden Realms
 
@@ -376,11 +388,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.17-Hidden-Realms-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.17.1-Pack-First-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.17.
+   version appears, close/reopen the page and refresh. The title should say v1.17.1.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

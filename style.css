@@ -164,3 +164,25 @@ html, body, #game, #game * {
 @media(max-width:550px){.utility-dock{max-width:216px;gap:5px;flex-wrap:wrap}.utility-dock .action{width:44px;height:44px}}
 @media(max-height:500px) and (orientation:landscape){.utility-dock{max-width:210px}}
 @media(min-height:501px){.utility-dock{flex-direction:row}}
+.cosmetic-slots{display:grid;grid-template-columns:minmax(72px,1fr) 56px 56px minmax(60px,1fr);align-items:center;gap:5px;margin:7px 0 9px;padding:6px;border:1px solid #77617f;border-radius:5px;background:#221d292e}
+.cosmetic-slots .inv-cell{aspect-ratio:1.14}.cosmetic-slots .inv-cell canvas{width:65%;transform:translateY(-4px)}.cosmetic-slots>strong{font-size:12px;color:#dfc8e7}.cosmetic-slots>small{font-size:9px;color:#bca9bf}.skin-mark{color:#e5c0f7!important;text-shadow:0 1px 2px black}
+
+/* v1.17.1 — pack-first inventory; optional equipment and appearance trays. */
+.inv-layout [hidden]{display:none!important}
+.inv-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 5px}
+.inv-nav button{min-height:35px;padding:6px 4px;font:600 11px system-ui;white-space:nowrap}
+.inv-nav button.active{border-color:#d5b67e;color:#f4debb;background:linear-gradient(#554737,#2c2b29);box-shadow:inset 0 -2px #c09a63}
+.inv-nav button[data-inv-section="appearances"].active{border-color:#b196bb;box-shadow:inset 0 -2px #9c7ca8}
+.inv-layout .inv-scroll{max-height:min(58vh,560px);max-height:min(58dvh,560px)}
+.inv-layout[data-section="equipment"] .inv-scroll,.inv-layout[data-section="appearances"] .inv-scroll{max-height:min(36vh,350px);max-height:min(36dvh,350px)}
+.inv-layout:has(.inv-inspection:not([hidden])) .inv-scroll{max-height:min(38vh,380px);max-height:min(38dvh,380px)}
+.inv-layout[data-section="equipment"]:has(.inv-inspection:not([hidden])) .inv-scroll{max-height:min(27vh,280px);max-height:min(27dvh,280px)}
+.inv-layout .cosmetic-slots{grid-template-columns:minmax(61px,1fr) 49px 49px minmax(66px,1fr);margin:6px 0;padding:5px;gap:5px}
+.inv-inspection{margin:7px 0 5px;border:1px solid #6d5c42;border-radius:4px;background:linear-gradient(140deg,#252521,#151d20)}
+.inv-detailhead{display:flex;align-items:center;justify-content:space-between;padding:3px 6px;border-bottom:1px solid #6d5c4260;color:#dec89e;font-size:10px}
+.inv-detailhead button{font:12px system-ui;min-height:25px;min-width:28px;padding:2px 4px}
+.inv-inspection .inv-detail{margin:0;border:0;background:transparent;min-height:0;max-height:min(30vh,260px);max-height:min(30dvh,260px);overflow:auto;overscroll-behavior:contain}
+.inv-layout .inv-packhead{margin:8px 0 5px}
+.inv-layout .bulk-entry{margin:8px 0 0}
+@media(max-width:360px){.inv-nav button{font-size:10px;padding:6px 2px}.inv-layout .cosmetic-slots{grid-template-columns:minmax(55px,1fr) 43px 43px minmax(53px,1fr);gap:4px}.inv-layout .cosmetic-slots>strong{font-size:10px}.inv-layout .cosmetic-slots>small{font-size:8px}}
+@media(max-height:500px) and (orientation:landscape){.inv-layout .inv-scroll{max-height:48dvh}.inv-layout[data-section="equipment"] .inv-scroll,.inv-layout[data-section="appearances"] .inv-scroll,.inv-layout:has(.inv-inspection:not([hidden])) .inv-scroll{max-height:36dvh}}
