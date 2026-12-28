@@ -13,11 +13,11 @@ const INGREDIENTS={
  ember:{name:'Forge ember',source:'Dungeon fire creatures, armored foes and containers',icon:'♦'},
  dust:{name:'Rune dust',source:'Dungeon magical creatures and containers',icon:'⁕'},
  seed:{name:'Barley seed',source:'Rare dungeon drops and outdoor shrubs',icon:'•'},
- ore:{name:'Mountain ore',source:'Hearth grounds mining veins',icon:'◈'},
- gem:{name:'Uncut gemstone',source:'Hearth grounds mining veins (rare)',icon:'◇'},
- sage:{name:'Mountain sage',source:'Hearth grounds herb patches',icon:'❧'},
- root:{name:'Emberroot',source:'Hearth grounds shrubs',icon:'❧'},
- bloom:{name:'Moonpetal',source:'Hearth grounds herb patches',icon:'✿'},
+ ore:{name:'Mountain ore',source:'Dungeon and Hearth grounds mining veins',icon:'◈'},
+ gem:{name:'Uncut gemstone',source:'Dungeon and Hearth grounds mining veins (rare)',icon:'◇'},
+ sage:{name:'Mountain sage',source:'Dungeon and Hearth grounds herb patches',icon:'❧'},
+ root:{name:'Emberroot',source:'Dungeon and Hearth grounds shrubs',icon:'❧'},
+ bloom:{name:'Moonpetal',source:'Dungeon and Hearth grounds herb patches',icon:'✿'},
  fish:{name:'Silverfin',source:'Hearth grounds fishing ponds (bait required)',icon:'≈'},
  grain:{name:'Golden barley',source:'Hearth grounds farm plots (requires seed)',icon:'♧'},
  warrensSeal:{name:'Iron oath seal',source:'Deepiron Warrens elites and guardians',icon:'◆'},
@@ -100,11 +100,43 @@ function useTonic(id,grade,now=Date.now()){
  if(--save.home.tonics[k]===0)delete save.home.tonics[k];player.nextPotionAt=now+75e3;persist();notify(TONICS[id].name+' consumed');return true
 }
 function formatWait(ms){let n=Math.ceil(Math.max(0,ms)/1000),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return h?h+'h '+m+'m':m?m+'m '+s+'s':s+'s'}
-function materialsPanel(){let total=Object.values(save.home.ingredients).reduce((a,b)=>a+b,0);
- let html=header('Material satchel')+'<div class="profession-banner"><b>'+total+' ingredients · '+save.home.materials+' salvaged scrap</b><small>Shared among your dwarves. Kept separately from the equipment pack.</small></div><div class="foot"><button id="matBack">Inventory</button><button id="matCraft" class="primary">Crafting</button><button id="matProvisions">Provisions</button></div><h3>Alchemy draughts</h3><p class="muted">'+(current==='dungeon'?(potionWait()?'Shared potion cooldown: '+formatWait(potionWait()):'Ready to use • 75s shared cooldown'):'Draughts can be consumed in the dungeon.')+'</p>';
+function materialStacks(){
+ let rows=[];for(let [id,d] of Object.entries(INGREDIENTS))for(let grade=0;grade<8;grade++){let count=matCount(id,grade);if(count)rows.push({key:matKey(id,grade),id,grade,count,name:matLabel(id,grade),color:MATERIAL_GRADES[grade][1],source:d.source})}
+ if(save.home.materials>0)rows.push({key:'scrap',id:'scrap',grade:0,count:save.home.materials,name:'Salvaged scrap',color:MATERIAL_GRADES[0][1],source:'Salvaging equipment and dungeon discoveries'});
+ return rows
+}
+function materialIcon(c,id,color){
+ c.clearRect(0,0,32,32);
+ let R=(x,y,w,h,col)=>rect(c,x,y,w,h,col),P=(pts,col)=>poly(c,pts,col);
+ if(['sage','root','bloom','seed','grain'].includes(id)){
+  let leaf=id==='root'?'#b07c43':id==='bloom'?'#bf9fbd':id==='grain'?'#c9b468':'#789456';
+  P([[13,29],[17,4],[19,8],[15,29]],'#3e4d32');
+  P([[16,17],[4,8],[5,4],[14,7],[19,14]],leaf);P([[16,21],[25,8],[29,9],[26,17],[19,23]],'#4d7448');
+  if(id==='bloom')for(let [x,y] of [[13,6],[19,4],[22,9]]){R(x-2,y-2,5,5,'#e0b8d0');R(x,y,1,1,'#f6dca3')}
+  if(id==='root'){P([[11,18],[21,17],[22,23],[17,29],[12,25]],'#a3673e');R(14,20,2,6,'#d6a068')}
+  if(id==='grain'||id==='seed'){for(let i=0;i<4;i++){R(11+i%2*5,6+i*4,5,3,'#e5ce83')}}
+ }else if(id==='hide'||id==='thread'){
+  P([[4,4],[12,7],[19,4],[28,7],[25,16],[29,24],[20,28],[14,24],[5,27],[3,17]],'#392e2a');P([[6,7],[12,10],[20,7],[25,10],[22,17],[25,23],[20,25],[14,21],[7,24],[6,17]],id==='hide'?'#a57957':'#c1b7a5');for(let i=0;i<5;i++)R(9+i*3,12+i%2*4,2,8,id==='hide'?'#835d43':'#e4dac8')
+ }else if(id==='bone'){
+  P([[5,22],[9,19],[11,20],[20,9],[19,5],[24,3],[28,7],[26,12],[23,13],[13,24],[12,27],[7,29],[3,26]],'#d6c8af');R(7,24,3,2,'#f6e3ba');R(23,6,3,2,'#fff0d5');
+ }else if(id==='fish'){
+  P([[3,16],[10,9],[20,9],[26,14],[30,9],[30,23],[26,18],[20,23],[10,23]],'#819da2');P([[4,16],[11,12],[21,12],[26,16],[21,20],[12,20]],'#a5c8cb');R(9,14,2,2,'#263740');R(12,11,9,1,'#e0eef0')
+ }else if(id==='dust'){
+  P([[5,23],[9,15],[15,11],[20,14],[27,23],[23,27],[8,27]],'#675c73');for(let i=0;i<13;i++){let x=8+(i*7)%17,y=17+(i*5)%9;R(x,y,2,1,i%2?'#c0acd4':'#9786ad')};R(15,5,2,7,'#ddd0f2');R(12,8,8,1,'#ddd0f2')
+ }else{
+  let main=({ore:'#89979d',iron:'#8e919a',gem:'#688cae',ember:'#c16a42',emberCore:'#d88848',frostShard:'#91bdcc',veilCrystal:'#877cae',rootamber:'#b28a51',warrensSeal:'#9b8d75',scrap:'#9a8b78'})[id]||'#9ca7a9';
+  P([[3,19],[8,8],[17,4],[27,10],[30,21],[23,28],[10,27]],'#252831');P([[5,18],[10,9],[17,6],[25,11],[28,20],[21,25],[11,25]],main);
+  P([[10,9],[17,6],[25,11],[18,15],[12,14]],'#c1c5c5');P([[18,15],[25,11],[28,20],[21,25],[17,21]],'#4c5661');R(10,17,3,2,main);
+ }
+ R(26,26,4,4,color);R(26,26,2,1,'#e9e1c7')
+}
+function materialsPanel(){
+ let stacks=materialStacks(),total=stacks.filter(q=>q.id!=='scrap').reduce((a,b)=>a+b.count,0);
+ let html=header('Material satchel')+'<div class="inv-layout" data-section="materials">'+inventoryNav('materials')+'<div class="inv-summary"><span>'+total+' ingredients</span><span>'+save.home.materials+' scrap</span><span>Shared stock</span></div><div id="matInspect" class="material-inspect" hidden></div><div class="inv-packhead"><strong>Crafting materials</strong><span>Tap a stack to inspect</span></div><div class="inv-scroll"><div class="inv-pack">'+stacks.map(q=>'<button type="button" class="inv-cell filled mat-cell" data-mat-stack="'+esc(q.key)+'" style="--rarity:'+q.color+'" aria-label="'+esc(q.name+' ×'+q.count)+'"><canvas width="32" height="32"></canvas><i>'+q.count+'</i></button>').join('')+Array.from({length:Math.max(0,Math.max(24,Math.ceil(stacks.length/8)*8)-stacks.length)},()=>'<div class="inv-cell empty mat-cell" aria-hidden="true"></div>').join('')+'</div></div><div class="foot"><button id="matCraft">Crafting</button><button id="matProvisions">Provisions</button></div><h3>Alchemy draughts</h3><p class="muted">'+(current==='dungeon'?(potionWait()?'Shared potion cooldown: '+formatWait(potionWait()):'Ready to use • 75s shared cooldown'):'Draughts can be consumed in the dungeon.')+'</p>';
  let pot=Object.entries(save.home.tonics).filter(([k,v])=>v>0);html+=pot.length?pot.map(([k,n])=>{let [id,r]=k.split(':'),grade=+r;return '<div class="item"><div><strong style="color:'+MATERIAL_GRADES[grade][1]+'">'+MATERIAL_GRADES[grade][0]+' '+TONICS[id].name+'</strong><small>'+TONICS[id].desc+' '+Math.round((id==='healing'?.15+.025*grade:.20+.03*grade)*100)+'% · ×'+n+'</small></div><button data-tonic="'+k+'" '+(current!=='dungeon'||potionWait()>0?'disabled':'')+'>Drink</button></div>'}).join(''):'<p class="muted">No draughts brewed.</p>';
- html+='<h3>Ingredient stock</h3><div class="material-grid">'+Object.entries(INGREDIENTS).map(([id,d])=>{let rows=MATERIAL_GRADES.map((m,r)=>({m,r,n:matCount(id,r)})).filter(x=>x.n);return '<div class="material-card"><strong>'+d.icon+' '+esc(d.name)+'</strong><small>'+esc(d.source)+'</small>'+(rows.length?rows.map(x=>'<div class="material-line"><span style="color:'+x.m[1]+'">'+x.m[0]+'</span><b>×'+x.n+'</b></div>').join(''):'<span class="muted">None collected</span>')+'</div>'}).join('')+'</div>';
- openPanel('materials',html);closeButton();$('matBack').onclick=()=>gearPanel();$('matCraft').onclick=()=>craftPanel();$('matProvisions').onclick=provisionsPanel;document.querySelectorAll('[data-tonic]').forEach(b=>b.onclick=()=>{let [id,r]=b.dataset.tonic.split(':');if(useTonic(id,+r)){closePanel()}else{materialsPanel()}})
+ openPanel('materials',html+'</div>');closeButton();bindInventoryNav();$('matCraft').onclick=craftPanel;$('matProvisions').onclick=provisionsPanel;
+ document.querySelectorAll('[data-mat-stack]').forEach(b=>{let q=stacks.find(q=>q.key===b.dataset.matStack);materialIcon(b.querySelector('canvas').getContext('2d'),q.id,q.color);b.onclick=()=>{let d=$('matInspect');d.hidden=false;d.innerHTML='<strong style="color:'+q.color+'">'+esc(q.name)+'</strong><small>×'+q.count+' · '+esc(q.source)+'</small><button id="matClose">Close</button>';$('matClose').onclick=()=>{d.hidden=true}}});
+ document.querySelectorAll('[data-tonic]').forEach(b=>b.onclick=()=>{let [id,r]=b.dataset.tonic.split(':');if(useTonic(id,+r))closePanel();else materialsPanel()})
 }
 function reqHtml(req){return '<div class="requirement-list"><div class="material-line"><span>'+PROF_NAMES[req.job]+' skill</span><b class="'+(skillLevel(req.job)>=recipeSkill(req)?'req-ok':'req-missing')+'">'+skillLevel(req.job)+' / '+recipeSkill(req)+'</b></div>'+req.items.map(([id,r,n])=>'<div class="material-line"><span style="color:'+MATERIAL_GRADES[r][1]+'">'+esc(matLabel(id,r))+'</span><b class="'+(matCount(id,r)>=n?'req-ok':'req-missing')+'">'+matCount(id,r)+' / '+n+'</b></div>').join('')+(req.scrap?'<div class="material-line"><span>Salvaged scrap</span><b class="'+(save.home.materials>=req.scrap?'req-ok':'req-missing')+'">'+save.home.materials+' / '+req.scrap+'</b></div>':'')+'<div class="material-line"><span>Currency</span><b class="'+(player.gold>=req.gold?'req-ok':'req-missing')+'">'+coin(req.gold)+'</b></div></div>'}
 let professionFilter='all',brewGrade=0;

@@ -1,9 +1,47 @@
-# Deephearth v1.17.1 — Pack First
+# Deephearth v1.18 — Deep Delver Finds
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.18 — Deep Delver Finds
+
+- Uncommon and Rare appearance odds are increased by **20% relative**;
+  Epic, Legendary, Mythic and Divine odds and all normal gear odds are unchanged.
+  The total per-source appearance probabilities are now 1.24185% per boss,
+  0.049674% per other enemy, and 0.01862775% per pot.
+- Separate 96-slot personal appearance pouch, with a dedicated grid and equipped
+  weapon/cloak slots. No ordinary equipment is shown in this tab. Earlier saved
+  appearance items migrate automatically from the gear bag into the pouch, and
+  the shared 400-slot cosmetic bank, class restrictions, individual sales, bulk
+  sales and drag/equip functions remain intact. A full gear pack no longer blocks
+  appearance pickup. A full appearance pouch leaves new cosmetics on the ground.
+- All cosmetic rarity tiers keep their colored ground beacons, and an independent
+  seven-second YOU FOUND SOMETHING! alert displays the class, rarity and name
+  as soon as an appearance drops. Normal combat and level-up notifications
+  do not replace this alert.
+- Newly generated dungeon floors roll a 35% chance for one ore vein and a 45%
+  chance for one herb patch. Mine/gather in a quiet moment using Interact.
+  Each node grants one graded ingredient, trains the matching profession, and
+  depletes permanently for that expedition. Ore has an 18% bonus gemstone
+  chance; herbs a 13% bonus seed chance. The established eight material grades
+  and skill-based odds are unchanged.
+- Existing 20% fishing pool generation roll is preserved. Floors without a pool
+  have an independent 23% chance to turn an existing underground reservoir
+  with a reachable bank into an additional 3–6-cast fishing pool. Bait costs,
+  fishing success odds and existing rewards are unchanged.
+- A fourth inventory tab, Materials, shows only owned ingredient-grade stacks
+  and salvaged scrap in square pixel-art cells with rarity borders, visible
+  quantities, and tap-to-inspect names/rarity/source. Shared ingredient storage,
+  crafting, tonic use, and profession recipes are unchanged.
+- Saved dungeon layouts and previously generated floors are preserved, including
+  future/frontier snapshots. New nodes and extra pools apply on newly
+  generated floors, not by rerolling already-saved floors.
+- 23 functional assertions and 300 seeded floor-generation checks passed.
+  The sample contained 114 ore veins, 133 herb patches, and 129 fishing pools
+  (69 additional reservoir pools). Existing mobile browser rendering has not
+  been verified directly on an iPhone.
 
 ## v1.17.1 — Pack First
 
@@ -250,7 +288,7 @@ front, side, rear and attack poses rather than floating on a separate sprite.
 All 84 hooded skins follow the cloak toggle. Underlying equipment, movement,
 damage, inventory, bank and loot probabilities remain unchanged.
 
-## Relics of Appearance (v1.10)
+## Relics of Appearance (v1.10; storage and lower odds updated in v1.18)
 
 Collect 294 cosmetic items across the seven dwarf classes. For each of six
 cosmetic rarities, each class has four weapon appearances and three cloak
@@ -262,8 +300,8 @@ modified; both appearance slots are separate from underlying gear.
 Any dwarf can discover another class's skin; only the appropriate class can
 equip it. Use Inventory → Appearances to equip/remove, or drag between a pack
 cell and its corresponding appearance slot. The cloak toggle still applies.
-A physical appearance occupies one pack slot unless equipped or stored; removing
-a skin requires available pack space. Duplicate skins can be sold individually
+A physical appearance occupies one dedicated pouch slot unless equipped or stored; removing
+a skin requires available appearance pouch space. Duplicate skins can be sold individually
 or via mass sell at traders, but cannot be salvaged into crafting materials.
 Use the Shared cosmetic bank at your Hearth bank chest to deposit/withdraw
 skins between dwarves (400 slots). Ordinary equipment banks remain personal.
@@ -273,8 +311,8 @@ within the rolled tier are equally likely. Rates are independent of magic find:
 
 | Cosmetic rarity | Boss per kill | Other enemy per kill | Pot per break |
 | --- | ---: | ---: | ---: |
-| Uncommon | 0.8% | 0.032% | 0.012% |
-| Rare | 0.2% | 0.008% | 0.003% |
+| Uncommon | 0.96% | 0.0384% | 0.0144% |
+| Rare | 0.24% | 0.0096% | 0.0036% |
 | Epic | 0.035% | 0.0014% | 0.000525% |
 | Legendary | 0.006% | 0.00024% | 0.00009% |
 | Mythic | 0.00075% | 0.00003% | 0.00001125% |
@@ -388,11 +426,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.17.1-Pack-First-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.18-Deep-Delver-Finds-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.17.1.
+   version appears, close/reopen the page and refresh. The title should say v1.18.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

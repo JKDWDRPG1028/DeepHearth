@@ -186,3 +186,22 @@ html, body, #game, #game * {
 .inv-layout .bulk-entry{margin:8px 0 0}
 @media(max-width:360px){.inv-nav button{font-size:10px;padding:6px 2px}.inv-layout .cosmetic-slots{grid-template-columns:minmax(55px,1fr) 43px 43px minmax(53px,1fr);gap:4px}.inv-layout .cosmetic-slots>strong{font-size:10px}.inv-layout .cosmetic-slots>small{font-size:8px}}
 @media(max-height:500px) and (orientation:landscape){.inv-layout .inv-scroll{max-height:48dvh}.inv-layout[data-section="equipment"] .inv-scroll,.inv-layout[data-section="appearances"] .inv-scroll,.inv-layout:has(.inv-inspection:not([hidden])) .inv-scroll{max-height:36dvh}}
+
+/* v1.18 — independent appearance pouch and material satchel */
+.inv-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.inv-nav.vendor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inv-nav button{min-width:0;padding:6px 2px;white-space:normal;line-height:1.12}
+.inv-nav em{font:600 9px system-ui;color:#dec2fa;background:#392b45;border-radius:4px;padding:1px 3px;white-space:nowrap}
+.inv-layout[data-section="appearances"] .inv-scroll{max-height:46vh;max-height:46dvh}
+.inv-layout[data-section="appearances"]:has(.inv-inspection:not([hidden])) .inv-scroll{max-height:32vh;max-height:32dvh}
+.mat-cell.filled{touch-action:pan-y}
+.mat-cell i{top:auto;font:600 10px system-ui;color:#f4e9d1;position:absolute;bottom:2px;right:3px;text-shadow:0 1px 2px #000,1px 0 2px #000}
+.mat-cell canvas{width:84%;height:84%;margin:auto;image-rendering:pixelated}
+.material-inspect{background:#141b20;border:1px solid #716044;border-radius:5px;padding:8px;display:grid;grid-template-columns:1fr auto;gap:4px;font:12px system-ui}
+.material-inspect strong{grid-column:1}.material-inspect small{grid-column:1;font-size:10px;color:#c4bcac}.material-inspect button{grid-column:2;grid-row:1/3;min-height:30px;padding:4px 6px;font-size:11px}
+#appearanceAlert{position:absolute;z-index:22;left:50%;top:27%;transform:translateX(-50%);width:min(92%,460px);text-align:center;color:var(--discovery-color,#edc88c);border:2px solid var(--discovery-color,#edc88c);border-radius:8px;background:linear-gradient(150deg,#191923ee,#0e1017f5);box-shadow:0 0 0 4px #17141be5,0 0 26px #0c0b12,0 0 35px var(--discovery-color,#edc88c);padding:14px 8px;pointer-events:none}
+#appearanceAlert[hidden]{display:none!important}
+#appearanceAlert strong{display:block;font:900 clamp(21px,6vw,34px)/1.1 Georgia,serif;letter-spacing:.035em;color:#fff0cb;text-shadow:0 2px 2px black,0 0 10px var(--discovery-color,#edc88c)}
+#appearanceAlert span,#appearanceAlert b{display:block;margin-top:6px;font:600 12px system-ui}
+#appearanceAlert b{font:700 17px Georgia,serif}
+@media(max-width:360px){.inv-nav button{font-size:9px;padding:6px 1px}}

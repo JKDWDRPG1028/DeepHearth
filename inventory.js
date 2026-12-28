@@ -1,11 +1,14 @@
 "use strict";
 const PACK_SIZE=96;
 let dragState=null,inventorySelected=null,inventoryConfirm=null,inventorySection="pack";
-function normalizeBag(){let used=new Set();for(let it of player.bag){let k=it.cell;if(!Number.isInteger(k)||k<0||k>=PACK_SIZE||used.has(k))delete it.cell;else used.add(k)}for(let it of player.bag){if(it.cell!==undefined)continue;for(let k=0;k<PACK_SIZE;k++)if(!used.has(k)){it.cell=k;used.add(k);break}}}
+function normalizeCells(items,capacity){let used=new Set();for(let it of items){let k=it.cell;if(!Number.isInteger(k)||k<0||k>=capacity||used.has(k))delete it.cell;else used.add(k)}for(let it of items){if(it.cell!==undefined)continue;for(let k=0;k<capacity;k++)if(!used.has(k)){it.cell=k;used.add(k);break}}}
+function normalizeBag(){normalizeCells(player.bag,PACK_SIZE)}
+function normalizeCosmeticBag(){normalizeCells(player.cosmeticBag,COSMETIC_PACK_SIZE)}
+function firstFreeCosmetic(){normalizeCosmeticBag();let used=new Set(player.cosmeticBag.map(i=>i.cell));for(let i=0;i<COSMETIC_PACK_SIZE;i++)if(!used.has(i))return i;return -1}
 function firstFree(){normalizeBag();let used=new Set(player.bag.map(i=>i.cell));for(let i=0;i<PACK_SIZE;i++)if(!used.has(i))return i;return -1}
 function compatible(it,slot){return !!it&&!isCosmetic(it)&&it.classId===cl.id&&slots(cl).includes(slot)&&(it.slot===slot||it.slot.startsWith('Ring')&&slot.startsWith('Ring'))&&it.level<=player.level+2}
 function equipItem(id,slotOverride=null){
- normalizeBag();let i=player.bag.findIndex(o=>o.id===id);if(i<0)return false;let it=player.bag[i],slot=slotOverride||it.slot;if(isCosmetic(it))return equipSkin(id,slot);if(!compatible(it,slot)){notify(it.level>player.level+2?'Requires level '+Math.max(1,it.level-2):'Will not fit this equipment slot');return false}
+ if(player.cosmeticBag.some(it=>it.id===id))return equipSkin(id,slotOverride);normalizeBag();let i=player.bag.findIndex(o=>o.id===id);if(i<0)return false;let it=player.bag[i],slot=slotOverride||it.slot;if(isCosmetic(it))return equipSkin(id,slot);if(!compatible(it,slot)){notify(it.level>player.level+2?'Requires level '+Math.max(1,it.level-2):'Will not fit this equipment slot');return false}
  let original=it.cell,old=player.gear[slot];player.bag.splice(i,1);delete it.cell;if(it.slot.startsWith('Ring'))it.slot=slot;player.gear[slot]=it;if(old){old.cell=original;player.bag.push(old)}
  clampResources();return true
 }
@@ -15,10 +18,11 @@ function unequipItem(slot,cell=null){
  delete player.gear[slot];item.cell=cell;player.bag.push(item);clampResources();return true
 }
 function inventoryMove(from,to){
- if(!from||!to||from.kind===to.kind&&from.key===to.key)return false;normalizeBag();
+ if(!from||!to||from.kind===to.kind&&from.key===to.key)return false;normalizeBag();normalizeCosmeticBag();
  if(from.kind==='bag'&&to.kind==='bag'){let a=player.bag.find(i=>i.cell===+from.key),b=player.bag.find(i=>i.cell===+to.key);if(!a)return false;a.cell=+to.key;if(b)b.cell=+from.key;return true}
- if(from.kind==='bag'&&to.kind==='skin'){let a=player.bag.find(i=>i.cell===+from.key);return a?equipSkin(a.id,to.key):false}
- if(from.kind==='skin'&&to.kind==='bag')return unequipSkin(from.key,+to.key);
+ if(from.kind==='cosbag'&&to.kind==='cosbag'){let a=player.cosmeticBag.find(i=>i.cell===+from.key),b=player.cosmeticBag.find(i=>i.cell===+to.key);if(!a)return false;a.cell=+to.key;if(b)b.cell=+from.key;return true}
+ if(from.kind==='cosbag'&&to.kind==='skin'){let a=player.cosmeticBag.find(i=>i.cell===+from.key);return a?equipSkin(a.id,to.key):false}
+ if(from.kind==='skin'&&to.kind==='cosbag')return unequipSkin(from.key,+to.key);
  if(from.kind==='bag'&&to.kind==='gear'){let a=player.bag.find(i=>i.cell===+from.key);return a&&!isCosmetic(a)?equipItem(a.id,to.key):false}
  if(from.kind==='gear'&&to.kind==='bag')return unequipItem(from.key,+to.key);
  if(from.kind==='gear'&&to.kind==='gear'&&from.key.startsWith('Ring')&&to.key.startsWith('Ring')){let a=player.gear[from.key],b=player.gear[to.key];if(!a)return false;player.gear[to.key]=a;a.slot=to.key;if(b){player.gear[from.key]=b;b.slot=from.key}else delete player.gear[from.key];return true}return false
@@ -44,33 +48,36 @@ function pixelGear(c,it){
  // Small rarity accent on the object itself.
  R(25,26,3,3,r);R(25,26,2,1,'#e7ddcd');if(it.rune){let b=runeBonus(it);if(b){R(23,2,7,9,'#222832');R(26,3,1,7,b.def.color);R(24,5,5,1,b.def.color)}}
 }
-function cellHtml(kind,key,it){let label=kind==='gear'||kind==='skin'?slotName(key):'Pack slot '+(+key+1);return '<button type="button" class="inv-cell '+(it?'filled':'empty')+' '+(it&&inventorySelected===it.id?'inv-selected':'')+'" data-kind="'+kind+'" data-key="'+esc(key)+'" '+(it?'data-item="'+esc(it.id)+'" style="--rarity:'+RARITIES[it.rarity][1]+'"':'')+' aria-label="'+esc(it?it.name+' — '+label:label+' empty')+'"><canvas width="32" height="32"></canvas>'+(kind==='gear'||kind==='skin'?'<small>'+esc(label)+'</small>':'')+(it&&isCosmetic(it)&&kind==='bag'?'<i class="skin-mark">◇</i>':it&&it.level>player.level+2&&kind==='bag'?'<i>↟</i>':'')+'</button>'}
-function inventoryItem(id){return player.bag.find(i=>i.id===id)||Object.values(player.gear).find(i=>i&&i.id===id)||Object.values(player.skins||{}).find(i=>i&&i.id===id)}
+function cellHtml(kind,key,it){let label=kind==='gear'||kind==='skin'?slotName(key):(kind==='cosbag'?'Appearance slot ':'Pack slot ')+(+key+1);return '<button type="button" class="inv-cell '+(it?'filled':'empty')+' '+(it&&inventorySelected===it.id?'inv-selected':'')+'" data-kind="'+kind+'" data-key="'+esc(key)+'" '+(it?'data-item="'+esc(it.id)+'" style="--rarity:'+RARITIES[it.rarity][1]+'"':'')+' aria-label="'+esc(it?it.name+' — '+label:label+' empty')+'"><canvas width="32" height="32"></canvas>'+(kind==='gear'||kind==='skin'?'<small>'+esc(label)+'</small>':'')+(it&&isCosmetic(it)&&kind==='bag'?'<i class="skin-mark">◇</i>':it&&it.level>player.level+2&&kind==='bag'?'<i>↟</i>':'')+'</button>'}
+function inventoryItem(id){return player.bag.find(i=>i.id===id)||player.cosmeticBag.find(i=>i.id===id)||Object.values(player.gear).find(i=>i&&i.id===id)||Object.values(player.skins||{}).find(i=>i&&i.id===id)}
 function isTraderNear(){return marketVendorNear()||settlementVendorNear()||isHub()&&scene.props.some(p=>p.type==='vendor'&&dist(p,player)<60)}
-function setInventorySection(section){
- if(!["pack","equipment","appearances"].includes(section))section="pack";
- inventorySection=section;
- let shell=$('invLayout'),worn=$('invEquipment'),appearances=$('invAppearances');
- if(!shell||!worn||!appearances)return;
- shell.dataset.section=section;
- worn.hidden=section!=="equipment";appearances.hidden=section!=="appearances";
- document.querySelectorAll('[data-inv-section]').forEach(b=>{let active=b.dataset.invSection===section;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active)});
+function inventoryNav(section,vendor=false){
+ let options=vendor?[['pack','Pack'],['appearances','Appearances']]:[['pack','Pack'],['equipment','Equipment'],['appearances','Appearances'],['materials','Materials']];
+ return '<nav class="inv-nav '+(vendor?'vendor-tabs':'')+'" aria-label="Inventory sections">'+options.map(([id,label])=>'<button type="button" data-inv-section="'+id+'" class="'+(section===id?'active':'')+'" aria-pressed="'+(section===id)+'">'+label+(id==='appearances'&&player.cosmeticBag.length?' <em>'+player.cosmeticBag.length+'</em>':'')+'</button>').join('')+'</nav>';
 }
-function inventoryPanel(id=null,vendor=false,scrollAt=0){
+function setInventorySection(section,vendor=false){
+ if(section==='materials'&&!vendor){materialsPanel();return}
+ if(!['pack','equipment','appearances'].includes(section)||vendor&&section==='equipment')section='pack';
+ inventorySection=section;inventoryPanel(null,vendor,0,true);
+}
+function bindInventoryNav(vendor=false){document.querySelectorAll('[data-inv-section]').forEach(b=>b.onclick=()=>setInventorySection(b.dataset.invSection,vendor))}
+function inventoryPanel(id=null,vendor=false,scrollAt=0,sectionChange=false){
  if(vendor&&!isTraderNear())return;
  // Fresh opens always begin with the travel pack; internal refreshes keep
  // the active section so equip/unequip, drag and cloak changes remain fluid.
- if(vendor||panel!=='gear')inventorySection='pack';
- normalizeBag();inventorySelected=id;inventoryConfirm=null;let st=stat(),filled=new Map(player.bag.map(i=>[i.cell,i]));
- let html=header(vendor?(marketVendorNear()?'Varg Blackcoin · Trader':settlementVendorNear()?'Torfa Stonebreaker · Trader':'Borin Copperhand · Trader'):'Inventory')+'<div class="inv-summary"><span>'+player.bag.length+' / '+PACK_SIZE+' pack slots</span><span class="inv-coins">'+coin(player.gold)+'</span><span>ATK '+st.damage.toFixed(0)+' · ARM '+st.armor.toFixed(0)+'</span></div><div id="invLayout" class="inv-layout" data-section="'+(vendor?'vendor':inventorySection)+'">';
+ if(!sectionChange&&panel!==(vendor?'vendor':'gear'))inventorySection='pack';
+ if(vendor&&inventorySection==='equipment')inventorySection='pack';
+ normalizeBag();normalizeCosmeticBag();inventorySelected=id;inventoryConfirm=null;
+ let appearances=inventorySection==='appearances',items=appearances?player.cosmeticBag:player.bag,capacity=appearances?COSMETIC_PACK_SIZE:PACK_SIZE,kind=appearances?'cosbag':'bag',st=stat(),filled=new Map(items.map(i=>[i.cell,i]));
+ let html=header(vendor?(marketVendorNear()?'Varg Blackcoin · Trader':settlementVendorNear()?'Torfa Stonebreaker · Trader':'Borin Copperhand · Trader'):'Inventory')+'<div class="inv-summary"><span>'+items.length+' / '+capacity+' '+(appearances?'appearance':'pack')+' slots</span><span class="inv-coins">'+coin(player.gold)+'</span><span>ATK '+st.damage.toFixed(0)+' · ARM '+st.armor.toFixed(0)+'</span></div><div id="invLayout" class="inv-layout" data-section="'+inventorySection+'">';
+ html+=inventoryNav(inventorySection,vendor);
  if(!vendor){
-  html+='<nav class="inv-nav" aria-label="Inventory sections"><button type="button" data-inv-section="pack" aria-pressed="true">Pack</button><button type="button" data-inv-section="equipment" aria-pressed="false" aria-controls="invEquipment">Equipment</button><button type="button" data-inv-section="appearances" aria-pressed="false" aria-controls="invAppearances">Appearances</button></nav>';
-  html+='<div id="invEquipment" class="inv-paper" hidden><div class="inv-worn">'+slots(cl).map(s=>cellHtml('gear',s,player.gear[s])).join('')+'</div><div class="inv-model"><canvas id="inventoryModel" width="68" height="75"></canvas><strong>'+esc(cl.name)+'</strong><small>Level '+player.level+'</small><button id="cloak">'+(save.settings.cloak?'Hide cloak':'Show cloak')+'</button><button id="showStats">Stats</button><button id="showMaterials">Materials</button><button id="showProvisions">Provisions</button><button id="auto">Auto-equip '+(save.settings.auto?'on':'off')+'</button></div></div>';
-  html+='<div id="invAppearances" class="cosmetic-slots" hidden><strong>Appearances</strong>'+SKIN_SLOTS.map(s=>cellHtml('skin',s,player.skins?.[s])).join('')+'<small>Drag from pack or tap an item to equip.</small></div>';
- }else html+=(marketVendorNear()||settlementVendorNear()?'<button id="marketBack">Shop stock</button>':'')+'<p class="muted">Select a pack item to sell it to the trader. Equipped gear must be removed first.</p><button id="repairGear" '+(!repairCost()||player.gold<repairCost()?'disabled':'')+'>Repair equipped gear · '+coin(repairCost())+'</button>';
+  html+='<div id="invEquipment" class="inv-paper" '+(inventorySection==='equipment'?'':'hidden')+'><div class="inv-worn">'+slots(cl).map(s=>cellHtml('gear',s,player.gear[s])).join('')+'</div><div class="inv-model"><canvas id="inventoryModel" width="68" height="75"></canvas><strong>'+esc(cl.name)+'</strong><small>Level '+player.level+'</small><button id="cloak">'+(save.settings.cloak?'Hide cloak':'Show cloak')+'</button><button id="showStats">Stats</button><button id="showMaterials">Materials</button><button id="showProvisions">Provisions</button><button id="auto">Auto-equip '+(save.settings.auto?'on':'off')+'</button></div></div>';
+  html+='<div id="invAppearances" class="cosmetic-slots" '+(appearances?'':'hidden')+'><strong>Appearances</strong>'+SKIN_SLOTS.map(s=>cellHtml('skin',s,player.skins?.[s])).join('')+'<small>Drag from pouch or tap an appearance to equip.</small></div>';
+ }else html+=(marketVendorNear()||settlementVendorNear()?'<button id="marketBack">Shop stock</button>':'')+'<p class="muted">Select an item to sell it to the trader. Equipped gear and appearances must be removed first.</p><button id="repairGear" '+(!repairCost()||player.gold<repairCost()?'disabled':'')+'>Repair equipped gear · '+coin(repairCost())+'</button>';
  html+='<div id="invInspection" class="inv-inspection" hidden><div class="inv-detailhead"><strong>Selected item</strong><button type="button" id="clearInspect" aria-label="Close item details">✕</button></div><div class="inv-detail" id="invDetail"></div></div>';
- html+='<div class="inv-packhead"><strong>Travel pack</strong><span>Tap to inspect</span><div class="inv-paging"><button id="packUp" aria-label="Scroll pack up">▴</button><button id="packDown" aria-label="Scroll pack down">▾</button></div></div><div class="inv-scroll" id="invScroll"><div class="inv-pack">'+Array.from({length:PACK_SIZE},(_,i)=>cellHtml('bag',i,filled.get(i))).join('')+'</div></div><div class="bulk-entry"><button id="bulkSell" '+(!vendor?'hidden':'')+'>Mass sell</button><button id="bulkSalvage">Mass salvage</button></div></div>';
- openPanel(vendor?'vendor':'gear',html);closeButton();if(!vendor){setInventorySection(inventorySection);document.querySelectorAll('[data-inv-section]').forEach(b=>b.onclick=()=>setInventorySection(b.dataset.invSection===inventorySection?'pack':b.dataset.invSection))}if($('clearInspect'))$('clearInspect').onclick=()=>selectInventory(null,vendor);if($('marketBack'))$('marketBack').onclick=settlementVendorNear()?settlementMerchantPanel:marketPanel;if($('bulkSell'))$('bulkSell').onclick=()=>bulkPanel('sell');if($('bulkSalvage'))$('bulkSalvage').onclick=()=>bulkPanel('salvage');let model=$('inventoryModel');if(model)heroDwarf(model.getContext('2d'),34,67,cl,2,0,0,save.settings.cloak,1.85);
+ html+='<div class="inv-packhead"><strong>'+(appearances?'Appearance pouch':'Travel pack')+'</strong><span>Tap to inspect</span><div class="inv-paging"><button id="packUp" aria-label="Scroll pack up">▴</button><button id="packDown" aria-label="Scroll pack down">▾</button></div></div><div class="inv-scroll" id="invScroll"><div class="inv-pack">'+Array.from({length:capacity},(_,i)=>cellHtml(kind,i,filled.get(i))).join('')+'</div></div><div class="bulk-entry"><button id="bulkSell" '+(!vendor?'hidden':'')+'>Mass sell</button><button id="bulkSalvage" '+(appearances?'hidden':'')+'>Mass salvage</button></div></div>';
+ openPanel(vendor?'vendor':'gear',html);closeButton();bindInventoryNav(vendor);if($('clearInspect'))$('clearInspect').onclick=()=>selectInventory(null,vendor);if($('marketBack'))$('marketBack').onclick=settlementVendorNear()?settlementMerchantPanel:marketPanel;if($('bulkSell'))$('bulkSell').onclick=()=>bulkPanel('sell');if($('bulkSalvage'))$('bulkSalvage').onclick=()=>bulkPanel('salvage');let model=$('inventoryModel');if(model)heroDwarf(model.getContext('2d'),34,67,cl,2,0,0,save.settings.cloak,1.85);
  document.querySelectorAll('.inv-cell[data-item]').forEach(b=>pixelGear(b.querySelector('canvas').getContext('2d'),inventoryItem(b.dataset.item)));$('invScroll').scrollTop=scrollAt;
  $('packUp').onclick=()=>{$('invScroll').scrollTop-=Math.max(80,$('invScroll').clientHeight*.75||120)};$('packDown').onclick=()=>{$('invScroll').scrollTop+=Math.max(80,$('invScroll').clientHeight*.75||120)};
  if($('cloak'))$('cloak').onclick=()=>{save.settings.cloak=!save.settings.cloak;persist();inventoryPanel(inventorySelected,false,$('invScroll').scrollTop)};

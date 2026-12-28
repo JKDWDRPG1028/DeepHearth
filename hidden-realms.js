@@ -61,7 +61,7 @@ function validHiddenSave(s){
  let h=s.home.hiddenRealms,count=n=>Number.isSafeInteger(n)&&n>=0,obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  if(h!=null&&(!obj(h)||![h.shops,h.carvings,h.settlements].every(count)||typeof h.relic!=="boolean"))return false;
  for(let p of Object.values(s.chars)){
-  if(![...p.bag,...Object.values(p.gear),...(p.bank||[]),...Object.values(p.skins||{})].every(validRuneItem))return false;
+  if(![...p.bag,...(p.cosmeticBag||[]),...Object.values(p.gear),...(p.bank||[]),...Object.values(p.skins||{})].every(validRuneItem))return false;
   for(let run of [p.run,p.frontier?.run].filter(Boolean)){
    if(!run.loot.every(l=>!l.item||validRuneItem(l.item)))return false;
    for(let g of run.props){
