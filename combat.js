@@ -1,11 +1,21 @@
 "use strict";
 // Deephearth's own combat, exploration, and loot systems. Native units are world pixels.
 const DH_GEAR_WEIGHTS=[65,25,7,2.1,.62,.14,.048,.012,.003,.0008,.0003,.00012,.000055,.000018];
-function rollGearRarity(find=0,source=0,recipe=false){
+// Recipe weights stay original. Redistribute ONLY Common gear probability
+// into Exalted through Godforged; Epic and all middle/low tiers keep their odds.
+const DH_UPPER_GEAR_WEIGHTS=[.30,.23,.17,.13,.10,.08,.060,.043,.025];
+function gearRarityWeights(find=0,source=0,recipe=false){
  let boost=1+Math.min(1.75,Math.max(0,find)/100)+Math.min(.65,Math.max(0,source)*.48);
  let weights=DH_GEAR_WEIGHTS.map((w,i)=>i>=3?w*boost:w);
- if(!recipe)for(let i=4;i<weights.length;i++){let removed=weights[i]*.25;weights[i]-=removed;weights[0]+=removed}
- let n=Math.random()*weights.reduce((a,b)=>a+b,0);
+ if(!recipe){
+  for(let i=5;i<weights.length;i++){let next=DH_UPPER_GEAR_WEIGHTS[i-5]*boost;weights[0]-=next-weights[i];weights[i]=next}
+  // Preserve the established 25% Epic-and-higher reduction.
+  for(let i=4;i<weights.length;i++){let removed=weights[i]*.25;weights[i]-=removed;weights[0]+=removed}
+ }
+ return weights
+}
+function rollGearRarity(find=0,source=0,recipe=false){
+ let weights=gearRarityWeights(find,source,recipe),n=Math.random()*weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<weights.length;i++){n-=weights[i];if(n<=0)return i}return 0;
 }
 let strike=null,dash=null,dashTrail=[],lastSwing=null,hurtFlash=0,shake=0,combatUpdating=false,pathfield=null,lightMask=null,lastReveal=-1;

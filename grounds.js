@@ -43,12 +43,24 @@ function designGrounds(){
  return {W,H,map,floorStyle,props,architecture,rooms,enemies:[],loot:[],seed,biome:0,start:{...GROUNDS_START},floor:0,seen:new Set(),home:true,outdoors:true,bossDead:false,layoutVersion:1}
 }
 function gardenNodeWait(p,now=Date.now()){return Math.max(0,(save.home.grounds.nodes[p.id]||0)-now)}
+// Each pond has its own shared seven-cast stock. Spend one at cast time,
+// and start the full recovery timer ONLY on the last cast.
+function gardenPondCharges(p,now=Date.now()){
+ if(p.node!=='pond'||gardenNodeWait(p,now)>0)return 0;
+ return save.home.grounds.pondCharges[p.id]??HEARTH_POND_CHARGES
+}
+function spendGardenPondCharge(p,now=Date.now()){
+ let count=gardenPondCharges(p,now);if(count<=0)return false;
+ if(count===1){delete save.home.grounds.pondCharges[p.id];save.home.grounds.nodes[p.id]=now+NODE_TIMERS.pond}
+ else save.home.grounds.pondCharges[p.id]=count-1;
+ return true
+}
 function plotState(p){return save.home.grounds.plots[p.id]||null}
 function gatherNode(p,now=Date.now()){
  if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||dist(player,p)>60||!p.node||p.node==='plot'||gardenNodeWait(p,now)>0)return false;
  if(p.node==='pond')return startFishing(p,now);
- // Timers are wall-clock-based and shared across dwarves. One charge per node,
- // including during offline time; no inventory accrual or repeated reroll.
+ // Timers are wall-clock-based and shared across dwarves. Ore/herb nodes
+ // recover one charge after 12 hours, including offline time.
  save.home.grounds.nodes[p.id]=now+NODE_TIMERS[p.node];
  let profession=p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85),id=p.node==='herb'?p.ingredient:'ore';
  addMat(id,grade);let msg=matLabel(id,grade);
@@ -58,7 +70,7 @@ function gatherNode(p,now=Date.now()){
 }
 function plantPlot(p,grade,now=Date.now()){
  if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||plotState(p)||!Number.isInteger(grade)||grade<0||grade>7||!useMat('seed',grade,1))return false;
- save.home.grounds.plots[p.id]={grade,ready:now+(75+grade*18)*60e3};persist();notify('Barley planted • '+formatWait((75+grade*18)*60e3));return true
+ save.home.grounds.plots[p.id]={grade,ready:now+NODE_TIMERS.plot};persist();notify('Barley planted • '+formatWait(NODE_TIMERS.plot));return true
 }
 function harvestPlot(p,now=Date.now()){
  let plot=plotState(p);if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||!plot||plot.ready>now)return false;
@@ -67,7 +79,7 @@ function harvestPlot(p,now=Date.now()){
 function plotPanel(p){
  let plot=plotState(p),html=header(p.name)+'<div class="profession-banner">'+(plot?'<b>'+esc(matLabel('grain',plot.grade))+'</b><small>'+(plot.ready>Date.now()?'Growing · '+formatWait(plot.ready-Date.now()):'Ready to harvest')+'</small>':'<b>Empty tilled plot</b><small>Plant one seed. Harvest one barley ingredient of the same grade after it matures.</small>')+'</div>';
  if(plot){html+='<button id="harvest" class="primary" '+(plot.ready>Date.now()?'disabled':'')+'>Harvest barley</button>'}
- else html+=MATERIAL_GRADES.map((m,i)=>'<div class="item"><div><strong style="color:'+m[1]+'">'+m[0]+' barley seed</strong><small>Owned '+matCount('seed',i)+' · '+formatWait((75+i*18)*60e3)+' to grow</small></div><button data-plant="'+i+'" '+(!matCount('seed',i)?'disabled':'')+'>Plant</button></div>').join('');
+ else html+=MATERIAL_GRADES.map((m,i)=>'<div class="item"><div><strong style="color:'+m[1]+'">'+m[0]+' barley seed</strong><small>Owned '+matCount('seed',i)+' · '+formatWait(NODE_TIMERS.plot)+' to grow</small></div><button data-plant="'+i+'" '+(!matCount('seed',i)?'disabled':'')+'>Plant</button></div>').join('');
  openPanel('plot',html);closeButton();if(plot)$('harvest').onclick=()=>{if(harvestPlot(p))closePanel();else plotPanel(p)};
  else document.querySelectorAll('[data-plant]').forEach(b=>b.onclick=()=>{if(plantPlot(p,+b.dataset.plant))closePanel();else plotPanel(p)})
 }
@@ -75,7 +87,7 @@ function gardenPrompt(p){
  if(p.type==='gardenDoor')return current==='garden'?'Enter Grand Mead Hall':'Enter Hearth grounds';
  if(p.type==='workstation')return save.home.craftsmen.includes(p.craft)?'Use '+CRAFTSMEN.find(c=>c.id===p.craft).job+' station':'Craftsman missing — rescue in dungeon';
  if(p.node==='plot'){let state=plotState(p);return state?(state.ready<=Date.now()?'Harvest barley':'Growing • '+formatWait(state.ready-Date.now())):'Plant barley seeds'}
- let wait=gardenNodeWait(p);return wait?p.name+' • ready in '+formatWait(wait):p.node==='pond'?'Cast line • '+player.bait+' bait':(p.node==='ore'?'Mine ore & gems':'Gather '+p.name)
+ let wait=gardenNodeWait(p);return wait?p.name+' • ready in '+formatWait(wait):p.node==='pond'?'Cast line • '+player.bait+' bait • '+gardenPondCharges(p)+' / '+HEARTH_POND_CHARGES+' casts':(p.node==='ore'?'Mine ore & gems':'Gather '+p.name)
 }
 function travelGrounds(enter){
  if(enter&&current!=='home'||!enter&&current!=='garden')return false;

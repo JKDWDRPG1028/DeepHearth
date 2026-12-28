@@ -1,9 +1,55 @@
-# Deephearth v1.23 — Living Companions
+# Deephearth v1.24 — Deep Delver’s Fortune
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
-outdoor grounds, 96-slot pack and existing art. It brings every companion to life with original directional sprite animation.
+outdoor grounds, 96-slot pack and existing art. This balance update preserves the animated companions and all existing content.
+
+## v1.24 — Deep Delver’s Fortune
+
+- Upper equipment rarities (Exalted through Godforged) are more achievable.
+  The top three remain progressively rarer, and Magic Find and boss bonuses
+  still apply. At zero Magic Find, conditional on one standard equipment
+  rarity roll, the approximate rates are:
+  | Rarity | Before | After | After, primary boss gear roll |
+  | --- | ---: | ---: | ---: |
+  | Primordial | 1 in 1,110,270 | 1 in 2,221 | 1 in 1,433 |
+  | Eternal | 1 in 2,422,407 | 1 in 3,098 | 1 in 1,999 |
+  | Godforged | 1 in 7,401,799 | 1 in 5,329 | 1 in 3,439 |
+  Extra probability is transferred solely from Common equipment. Uncommon,
+  Rare, Superior and Epic odds remain unchanged, as do recipe and cosmetic
+  distributions, material grades, named/guaranteed reward tables and
+  furnishing chances. These are odds per item rolled, not per defeated enemy;
+  there is no guaranteed high-rarity drop or pity counter.
+- After joining Odin, each newly generated frontier floor has a 10% chance
+  (previously 3.5%) to contain one World Tree shard. The 50-shard Palace
+  requirement and all existing shard progress are preserved.
+- Each of the two Hearth fishing ponds has seven casts, consuming one bait
+  and one charge per actual cast whether or not the catch succeeds. Once
+  depleted, that pond refills to seven after 12 real hours. Partial stock
+  persists across saves and is shared across characters. The interaction
+  prompt shows remaining casts; depleted ponds show time until refill.
+- Hearth ore and herb nodes recharge in 12 hours, and all eight grades of
+  new barley plantings grow in 12 hours. Harvesting permits replanting at
+  once (the next crop takes 12 hours again). Existing active cooldowns and
+  planted crops retain their already-scheduled ready times.
+- Dungeon ore discovery rises from 35% to 40%, herbs 45% to 50%, and the
+  supplementary fishable reservoir roll from 23% to 29%. The 20% original
+  pool roll is unchanged (29% applies only if a floor lacks a pool and has a
+  suitable reservoir). Actual appearances depend on valid placement.
+  Existing floor layouts, resource consumption and 3–6-cast dungeon pools
+  are retained. The new rates apply to subsequently generated floors.
+- Includes the blue-flame bronze pendant icon from the v1.23 icon update.
+  No alterations to combat difficulty, character/companion animation or saves.
+- Automated validation: 500,000 actual gear rarity rolls, 224 deterministic
+  rarity-boundary checks over 16 boost combinations, 450 paired seeds
+  (900 newly generated old/new floor builds), 51 reachable new World Tree
+  shard placements, one-time Palace unlock, save migration, seven real pond
+  casts and refill, shared-stock reload/character switching, successful
+  reeling, dungeon fishing, ore/herb/crop timers, and live Canvas rendering.
+  Observed old → new counts in the paired 450-floor sample: ore 145 → 167,
+  herbs 203 → 223, fishable pools 166 → 186, shards 20 → 51. No physical
+  mobile or long-duration play test was performed.
 
 ## v1.23 — Living Companions
 
@@ -631,11 +677,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.23-Living-Companions-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.24-Deep-Delvers-Fortune-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.23.
+   version appears, close/reopen the page and refresh. The title should say v1.24.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

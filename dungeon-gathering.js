@@ -1,6 +1,6 @@
 "use strict";
 // Independent seeded discoveries: keep old geometry and all unrelated RNG unchanged.
-const DUNGEON_ORE_RATE=.35,DUNGEON_HERB_RATE=.45,EXTRA_POOL_RATE=.23;
+const DUNGEON_ORE_RATE=.40,DUNGEON_HERB_RATE=.50,EXTRA_POOL_RATE=.29;
 function validDungeonNode(p){
  return typeof p.used==='boolean'&&Number.isInteger(p.variant)&&p.variant>=0&&p.variant<=5&&
  (p.type==='dungeonOre'||p.type==='dungeonHerb'&&['sage','root','bloom'].includes(p.ingredient))

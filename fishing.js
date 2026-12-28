@@ -27,8 +27,8 @@ function startFishing(p,now=Date.now()){
  if(dash||cast||strike||attackHeld||inCombat()){notify('Find a quiet moment to cast');return false}
  let bobber=waterCastPosition(p);if(!bobber){notify('Move closer to a clear stretch of water');return false}
  // Transactionally spend one bait and one attempt. No reward is generated yet.
+ if(outdoor){if(!spendGardenPondCharge(p,now))return false}else p.uses--;
  player.bait--;player.stats.fish=(player.stats.fish||0)+1;
- if(outdoor)save.home.grounds.nodes[p.id]=now+NODE_TIMERS.pond;else p.uses--;
  trainProf('fishing');fishingFx=null;
  fishing={owner:player,scene,spot:p,outdoor,bobber,anchor:{x:player.x,y:player.y},lastHit,stage:'casting',elapsed:0,castTime:.38,wait:2.6+Math.random()*5.2,hasBite:Math.random()<.86,biteWindow:fishingBiteWindow()};
  face(player,bobber.x-player.x,bobber.y-player.y);persist();

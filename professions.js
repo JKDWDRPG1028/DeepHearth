@@ -30,7 +30,8 @@ const TONICS={healing:{name:'Hearthblood draught',desc:'Restore health',icon:'âœ
 const DUNGEON_MATS=['iron','hide','thread','bone','ember','dust','seed'];
 const MAT_GEAR_TIER=[0,0,1,1,2,2,3,3,4,4,5,5,6,7];
 const CRAFT_RESCUE_RATE=floor=>Math.min(.020,.012+Math.max(0,floor-1)*.00008);
-const NODE_TIMERS={herb:25*60e3,ore:55*60e3,pond:40*60e3};
+const HEARTH_RESOURCE_COOLDOWN=12*60*60e3,HEARTH_POND_CHARGES=7;
+const NODE_TIMERS={herb:HEARTH_RESOURCE_COOLDOWN,ore:HEARTH_RESOURCE_COOLDOWN,pond:HEARTH_RESOURCE_COOLDOWN,plot:HEARTH_RESOURCE_COOLDOWN};
 function normalizeProfessions(s){
  let h=s.home;
  if(!h.ingredients||typeof h.ingredients!=='object'||Array.isArray(h.ingredients))h.ingredients={};
@@ -38,6 +39,10 @@ function normalizeProfessions(s){
  if(!h.grounds||typeof h.grounds!=='object'||Array.isArray(h.grounds))h.grounds={};
  if(!h.grounds.nodes||typeof h.grounds.nodes!=='object'||Array.isArray(h.grounds.nodes))h.grounds.nodes={};
  if(!h.grounds.plots||typeof h.grounds.plots!=='object'||Array.isArray(h.grounds.plots))h.grounds.plots={};
+ if(!h.grounds.pondCharges||typeof h.grounds.pondCharges!=='object'||Array.isArray(h.grounds.pondCharges))h.grounds.pondCharges={};
+ // Partial charge counts are saved separately from the existing timestamp
+ // map. Missing entries mean a full pond once its legacy/current timer ends.
+ for(let [k,v] of Object.entries(h.grounds.pondCharges))if(!['pond-west','pond-east'].includes(k)||!Number.isInteger(v)||v<1||v>=HEARTH_POND_CHARGES)delete h.grounds.pondCharges[k];
  for(let [k,v] of Object.entries(h.ingredients))if(!validStockKey(k,INGREDIENTS)||!Number.isSafeInteger(v)||v<0)delete h.ingredients[k];
  for(let [k,v] of Object.entries(h.tonics))if(!validStockKey(k,TONICS)||!Number.isSafeInteger(v)||v<0)delete h.tonics[k];
  for(let [k,v] of Object.entries(h.grounds.nodes))if(!Number.isFinite(v)||v<0)delete h.grounds.nodes[k];
