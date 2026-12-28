@@ -1,9 +1,36 @@
-# Deephearth v1.20 — The Great Hunt
+# Deephearth v1.21 — Hall of the Ancestors
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.21 — Hall of the Ancestors
+
+- Every class-specific guild now has a 3% initial entrance roll on newly
+  generated frontier floors (Loki, Baldur, Tyr and Odin). Discovered but
+  unfinished initiations retain their retry access; joined recruiters still
+  live at the Hearth. Existing saved dungeon floors are not rerolled.
+  The Veiled Artisan, Black Market, hidden settlement, vaults and Loom keep
+  their independent probabilities.
+- A complete interior facelift for the shared 21-room Hearth: original
+  generated, color-keyed pixel art for a monumental carved dragon fireplace,
+  supporting piers, balustrades, banquet tables, benches, stained glass,
+  carved portals and bar counters; new deterministic oak and slate materials,
+  floor borders, carved wall beams and sun-wheel stone inlay. Separate palette
+  and stone/wood zoning in the library, guest chambers, galleries, tavern,
+  craft quarter, entry and winter garden. Hearth-only light compositing and
+  animated sparks, with cached static art for mobile play.
+- Purpose-built ceremonial aisle, stone dais and railings; resized banquet
+  furnishings and matching benches, bedroom bedding and worktops; relocated
+  wall hangings, shields, statues and trophies; built-in shelves and
+  lamp supports; dedicated walkways. All 372 existing decoration IDs and
+  discoveries retain their meaning and rarity. An empty hall still has its
+  permanent architecture but does not grant collectible furnishings. The
+  outside grounds, palace, dungeons and secret-room art remain unchanged.
+- Save format remains compatible; valid saved Hearth positions are reused.
+  If a new fixture now occupies that position, the character appears safely
+  at the entry rather than being trapped.
 
 ## v1.20 — The Great Hunt
 
@@ -541,11 +568,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.20-The-Great-Hunt-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.21-Hall-of-the-Ancestors-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.20.
+   version appears, close/reopen the page and refresh. The title should say v1.21.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 

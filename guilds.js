@@ -3,10 +3,10 @@
 // are per newly generated frontier floor until the guild recruiter joins
 // the Hearth. An unfinished initiation can still be retried after discovery.
 const GUILD_DATA={
- thief:{name:"Thieves Guild",leader:"LOKI",classes:["rogue"],color:"#c29ae6",chance:.01,arch:"gratedNiche",zone:"The Gilded Veil",targets:[8,12,16,19,22],verb:"Pickpocket"},
+ thief:{name:"Thieves Guild",leader:"LOKI",classes:["rogue"],color:"#c29ae6",chance:.03,arch:"gratedNiche",zone:"The Gilded Veil",targets:[8,12,16,19,22],verb:"Pickpocket"},
  hunter:{name:"Hunters Guild",leader:"BALDUR",classes:["archer"],color:"#a3c57c",chance:.03,arch:"niche",zone:"The Thornwood Trial",targets:[2,1,14,20,21],verb:"Hunt"},
- fighter:{name:"Fighters Guild",leader:"TYR",classes:["berserker","knight","templar"],color:"#e3a570",chance:.05,arch:"niche",zone:"Hall of the Iron Oath",targets:[2,4,14,17,21,23],verb:"Slay"},
- mage:{name:"Order of the World Tree",leader:"ODIN",classes:["sorcerer","cleric"],color:"#9fe7dc",chance:.05,arch:"grate",zone:"The Rootwater Sanctum",targets:[],verb:"Recover"},
+ fighter:{name:"Fighters Guild",leader:"TYR",classes:["berserker","knight","templar"],color:"#e3a570",chance:.03,arch:"niche",zone:"Hall of the Iron Oath",targets:[2,4,14,17,21,23],verb:"Slay"},
+ mage:{name:"Order of the World Tree",leader:"ODIN",classes:["sorcerer","cleric"],color:"#9fe7dc",chance:.03,arch:"grate",zone:"The Rootwater Sanctum",targets:[],verb:"Recover"},
  reroll:{name:"The Veiled Artisan",leader:"The Nameless",color:"#d0c8b9",chance:.05,arch:"wallLadder",zone:"Chamber of Fate"},
  market:{name:"Black Market",leader:"Varg Blackcoin",color:"#d9bc78",chance:.10,arch:"door",zone:"Black Market"}
 };
