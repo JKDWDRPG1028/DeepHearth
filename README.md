@@ -1,9 +1,37 @@
-# Deephearth v1.19 — Loom of Echoes
+# Deephearth v1.19.1 — Echoes Awakened
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.19.1 — Echoes Awakened
+
+- All seven unique learned Loom passives can be active together. Every
+  successful hero hit checks available passives using rotating priority;
+  the next passive has first priority after a successful proc. Each retains
+  its own chance and internal recovery. Multiple distinct effects can overlap,
+  but a single hit can proc at most one passive and bonus damage cannot recurse.
+- **Echo burden:** every permanent Loom passive learned by a character adds
+  one enemy to every combat chamber on each newly generated main dungeon floor
+  (including new revisits and the boss chamber, excluding the entry sanctuary).
+  One through seven passives thus add 19 through 133 foes per standard floor.
+  Learning a castable ability does not increase the burden. The safe entrance
+  camp and peaceful secret rooms remain unchanged.
+- Additional foes are regional, level-appropriate normal/rare enemies from the
+  existing regional pools, not additional floor bosses. They use the existing
+  combat, elemental, rarity, loot and XP rules. Per-enemy loot rates are not
+  modified; higher enemy counts provide extra drop opportunities.
+- Existing saves derive burden from owned Loom passives. Existing floor and
+  frontier snapshots are preserved: no enemies appear retroactively, no
+  cleared enemies respawn, and reload/hearth travel cannot duplicate spawns.
+- Reward screen warns about the permanent increase before learning a passive;
+  character stats and Abilities & Passives display the current burden.
+- Generated 108 full-burden dungeon floors across six depths; all 108 placed
+  exactly 133 additional enemies in eligible rooms on reachable dry ground.
+  Automated tests verified rotating procs, separate cooldowns, existing save
+  migration, separate class burden, and reload/hearth transitions. This is an
+  engine test, not a physical iPhone performance or long-term balance test.
 
 ## v1.19 — Loom of Echoes
 
@@ -464,11 +492,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.19-Loom-of-Echoes-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.19.1-Echoes-Awakened-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.19.
+   version appears, close/reopen the page and refresh. The title should say v1.19.1.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
