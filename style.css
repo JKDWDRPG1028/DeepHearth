@@ -205,3 +205,12 @@ html, body, #game, #game * {
 #appearanceAlert span,#appearanceAlert b{display:block;margin-top:6px;font:600 12px system-ui}
 #appearanceAlert b{font:700 17px Georgia,serif}
 @media(max-width:360px){.inv-nav button{font-size:9px;padding:6px 1px}}
+
+/* v1.19 — the Loom of Echoes. Responsive, touch-friendly rune lattice. */
+.trial-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:430px;margin:16px auto;padding:9px;border:2px solid #665d4b;border-radius:8px;background:repeating-linear-gradient(135deg,#20262d,#20262d 7px,#252c34 7px,#252c34 8px);box-shadow:inset 0 0 12px #080b10}
+.trial-rune{min-width:0;aspect-ratio:1;display:grid;place-items:center;padding:0;border:1px solid #585963;border-radius:5px;background:linear-gradient(150deg,#252d34,#131922);color:#777f88;font-size:clamp(18px,6vw,32px);box-shadow:inset 0 0 0 2px #11151a;touch-action:manipulation}
+.trial-rune.lit{border-color:#a8d8e4;background:radial-gradient(ellipse,#4d8796,#244453 80%);color:#edfff3;text-shadow:0 0 8px #adfff2;box-shadow:inset 0 0 0 2px #365563,0 0 7px #77cad044}
+.trial-rune span{pointer-events:none}
+#trialSlot0,#trialSlot1{display:block;margin:4px 0 10px}
+.stats-summary{flex-wrap:wrap}
+@media(max-width:360px){.trial-grid{padding:5px;gap:3px}}

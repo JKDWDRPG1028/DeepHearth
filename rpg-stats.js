@@ -129,10 +129,10 @@ function characterStatsPanel(){
  ['Ability upgrades',['power1','skillcd1','power2','skillcd2','power3','skillcd3']]
  ];
  let labels={weaponDamage:'Weapon damage',physicalDamage:'Physical damage',magicDamage:'Magical damage'},desc={weaponDamage:'Base weapon output before power',physicalDamage:'Damage before enemy armor and critical hits',magicDamage:'Base spell attack damage before enemy resistance'};
- let html=header('Character statistics')+'<div class="stats-summary"><b>Level '+player.level+' · '+esc(cl.name)+'</b><button id="statsBack">Inventory</button></div>';
+ let html=header('Character statistics')+'<div class="stats-summary"><b>Level '+player.level+' · '+esc(cl.name)+'</b><button id="statsBack">Inventory</button><button id="statsCodex">Abilities</button></div>';
  let t=meleeTraining();if(t)html+='<section class="stat-group"><h3>'+t.label+'</h3><div class="stat-row"><span><strong>Melee training</strong><small>Direct melee damage −'+Math.round(t.melee*100)+'%, projectile damage −'+Math.round(t.projectile*100)+'%. Ground hazards, traps and ailments are unchanged.</small></span></div><div class="stat-row"><span><strong>Close-quarters mastery</strong><small>Basic boss strikes deal '+Math.round(t.bossDamage*100)+'% more damage. Primary basic hits restore a small amount of health. After 8 seconds safely out of combat, recover at least 0.45% health per second. Dash costs '+t.dashCost+' energy and has a brief 0.315-second total evasion window.</small></span></div></section>';
  for(let [label,keys] of groups){html+='<section class="stat-group"><h3>'+label+'</h3>'+keys.map(k=>'<div class="stat-row"><span><strong>'+esc(labels[k]||STAT_NAMES[k])+'</strong><small>'+esc(desc[k]||STAT_DESC[k]||'')+'</small></span><b>'+Number(st[k]||0).toFixed(['hp','maxEnergy','mana'].includes(k)?0:1)+(PERCENT_STATS.has(k)?'%':'')+'</b></div>').join('')+'</section>'}
- openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel()
+ html+=trialPassiveHtml();if(player.talents.length)html+='<section class="stat-group"><h3>Level & Ascension talents</h3>'+player.talents.map(t=>'<div class="stat-row"><span><strong>'+esc(t.name||STAT_NAMES[t.key]||t.key)+'</strong><small>'+esc(upgradeText(t.key,t.amount))+'</small></span></div>').join('')+'</section>';openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel();$('statsCodex').onclick=trialCodex
 }
 
 // Incoming and outgoing combat resolution. Avoidance applies only to direct
@@ -149,9 +149,9 @@ function heroHit(e,num,school='physical',color='#ddd0b1',forcedCrit=null){
  let chance=school==='physical'?s.hit+(s.weaponSkill-(lv*5+d.tier*2))*.42:s.spellHit+(player.level-lv)*1.4-d.tier;
  chance=clamp(chance,58,99);if(Math.random()*100>=chance){addFloat(e.x,e.y-27,'Miss','#cfc3ab');return 0}
  let critical=forcedCrit===null?Math.random()*100<(school==='physical'?s.crit:s.spellCrit):forcedCrit;
- let n=outgoingMitigation(e,num*(critical?1.75:1)*(buff.guildRally>0?1.30:1),school,s.armorPen),dealt=Math.min(e.hp,n);
+ let n=outgoingMitigation(e,num*(critical?1.75:1)*(buff.guildRally>0?1.30:1)*(buff.trialFury>0?1.25:1),school,s.armorPen),dealt=Math.min(e.hp,n);
  damageEnemy(e,n,color,critical);
- let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0);if(steal>0&&dealt>0)healHero(dealt*steal);return dealt
+ let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0);if(steal>0&&dealt>0)healHero(dealt*steal);trialProc(e,dealt);return dealt
 }
 let survivalBarrier=0,survivalPotency=1;
 function survivalScale(){return Math.min(1.75,1+stat().power3/100)}
@@ -190,10 +190,10 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor)
  
  // Limit stacked reductions, so the survival button matters without making
  // permanent immunity possible. Dash retains its short deliberate invulnerability.
- let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();v*=Math.max(.23,reduction);
+ let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();reduction*=buff.trialGuard>0?.70:1;v*=Math.max(.23,reduction);
  if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
- v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
+ v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
 function isBeacon(l){return !!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){

@@ -1,9 +1,47 @@
-# Deephearth v1.18 — Deep Delver Finds
+# Deephearth v1.19 — Loom of Echoes
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.19 — Loom of Echoes
+
+- An independent **1.5%** roll per newly generated forward dungeon floor can
+  hide a door to the Loom of Echoes, a peaceful secret rune sanctuary accessible
+  to every dwarf. Previously generated floor layouts are not rerolled.
+- Solve a randomized 6×6 lattice of lit and dark runes: pressing a rune toggles
+  it and its orthogonal neighbors. Extinguish all runes. The generator checks
+  solvability and requires at least 12 moves in a shortest solution. There is
+  no timer, attempt limit, enemy attack, or expulsion. Reset the puzzle to its
+  original layout whenever needed before claiming the reward.
+- A solved room offers one as-yet-unlearned class passive and one as-yet-unlearned
+  class castable ability (if both categories remain). Choose exactly one;
+  the other is forfeited for that room. Future discoveries can offer other
+  unlearned powers. Progress, choice, and learned rewards persist with saves.
+- Seven new attack-triggered passives plus seven new castable abilities for
+  each of the seven classes: **98 class-specific powers**. They include real
+  combat effects: extra elemental damage, damage over time, slows, interrupts,
+  wards, healing, resource recovery, haste, guard, and damage boosts. Passives
+  are always active; at most one can trigger per successful hero hit, with
+  individual proc rates and internal recoveries. Pets do not trigger them,
+  and bonus damage does not recursively trigger other passives.
+- Open **Inventory → Equipment → Abilities**, Character Stats → Abilities,
+  or the Hearth class trainer → Abilities & loadout. Read all learned powers
+  and assign castable Loom abilities to either of the two existing signature
+  slots. Original signatures and the specialization are also selectable; no
+  duplicate active skill in both slots. Change only out of combat with both
+  slots recovered. Survival, dash, and guild actions retain their own controls.
+- Specializations receive a modest 10% potency/duration improvement and 9.5s
+  base recovery instead of 10s. Existing +2% signature training ranks remain.
+  Existing loot, encounter difficulty and secret-guild odds are unchanged.
+- Permanent abilities, loadouts, and cooldowns persist. Temporary combat
+  effects, such as a ward's remaining absorption or enemy damage over time,
+  are runtime state, not permanent save bonuses.
+- Automated generation checked 250 distinct rune boards and 15 reachable
+  entrances. Engine tests exercised all 98 reward effects, reward exclusivity,
+  reload, puzzle UI, loadout, passive recovery and actual combat integration.
+  No physical iPhone playtest was performed.
 
 ## v1.18 — Deep Delver Finds
 
@@ -426,11 +464,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.18-Deep-Delver-Finds-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.19-Loom-of-Echoes-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.18.
+   version appears, close/reopen the page and refresh. The title should say v1.19.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
