@@ -151,7 +151,7 @@ function designInn(){
   add('table',50.5,62.5,85,71,22,{visual:'desk'});add('chair',50.5,63.65,29,22,14,{visual:'armchair'});
   add('chest',46.1,63.2,49,42,16,{homeDecor:true});add('anvil',55.0,63.0,47,39,19);
  }
- addConquestDisplays(add);
+ addConquestDisplays(add);addHiddenRelic(add);
  for(let r of rooms){let xx=r.x+r.w/2;for(let [x,y] of [[r.x+.62,r.y+.8],[r.x+r.w-.62,r.y+.8]])add('torch',x,y,26,0,0);if(r.w>=14){for(let x of [r.x+4,r.x+r.w-4])add('torch',x,r.y+r.h-1.0,26,0,0)}}
  return {W,H,map,floorStyle,props,rooms,architecture,enemies:[],loot:[],biome:0,start:{x:43*32,y:45.5*32},floor:0,seen:new Set(),home:true,bossDead:false,layoutVersion:3,slots};
 }

@@ -1,10 +1,76 @@
-# Deephearth v1.16 — Legends of the Deep
+# Deephearth v1.17 — Hidden Realms
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
 
+## v1.17 — Hidden Realms
+
+Two optional secret destinations on newly generated forward dungeon floors.
+Neither changes existing loot, furnishing, cosmetic, profession, guild, vault,
+or wandering legend drop tables. Existing floors do not reroll their entrances.
+
+### The Hidden Chisel (1% chance per new floor)
+
+Discover a lightly marked stone doorway to the workshop of Ragna Flintscribe.
+Every newly discovered workshop offers **three** rune-carving services, with
+charges and the original dungeon floor saved. Visit again before descending
+if you need to fetch materials from your shared Hearth stores.
+
+- Fifteen original runes: four weapon carvings, six elemental wards, two
+  defensive armor runes, and three accessory runes.
+- Choose non-initiatory worn equipment or an item from your travel pack.
+  Only runes compatible with the item's weapon, armor or accessory family
+  are offered. The cleric's book uses accessory runes and the templar's shield
+  uses armor runes.
+- Each equipment piece holds **one** rune. Replacing it consumes another
+  service and the full fee. No stacking. Strength scales modestly with the
+  gear's level and rarity, with explicit caps.
+- Pay currency, crafting scrap, Rune Dust and a second matching-grade
+  ingredient. The exact cost and owned materials are displayed before buying.
+  Higher-rarity items require higher-grade materials.
+- Runes add real stats through the character stat engine, obey gear condition
+  and stat caps, and remain distinct from the original item affixes, even for
+  stat rerolls. Inspection and equipment icons show the rune; bag, equipment,
+  bank and save validation preserve it. Rune bonuses do not alter loot odds.
+
+### Kaldhavn, the Lost Settlement (0.25% chance per new floor)
+
+An extremely rare, peaceful underground enclave with nine connected areas:
+a gatehouse, two private dwellings, inn, rootwater square and cistern,
+equipment exchange, apothecary, council chamber and ancestral archive.
+Four residents share local stories; merchants and the elder are accessible
+through real walkable corridors. No mandatory combat.
+
+- Torfa Stonebreaker's exchange: six finite equipment offers, including a
+  costly named Kaldhavn item of Epic, Exalted, Legendary or Ancient rarity.
+  Buy, sell, mass-sell and repair through the regular vendor inventory.
+- Yrsa's apothecary: eight finite bundles of uncommon, rare and superior
+  ingredients, purchased with currency.
+- Bera's inn: a paid, one-time restoration of health, energy and mana.
+- Elder Arvid: seek three inscriptions in the settlement (Founding Stone,
+  Rootwater Accord, Last Lantern), then return for the Kaldhavn Covenant
+  Stone. The shared Hearth gains a carved monument in the Vault Relic
+  Gallery. The quest also grants one Rare Rune Dust and two Uncommon
+  Deepiron fragments per completed settlement, once only.
+- Shops, supplies, rest, lore progress and carving charges survive saving,
+  reloading, and re-entering the same expedition. No permanent shortcut:
+  a different forward floor must roll another entrance.
+- The Hidden Realms journal tracks shops found, engravings performed,
+  settlements visited and the shared covenant display.
+
+### Validation
+
+50,000 seeded entrance rolls yielded 473 rune shops and 99 settlements.
+Forty actual generated floor placements were checked for reachability.
+34 new automated game/canvas/save checks passed, including migration from
+v1.16, actual bonus application, exact resource debits, replacement and no
+stacking, limited services, all class/slot families, merchant transactions,
+lore and rest, actual process reloads and shared progression. All 54 previous
+legend/vault regression checks also passed (88 assertions total).
+Physical iPhone playtesting is still recommended.
+ 
 ## v1.16 — Legends of the Deep
 
 Three connected, optional long-term pursuits, using original content:
@@ -310,11 +376,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.16-Legends-of-the-Deep-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.17-Hidden-Realms-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.16.
+   version appears, close/reopen the page and refresh. The title should say v1.17.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
