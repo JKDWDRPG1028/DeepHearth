@@ -31,6 +31,13 @@ function skinMotif(id,x,y){
  return (a===0||b===0||a===b)&&a+b<=6;
 }
 const COSMETICS=CLASSES.flatMap(c=>COSMETIC_TIERS.flatMap((t,ti)=>t.words.map((word,i)=>({id:c.id+':'+ti+':'+i,classId:c.id,rarity:t.rarity,tier:ti,variant:i,slot:SKIN_SLOTS[i<4?0:1],name:word+' '+COSMETIC_CLASS_WORDS[c.id][i],color:classSkinColor(t.colors[i],c.id,i>=4),value:[45,140,550,1800,6500,18000][ti]}))));
+const GUILD_SKINS=[
+ {id:'guild:hunter:bow',classId:'archer',slot:'Weapon skin',name:'Sunthorn, Bow of the Hunt',color:'#879954',guildSkin:'hunterBow',rarity:6,tier:3,variant:0,value:1800},
+ {id:'guild:hunter:cloak',classId:'archer',slot:'Cloak skin',name:'Baldur’s Wildwood Mantle',color:'#5b7550',guildSkin:'hunterCloak',rarity:6,tier:3,variant:4,value:1800},
+ {id:'guild:thief:daggers',classId:'rogue',slot:'Weapon skin',name:'Venom of the Gilded Veil',color:'#74a847',guildSkin:'thiefDaggers',rarity:6,tier:3,variant:0,value:1800},
+ {id:'guild:thief:cloak',classId:'rogue',slot:'Cloak skin',name:'Nightfire, Loki’s Mantle',color:'#292027',guildSkin:'thiefCloak',rarity:6,tier:3,variant:4,value:1800}
+]; // Quest rewards only: rollCosmetic still selects only ordinary class/tier IDs.
+COSMETICS.push(...GUILD_SKINS);
 const SKIN_BY_ID=new Map(COSMETICS.map(d=>[d.id,d]));
 function skinDef(it){return it&&SKIN_BY_ID.get(it.skinId)}
 function isCosmetic(it){return !!skinDef(it)}
@@ -113,6 +120,6 @@ function renderSkinDetail(el,it,vendor){
  drawCosmeticIcon($('inspectIcon').getContext('2d'),it);let refresh=(id=null)=>{let scroll=$('invScroll')?.scrollTop||0;persist();inventoryPanel(id,vendor,scroll)};
  if($('skinEquip'))$('skinEquip').onclick=()=>{if(equipSkin(it.id))refresh(it.id)};
  if($('skinRemove'))$('skinRemove').onclick=()=>{if(unequipSkin(it.slot))refresh(it.id)};
- if($('skinSell'))$('skinSell').onclick=()=>{if(!isTraderNear()||panel!=='vendor')return;let i=player.cosmeticBag.findIndex(q=>q.id===it.id);if(i>=0){player.cosmeticBag.splice(i,1);player.gold+=it.value;log('Sold '+it.name);refresh()}};
+ if($('skinSell'))$('skinSell').onclick=()=>enterInventoryTrade('sell',it.id);
  if($('skinDiscard'))$('skinDiscard').onclick=()=>{$('invConfirm').innerHTML='<span class="warning">Permanently discard this appearance?</span><button id="skinYes">Confirm</button><button id="skinNo">Cancel</button>';$('skinNo').onclick=()=>$('invConfirm').innerHTML='';$('skinYes').onclick=()=>{let i=player.cosmeticBag.findIndex(q=>q.id===it.id);if(i>=0){player.cosmeticBag.splice(i,1);refresh()}}}
 }

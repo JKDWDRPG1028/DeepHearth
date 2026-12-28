@@ -148,7 +148,7 @@ function heroDwarf(c,x,y,cdef,dir=2,phase=0,att=0,cloak=true,scale=1){
  try{
  let chest=player.gear.Chest,weapon=player.gear.Weapon,helm=player.gear.Helm,cr=chest?.rarity||0,wr=weapon?.rarity||0,hr=helm?.rarity||0,ws=skinDef(player.skins?.['Weapon skin']),cs=cloak?skinDef(player.skins?.['Cloak skin']):null;
  if(!cr&&!wr&&!hr&&!ws&&!cs){plainHero(c,x,y,cdef,dir,phase,att,cloak,scale);return}
- let n=dhClassIndex[cdef.id],bank=dir===0?2:dir===2?0:1,row=(cloak?30:0)+bank*10+dhMotionFrame(phase,att),fxTick=skinAnimated(ws)||skinAnimated(cs)?Math.floor(clock*6)%4:0,key=[n,row,cr,wr,hr,ws?.id||'',cs?.id||'',fxTick].join(':');
+ let n=dhClassIndex[cdef.id],bank=dir===0?2:dir===2?0:1,row=(cloak?30:0)+bank*10+dhMotionFrame(phase,att),fxTick=skinAnimated(ws)||skinAnimated(cs)?Math.floor(clock*6)%4:0,key=[n,row,cr,wr,hr,ws?.id||'',cs?.id||'',fxTick,cs?.guildSkin==='thiefCloak'&&guildCloakThreat()?1:0].join(':');
  let frame=equipmentFrames.get(key);if(frame){equipmentFrames.delete(key);equipmentFrames.set(key,frame)}
  if(!frame){frame=imageCanvas(60,46);let k=frame.getContext('2d');if(!k)throw Error('Equipment canvas unavailable');let data=k.createImageData(60,46),a=data.data;a.set(motionPixels(n,row));let raw=(ws||cs)?new Uint8ClampedArray(a):null;
   const color=r=>{let h=RARITIES[r][1];return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]};let cc=color(cr),wc=color(wr),hc=color(hr);

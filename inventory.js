@@ -1,6 +1,6 @@
 "use strict";
 const PACK_SIZE=96;
-let dragState=null,inventorySelected=null,inventoryConfirm=null,inventorySection="pack";
+let dragState=null,inventorySelected=null,inventoryConfirm=null,inventorySection="pack",inventoryTradeMode=null,inventoryTradeIds=new Set();
 function normalizeCells(items,capacity){let used=new Set();for(let it of items){let k=it.cell;if(!Number.isInteger(k)||k<0||k>=capacity||used.has(k))delete it.cell;else used.add(k)}for(let it of items){if(it.cell!==undefined)continue;for(let k=0;k<capacity;k++)if(!used.has(k)){it.cell=k;used.add(k);break}}}
 function normalizeBag(){normalizeCells(player.bag,PACK_SIZE)}
 function normalizeCosmeticBag(){normalizeCells(player.cosmeticBag,COSMETIC_PACK_SIZE)}
@@ -48,7 +48,7 @@ function pixelGear(c,it){
  // Small rarity accent on the object itself.
  R(25,26,3,3,r);R(25,26,2,1,'#e7ddcd');if(it.rune){let b=runeBonus(it);if(b){R(23,2,7,9,'#222832');R(26,3,1,7,b.def.color);R(24,5,5,1,b.def.color)}}
 }
-function cellHtml(kind,key,it){let label=kind==='gear'||kind==='skin'?slotName(key):(kind==='cosbag'?'Appearance slot ':'Pack slot ')+(+key+1);return '<button type="button" class="inv-cell '+(it?'filled':'empty')+' '+(it&&inventorySelected===it.id?'inv-selected':'')+'" data-kind="'+kind+'" data-key="'+esc(key)+'" '+(it?'data-item="'+esc(it.id)+'" style="--rarity:'+RARITIES[it.rarity][1]+'"':'')+' aria-label="'+esc(it?it.name+' — '+label:label+' empty')+'"><canvas width="32" height="32"></canvas>'+(kind==='gear'||kind==='skin'?'<small>'+esc(label)+'</small>':'')+(it&&isCosmetic(it)&&kind==='bag'?'<i class="skin-mark">◇</i>':it&&it.level>player.level+2&&kind==='bag'?'<i>↟</i>':'')+'</button>'}
+function cellHtml(kind,key,it){let label=kind==='gear'||kind==='skin'?slotName(key):(kind==='cosbag'?'Appearance slot ':'Pack slot ')+(+key+1);return '<button type="button" class="inv-cell '+(it?'filled':'empty')+' '+(it&&inventorySelected===it.id?'inv-selected':'')+' '+(it&&inventoryTradeMode&&inventoryTradeIds.has(it.id)&&['bag','cosbag'].includes(kind)?'inv-trade-selected':'')+'" data-kind="'+kind+'" data-key="'+esc(key)+'" '+(it?'data-item="'+esc(it.id)+'" style="--rarity:'+RARITIES[it.rarity][1]+'"':'')+' aria-label="'+esc(it?it.name+' — '+label:label+' empty')+'"><canvas width="32" height="32"></canvas>'+(kind==='gear'||kind==='skin'?'<small>'+esc(label)+'</small>':'')+(it&&isCosmetic(it)&&kind==='bag'?'<i class="skin-mark">◇</i>':it&&it.level>player.level+2&&kind==='bag'?'<i>↟</i>':'')+'</button>'}
 function inventoryItem(id){return player.bag.find(i=>i.id===id)||player.cosmeticBag.find(i=>i.id===id)||Object.values(player.gear).find(i=>i&&i.id===id)||Object.values(player.skins||{}).find(i=>i&&i.id===id)}
 function isTraderNear(){return marketVendorNear()||settlementVendorNear()||isHub()&&scene.props.some(p=>p.type==='vendor'&&dist(p,player)<60)}
 function inventoryNav(section,vendor=false){
@@ -56,6 +56,7 @@ function inventoryNav(section,vendor=false){
  return '<nav class="inv-nav '+(vendor?'vendor-tabs':'')+'" aria-label="Inventory sections">'+options.map(([id,label])=>'<button type="button" data-inv-section="'+id+'" class="'+(section===id?'active':'')+'" aria-pressed="'+(section===id)+'">'+label+(id==='appearances'&&player.cosmeticBag.length?' <em>'+player.cosmeticBag.length+'</em>':'')+'</button>').join('')+'</nav>';
 }
 function setInventorySection(section,vendor=false){
+ inventoryTradeMode=null;inventoryTradeIds.clear();
  if(section==='materials'&&!vendor){materialsPanel();return}
  if(!['pack','equipment','appearances'].includes(section)||vendor&&section==='equipment')section='pack';
  inventorySection=section;inventoryPanel(null,vendor,0,true);
@@ -65,7 +66,7 @@ function inventoryPanel(id=null,vendor=false,scrollAt=0,sectionChange=false){
  if(vendor&&!isTraderNear())return;
  // Fresh opens always begin with the travel pack; internal refreshes keep
  // the active section so equip/unequip, drag and cloak changes remain fluid.
- if(!sectionChange&&panel!==(vendor?'vendor':'gear'))inventorySection='pack';
+ if(!sectionChange&&panel!==(vendor?'vendor':'gear')){inventorySection='pack';inventoryTradeMode=null;inventoryTradeIds.clear()}
  if(vendor&&inventorySection==='equipment')inventorySection='pack';
  normalizeBag();normalizeCosmeticBag();inventorySelected=id;inventoryConfirm=null;
  let appearances=inventorySection==='appearances',items=appearances?player.cosmeticBag:player.bag,capacity=appearances?COSMETIC_PACK_SIZE:PACK_SIZE,kind=appearances?'cosbag':'bag',st=stat(),filled=new Map(items.map(i=>[i.cell,i]));
@@ -76,19 +77,44 @@ function inventoryPanel(id=null,vendor=false,scrollAt=0,sectionChange=false){
   html+='<div id="invAppearances" class="cosmetic-slots" '+(appearances?'':'hidden')+'><strong>Appearances</strong>'+SKIN_SLOTS.map(s=>cellHtml('skin',s,player.skins?.[s])).join('')+'<small>Drag from pouch or tap an appearance to equip.</small></div>';
  }else html+=(marketVendorNear()||settlementVendorNear()?'<button id="marketBack">Shop stock</button>':'')+'<p class="muted">Select an item to sell it to the trader. Equipped gear and appearances must be removed first.</p><button id="repairGear" '+(!repairCost()||player.gold<repairCost()?'disabled':'')+'>Repair equipped gear · '+coin(repairCost())+'</button>';
  html+='<div id="invInspection" class="inv-inspection" hidden><div class="inv-detailhead"><strong>Selected item</strong><button type="button" id="clearInspect" aria-label="Close item details">✕</button></div><div class="inv-detail" id="invDetail"></div></div>';
- html+='<div class="inv-packhead"><strong>'+(appearances?'Appearance pouch':'Travel pack')+'</strong><span>Tap to inspect</span><div class="inv-paging"><button id="packUp" aria-label="Scroll pack up">▴</button><button id="packDown" aria-label="Scroll pack down">▾</button></div></div><div class="inv-scroll" id="invScroll"><div class="inv-pack">'+Array.from({length:capacity},(_,i)=>cellHtml(kind,i,filled.get(i))).join('')+'</div></div><div class="bulk-entry"><button id="bulkSell" '+(!vendor?'hidden':'')+'>Mass sell</button><button id="bulkSalvage" '+(appearances?'hidden':'')+'>Mass salvage</button></div></div>';
- openPanel(vendor?'vendor':'gear',html);closeButton();bindInventoryNav(vendor);if($('clearInspect'))$('clearInspect').onclick=()=>selectInventory(null,vendor);if($('marketBack'))$('marketBack').onclick=settlementVendorNear()?settlementMerchantPanel:marketPanel;if($('bulkSell'))$('bulkSell').onclick=()=>bulkPanel('sell');if($('bulkSalvage'))$('bulkSalvage').onclick=()=>bulkPanel('salvage');let model=$('inventoryModel');if(model)heroDwarf(model.getContext('2d'),34,67,cl,2,0,0,save.settings.cloak,1.85);
+ html+=(inventoryTradeMode?'<div class="trade-mode"><strong>'+ (inventoryTradeMode==='sell'?'Sell selection':'Salvage selection')+'</strong><small>Tap the individual item squares below. Equipped items are protected.</small><div class="foot"><button id="tradeClear">Clear</button><button id="tradeCancel">Cancel</button><button id="tradeConfirm" class="primary">Review selection</button></div><div id="tradeSummary"></div></div>':'');
+ html+='<div class="inv-packhead"><strong>'+(appearances?'Appearance pouch':'Travel pack')+'</strong><span>'+(inventoryTradeMode?'Tap items to select':'Tap to inspect')+'</span><div class="inv-paging"><button id="packUp" aria-label="Scroll pack up">▴</button><button id="packDown" aria-label="Scroll pack down">▾</button></div></div><div class="inv-scroll" id="invScroll"><div class="inv-pack">'+Array.from({length:capacity},(_,i)=>cellHtml(kind,i,filled.get(i))).join('')+'</div></div><div class="bulk-entry"><button id="bulkSell" '+(!vendor?'hidden':'')+'>Sell</button><button id="bulkSalvage" '+(appearances?'hidden':'')+'>Salvage</button></div></div>';
+ openPanel(vendor?'vendor':'gear',html);closeButton();bindInventoryNav(vendor);if($('clearInspect'))$('clearInspect').onclick=()=>selectInventory(null,vendor);if($('marketBack'))$('marketBack').onclick=settlementVendorNear()?settlementMerchantPanel:marketPanel;if($('bulkSell'))$('bulkSell').onclick=()=>enterInventoryTrade('sell');if($('bulkSalvage'))$('bulkSalvage').onclick=()=>enterInventoryTrade('salvage');if($('tradeClear'))$('tradeClear').onclick=()=>{inventoryTradeIds.clear();refreshTradeSelection()};if($('tradeCancel'))$('tradeCancel').onclick=()=>exitInventoryTrade();if($('tradeConfirm'))$('tradeConfirm').onclick=confirmInventoryTrade;let model=$('inventoryModel');if(model)heroDwarf(model.getContext('2d'),34,67,cl,2,0,0,save.settings.cloak,1.85);
  document.querySelectorAll('.inv-cell[data-item]').forEach(b=>pixelGear(b.querySelector('canvas').getContext('2d'),inventoryItem(b.dataset.item)));$('invScroll').scrollTop=scrollAt;
  $('packUp').onclick=()=>{$('invScroll').scrollTop-=Math.max(80,$('invScroll').clientHeight*.75||120)};$('packDown').onclick=()=>{$('invScroll').scrollTop+=Math.max(80,$('invScroll').clientHeight*.75||120)};
  if($('cloak'))$('cloak').onclick=()=>{save.settings.cloak=!save.settings.cloak;persist();inventoryPanel(inventorySelected,false,$('invScroll').scrollTop)};
  if($('showStats'))$('showStats').onclick=characterStatsPanel;if($('showAbilities'))$('showAbilities').onclick=trialCodex;if($('showMaterials'))$('showMaterials').onclick=materialsPanel;if($('showProvisions'))$('showProvisions').onclick=provisionsPanel;if($('repairGear'))$('repairGear').onclick=()=>{if(repairGear())inventoryPanel(null,true)};
  if($('auto'))$('auto').onclick=()=>{save.settings.auto=!save.settings.auto;persist();inventoryPanel(inventorySelected,false,$('invScroll').scrollTop)};
  document.querySelectorAll('.inv-cell').forEach(b=>{
- b.onclick=()=>selectInventory(b.dataset.item||null,vendor);
- b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0||!b.dataset.item)return;dragState={pointer:e.pointerId,startX:e.clientX,startY:e.clientY,from:{kind:b.dataset.kind,key:b.dataset.key},id:b.dataset.item,active:false,vendor};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ b.onclick=()=>{if(inventoryTradeMode){toggleTradeCell(b);return}selectInventory(b.dataset.item||null,vendor)};
+ b.addEventListener('pointerdown',e=>{if(inventoryTradeMode||e.button!==undefined&&e.button!==0||!b.dataset.item)return;dragState={pointer:e.pointerId,startX:e.clientX,startY:e.clientY,from:{kind:b.dataset.kind,key:b.dataset.key},id:b.dataset.item,active:false,vendor};try{b.setPointerCapture(e.pointerId)}catch(_){}});
  b.addEventListener('pointermove',e=>moveInventoryDrag(e));b.addEventListener('pointerup',e=>finishInventoryDrag(e));b.addEventListener('pointercancel',clearInventoryDrag);b.addEventListener('lostpointercapture',clearInventoryDrag);
  });
- selectInventory(id,vendor);
+ if(inventoryTradeMode){selectInventory(null,vendor);refreshTradeSelection()}else selectInventory(id,vendor);
+}
+function tradeItems(){if(!inventoryTradeMode)return [];return (inventorySection==='appearances'&&inventoryTradeMode==='sell'?player.cosmeticBag:player.bag).filter(it=>inventoryTradeIds.has(it.id))}
+function enterInventoryTrade(mode,id=null){
+ let vendor=panel==='vendor';if(!['sell','salvage'].includes(mode)||mode==='sell'&&(!vendor||!isTraderNear())||mode==='salvage'&&inventorySection==='appearances')return false;
+ if(inventoryTradeMode!==mode){inventoryTradeIds.clear();inventoryTradeMode=mode}if(id)inventoryTradeIds.add(id);
+ let scroll=$('invScroll')?.scrollTop||0;clearInventoryDrag();inventoryPanel(null,vendor,scroll,true);return true
+}
+function exitInventoryTrade(){let vendor=panel==='vendor',scroll=$('invScroll')?.scrollTop||0;inventoryTradeMode=null;inventoryTradeIds.clear();inventoryPanel(null,vendor,scroll,true)}
+function toggleTradeCell(b){
+ if(!inventoryTradeMode||!b.dataset.item||!['bag','cosbag'].includes(b.dataset.kind)||b.dataset.kind==='cosbag'&&inventoryTradeMode!=='sell')return;
+ let id=b.dataset.item,items=b.dataset.kind==='cosbag'?player.cosmeticBag:player.bag;if(!items.some(i=>i.id===id))return;
+ if(inventoryTradeIds.has(id))inventoryTradeIds.delete(id);else inventoryTradeIds.add(id);refreshTradeSelection()
+}
+function refreshTradeSelection(){
+ let items=tradeItems(),ids=new Set(items.map(i=>i.id));document.querySelectorAll('.inv-cell').forEach(b=>{let selected=['bag','cosbag'].includes(b.dataset.kind)&&ids.has(b.dataset.item);b.classList.toggle('inv-trade-selected',selected);b.setAttribute('aria-pressed',String(selected))});
+ let value=items.reduce((n,i)=>n+(inventoryTradeMode==='sell'?i.value:1+i.rarity),0),high=items.filter(i=>i.rarity>=4).length;
+ if($('tradeSummary'))$('tradeSummary').textContent=items.length+' selected · '+(inventoryTradeMode==='sell'?coin(value):value+' crafting scrap')+(high?' · '+high+' Epic+ item(s)':'');
+ if($('tradeConfirm'))$('tradeConfirm').disabled=!items.length
+}
+function confirmInventoryTrade(){
+ let items=tradeItems(),mode=inventoryTradeMode,vendor=panel==='vendor';if(!items.length||mode==='sell'&&!isTraderNear())return false;
+ let high=items.filter(i=>i.rarity>=4),msg='Permanently '+mode+' '+items.length+' selected item(s)?'+(high.length?' WARNING: '+high.length+' Epic or higher selected — '+high.slice(0,5).map(i=>i.name).join(', ')+(high.length>5?'…':''):'');
+ if(!confirm(msg))return false;
+ let result=bulkEquipment(items.map(i=>i.id),mode);notify(result.count+' items '+(mode==='sell'?'sold':'salvaged'));exitInventoryTrade();return true
 }
 function selectInventory(id,vendor){inventorySelected=id;inventoryConfirm=null;document.querySelectorAll('.inv-cell').forEach(b=>b.classList.toggle('inv-selected',!!id&&b.dataset.item===id));renderInventoryDetail(vendor)}
 function renderInventoryDetail(vendor){let el=$('invDetail'),inspection=$('invInspection');if(!el)return;let it=inventoryItem(inventorySelected);if(inspection)inspection.hidden=!it;if(!it){el.innerHTML='';return}
@@ -99,9 +125,9 @@ function renderInventoryDetail(vendor){let el=$('invDetail'),inspection=$('invIn
  if($('invEquip'))$('invEquip').onclick=()=>{if(equipItem(it.id))refresh(it.id)};
  if($('invRemove'))$('invRemove').onclick=()=>{if(unequipItem(it.slot))refresh(it.id)};
  // All gold exchange is restricted to physically interacting with the Hearth trader.
- if($('invSell'))$('invSell').onclick=()=>{if(!isTraderNear()||panel!=='vendor')return;let i=player.bag.findIndex(o=>o.id===it.id);if(i>=0){let sold=player.bag.splice(i,1)[0];player.gold+=sold.value;log('Sold '+sold.name);refresh()}};
+ if($('invSell'))$('invSell').onclick=()=>enterInventoryTrade('sell',it.id);
  function confirmRemoval(salvage){let host=$('invConfirm');host.innerHTML='<span class="warning">'+(salvage?'Break down':'Permanently discard')+' this item?</span><button id="removeYes">Confirm</button><button id="removeNo">Cancel</button>';$('removeNo').onclick=()=>host.innerHTML='';$('removeYes').onclick=()=>{let i=player.bag.findIndex(o=>o.id===it.id);if(i<0)return;let old=player.bag.splice(i,1)[0];if(salvage)save.home.materials+=1+old.rarity;refresh()}}
- if($('invSalvage'))$('invSalvage').onclick=()=>confirmRemoval(true);if($('invDiscard'))$('invDiscard').onclick=()=>confirmRemoval(false);
+ if($('invSalvage'))$('invSalvage').onclick=()=>enterInventoryTrade('salvage',it.id);if($('invDiscard'))$('invDiscard').onclick=()=>confirmRemoval(false);
 }
 function moveInventoryDrag(e){let d=dragState;if(!d||e.pointerId!==d.pointer)return;if(!d.active&&Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<8)return;e.preventDefault();if(!d.active){d.active=true;let ghost=document.createElement('canvas');ghost.width=32;ghost.height=32;ghost.className='inv-ghost';pixelGear(ghost.getContext('2d'),inventoryItem(d.id));document.body.appendChild(ghost);d.ghost=ghost}d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
  let scroll=$('invScroll');if(scroll){let r=scroll.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){if(e.clientY>r.bottom-24)scroll.scrollTop+=16;else if(e.clientY<r.top+24)scroll.scrollTop-=16}}

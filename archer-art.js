@@ -99,11 +99,12 @@ const ARCHER_CLOAK_MATERIALS=[
  ['#22263a','#566581','#a7afc6','#a39b8d','#c6c1e0']
 ];
 function archerMaterial(d){
+ if(guildSkinArt(d))return guildSkinArt(d);
  if(d.classId!=='archer')return armoryMaterial(d);
  let p=(d.slot==='Weapon skin'?ARCHER_WEAPON_MATERIALS:ARCHER_CLOAK_MATERIALS)[d.slot==='Weapon skin'?d.tier*4+d.variant:d.tier*3+d.variant-4];
  return {dark:p[0],mid:p[1],light:p[2],trim:p[3],glow:p[4],fx:skinArt(d).fx,hood:skinArt(d).hood};
 }
-function archerDesign(d){if(!d)return null;if(d.classId!=='archer')return armoryDesign(d);return d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4]}
+function archerDesign(d){if(!d)return null;if(guildSkinArt(d))return guildSkinArt(d).design;if(d.classId!=='archer')return armoryDesign(d);return d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4]}
 function archerArtTitle(d){let q=archerDesign(d);return q?q.title:skinArt(d).name}
 // Six grip locations, each from an original atlas pose. Rear idle holds the
 // bow on the other side; the game mirrors the entire right-facing frame for west.
@@ -202,7 +203,7 @@ function bowRaster(w,h,d,gx,gy,sign=1,attack=false,tick=0){
 }
 function archerCapePalette(d){let s=archerMaterial(d);return {D:colorRGB(s.dark),M:colorRGB(s.mid),H:colorRGB(s.light),T:colorRGB(s.trim),G:colorRGB(s.glow)}}
 function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
- const q=archerDesign(d),s=archerMaterial(d),{D,M,H,T,G}=archerCapePalette(d),r=newRaster(w,h),mask=new Uint8Array(w*h);
+ const q=archerDesign(d),s=archerMaterial(d),{D,M,H,T,G}=archerCapePalette(d),r=newRaster(w,h),mask=new Uint8Array(w*h),flameOn=d.guildSkin==='thiefCloak'&&(icon||guildCloakThreat());
  // Realistic shoulder width and curved side drape. Each native silhouette
  // is retained but the widest fantasy wing shapes hang closer to the body.
  let taper= q.kind==='fur'?.95:.82,shape=q.shape.map(([u,v])=>[u*taper,v]);
@@ -244,6 +245,10 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
    if(!['fur','feather','phoenix','ash','ragged','lava'].includes(q.kind)&&v>5&&border&&v%3===0)col=artMix(col,stitch,.30);
    if(d.classId!=='archer')col=armoryClothDetail(col,d,q,u,v,fold,noise,D,M,H,T);if(v<3&&q.kind!=='fur')col=artMix(col,T,.38);if(v>=3&&v<=5&&Math.abs(u)>=5&&Math.abs(u)<=8&&['royal','ivory','flame','living','phoenix','banner','silk'].includes(q.kind))col=artMix(col,T,v===3?.72:.35);
   }
+  if(flameOn&&v>3&&(edge||hem||border)&&noise>.12){
+   col=artMix([112,21,24],[231,74,38],.30+.45*(.5+.5*Math.sin(v*.95+u*.7+tick*1.57)));
+   if(noise>.72)col=artMix(col,[246,135,62],.50);
+  }
   archerPixel(r.a,w,h,x,y,col,255);
  }
  // Small individually forged clasps, shoulder overlays and embroidery.
@@ -271,6 +276,9 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
  }
  if(d.tier>=2&&['lava','ash','phoenix','astral','stars','living','flame'].includes(q.kind)){
   let count=0;for(let y=0;y<h&&count<3;y++)for(let x=1;x<w-1&&count<3;x++){let [u,v]=local(x,y);if(!mask[y*w+x]||v<13||!artMaskEdge(mask,w,h,x,y)||skinHash(x,y,tick+71)<.975)continue;let xx=x+(u<0?-1:1);if(!mask[y*w+xx]&&!r.a[(y*w+xx)*4+3]){archerPixel(r.a,w,h,xx,y,artMix(M,G,.56),155);count++}}
+ }
+ if(flameOn){
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){if(!mask[y*w+x])continue;let [u,v]=local(x,y);if(v<6||!artMaskEdge(mask,w,h,x,y)||skinHash(x,y,tick+93)<.83)continue;let xx=x+(u<0?-1:1);if(!mask[y*w+xx]){archerPixel(r.a,w,h,xx,y-1,'#a52c28',205);if((x+y+tick)%3===0)archerPixel(r.a,w,h,xx,y-2,'#e96a36',180)}}
  }
  if(icon&&q.hood){let sx=cx,sy=cy-4*scale,at=([u,v])=>[sx+u*scale,sy+v*scale];rasterPoly(r,[[-6,5],[-5,1],[0,-3],[5,1],[6,5],[3,8],[-3,8]].map(at),D);rasterPoly(r,[[-5,5],[-4,1],[0,-2],[4,1],[5,5],[3,7],[-3,7]].map(at),M);rasterPoly(r,[[-3,4],[0,1],[3,4],[3,7],[-3,7]].map(at),colorRGB('#191923'));rasterPoint(r,sx-1,sy+1,artMix(M,H,.4))}
  return r

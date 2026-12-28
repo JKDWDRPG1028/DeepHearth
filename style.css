@@ -214,3 +214,12 @@ html, body, #game, #game * {
 #trialSlot0,#trialSlot1{display:block;margin:4px 0 10px}
 .stats-summary{flex-wrap:wrap}
 @media(max-width:360px){.trial-grid{padding:5px;gap:3px}}
+
+/* Deliberate inventory selection, without replacing the item grid. */
+.trade-mode{padding:8px;border:1px solid #907148;background:#252323;border-radius:5px;margin-top:8px}
+.trade-mode strong{color:#f0d19c}.trade-mode small{display:block;color:#d0bfa4;font:11px system-ui}.trade-mode .foot{margin:6px 0}
+.trade-mode .foot button{font-size:11px;padding:6px 8px}.trade-mode #tradeSummary{font:12px system-ui;color:#e0cbad}
+.inv-cell.inv-trade-selected{outline:2px solid #e8c475;outline-offset:-2px;background:radial-gradient(#615030,#222725);touch-action:pan-y}
+.inv-cell.inv-trade-selected:after{content:"✓";position:absolute;top:0;left:0;color:#f7df99;background:#44351c;border-radius:2px;font:700 12px system-ui;padding:0 3px;pointer-events:none}
+.inv-layout:has(.trade-mode) .inv-cell{touch-action:pan-y}
+.inv-layout:has(.trade-mode) .inv-scroll{max-height:min(44dvh,460px)}

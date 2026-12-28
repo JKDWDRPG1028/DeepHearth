@@ -107,6 +107,7 @@ cleric:[
 // Fit the drape of the pattern to the anatomy of each class. Offsets in a
 // given garment are different for shoulder, middle and hem.
 function armoryDesign(d){
+ if(guildSkinArt(d))return guildSkinArt(d).design;
  if(d.slot==='Weapon skin'){let [title,profile,width,reach,mat]=ARMORY_WEAPONS[d.classId][d.tier*4+d.variant];return {title,profile,width,reach,mat}}
  let [title,c,w,l,asym,mat]=ARMORY_CLOAKS[d.classId][d.tier*3+d.variant-4],q=ARCHER_CAPES[c];
  let shape=q.shape.map(([u,v],i)=>{
@@ -141,6 +142,7 @@ const ARMORY_CLOTH_COLOR={
  cleric:[['#84745b','#bcaa86'],['#8c927f','#c1b99d'],['#82708c','#c3b490'],['#936d4e','#ccb077'],['#7a6656','#c9b58e'],['#98907c','#d5c395']]
 };
 function armoryMaterial(d){
+ if(guildSkinArt(d))return guildSkinArt(d);
  let q=armoryDesign(d),p=(d.slot==='Weapon skin'?ARCHER_WEAPON_MATERIALS:ARCHER_CLOAK_MATERIALS)[q.mat],dy=ARMORY_DYES[d.classId],cloth=d.slot==='Cloak skin';
  let shade=(hex,tone,amt)=>'#'+artMix(colorRGB(hex),colorRGB(tone),amt).map(n=>n.toString(16).padStart(2,'0')).join('');
  let co=ARMORY_CLOTH_COLOR[d.classId][d.tier],mix=cloth?(d.variant===6?.44:.59):.12;
@@ -330,6 +332,14 @@ function armoryWeaponRaster(w,h,d,rig,tick=0,icon=false){
   // Raised fuller, narrow edge, tiny riveted inlay. No loose hovering particles.
   if(id==='knight'){line([-.35,start+2],[-.35,length-2],artMix(D,T,.43));if(d.tier>=2){line([-.35,start+3],[-.35,Math.min(length-2,start+7)],artMix(T,G,.48));p(0,start+2,artMix(T,H,.55));}}
   else if(d.tier>=2&&q.profile!=='needle'){p(0,start+2,artMix(T,G,.58));}
+  if(d.guildSkin==='thiefDaggers'){
+   // Poison coating along an actual cutting edge; falling drops stay close
+   // to the blade tip and animate downward in world space.
+   line([-.55,start+L*.36],[-.20,start+L*.86],artMix(G,H,.28));
+   let [px,py]=at(-.23,start+L*.85),x=Math.round(px),y=Math.round(py),fall=1+tick%3;
+   archerPixel(r.a,w,h,x,y,'#8cb94f');archerPixel(r.a,w,h,x,y+1,'#557e33');
+   archerPixel(r.a,w,h,x+(tick%2),y+fall+1,'#84c746',225);if(tick%2===0)archerPixel(r.a,w,h,x+1,y+fall+2,'#3d662c',180);
+  }
   if(d.tier>=2){let v=start+L*(.25+.12*((tick+1)%3));let [x,y]=at(0,v);x=Math.round(x);y=Math.round(y);if(x>=0&&x<w&&y>=0&&y<h&&r.a[(y*w+x)*4+3])p(0,v,artMix(M,G,.56))}
  }else{
   // Use original staff shaft, or redraw accurately from the existing fist for

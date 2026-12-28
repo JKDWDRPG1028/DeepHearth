@@ -1,9 +1,58 @@
-# Deephearth v1.19.1 — Echoes Awakened
+# Deephearth v1.20 — The Great Hunt
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the v1.6 seven classes, three companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. It adds new reasons to explore.
+
+## v1.20 — The Great Hunt
+
+- Loki's Thieves Guild is Rogue-only. Archer has the Hunters Guild, with a
+  **3%** concealed lodge entrance roll per newly generated frontier floor
+  until found, retry access until initiated, then Baldur at the Hearth.
+  The Thornwood Trial has 19 instant traps and eight dangerous guards;
+  all guards must be defeated before swearing the oath.
+- Baldur grants **Twin Shot**, a permanent 15% independent chance per basic
+  bow shot to launch a second full-damage arrow. The additional projectile
+  uses normal hit/critical resolution and cannot produce another Twin Shot.
+  Listed in character stats and the ability codex, not an extra input button.
+- Five sequential hunts: 40 Bone Thralls, 40 Cavern Crawlers, 40 Cinder Hounds,
+  30 Chasm Stalkers, and 25 Runebound Golems. Completion awards a level-scaled
+  Legendary relic (Baldur's Oathstone with guaranteed useful offensive and
+  vitality attributes), Sunthorn bow appearance, Wildwood hooded mantle;
+  subsequent repeatable master hunts earn reputation and XP.
+- Loki's One Hundred Shadows challenge counts 100 successful once-per-enemy
+  pickpockets in regular dungeon floors. Failed attempts do not count.
+  The one-time reward is Venom of the Gilded Veil (animated green venom
+  dripping from twin serrated daggers) and Nightfire (nearly black hooded
+  cloak whose edges ignite near living visible foes). All four appearance
+  rewards are quest-exclusive, physical, class-restricted cosmetics, not
+  additional random drops. Free two pouch slots before claiming; the final
+  hunter claim also requires a free equipment slot.
+- Prior Archer members of Loki retain earned equipment, bonuses, and all
+  existing unrelated progress, plus a legacy rep/assignment record. New
+  hunter membership and quest progress start from scratch; prior archer
+  thief gates are removed, and saved side loot is returned to their entrance.
+  Rogue guild membership and fighter/mage guilds are preserved.
+- Dash now has three charges for every class, recharging sequentially at
+  the existing class/cooldown-derived rate. Current energy cost and dash
+  distance remain; charges are shown on the button and persist through saves.
+- Ground traps trigger immediate explosions/damage on contact, with the
+  normal short dash invulnerability still effective. New main floors
+  have 5–9 trap placements instead of 2–6. Old floor placements stay saved;
+  all traps, including old ones, use instant detonation.
+- Sell and Salvage now activate deliberate multi-selection on the existing
+  square inventory grid, with a selection count, currency/scrap total,
+  clear/cancel and final confirmation. Epic+ selections receive explicit
+  warning. Selling requires a nearby trader; appearances can be sold but not
+  salvaged. Equipped items cannot be selected. No automatic mass selection.
+- Materials inventory now has a minimum of 96 square slots (formerly 24)
+  and still grows if more distinct stacks exist. No ingredient cap added.
+- Automated engine tests covered migration, valid guild access and initiation,
+  all five hunt rewards, actual double projectiles, successful/failed
+  pickpocket events, cloak/weapon icon and direction rendering, dash charges,
+  instant traps, grid trade and material slots. Existing Loom/Echo Burden,
+  conquests, runecarver and settlement tests passed. No physical iPhone test.
 
 ## v1.19.1 — Echoes Awakened
 
@@ -492,11 +541,11 @@ equipment discovery rates are unchanged.
 ## Install on GitHub Pages
 
 1. Open the existing game and **Menu → Export JSON save**. Keep that backup.
-2. Extract **Deephearth-v1.19.1-Echoes-Awakened-update-only.zip**. Upload ALL its
+2. Extract **Deephearth-v1.20-The-Great-Hunt-update-only.zip**. Upload ALL its
    contents to the root of the existing Deephearth GitHub repository,
    replacing files with the same names. Replace all files in the update.
 3. Commit, wait for Pages deployment, and reload the game. If a cached old
-   version appears, close/reopen the page and refresh. The title should say v1.19.1.
+   version appears, close/reopen the page and refresh. The title should say v1.20.
 4. A fresh installation can use the full ZIP instead. Extract the archive and
    upload all root contents, including .nojekyll. Do not upload just the ZIP.
 
