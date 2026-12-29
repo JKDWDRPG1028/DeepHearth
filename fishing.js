@@ -74,7 +74,7 @@ function reelFishing(){
    if(d){save.home.decor.push(d.id);notify('Hearth discovery: '+d.name,4)}else save.home.materials+=3
   }
  }
- persist();return true
+ landFishSpecies(f);persist();return true
 }
 function updateFishingUI(){
  let button=$('interact'),prompt=$('nearby');if(!button||!prompt)return;

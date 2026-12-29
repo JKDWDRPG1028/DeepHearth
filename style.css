@@ -295,3 +295,16 @@ html, body, #game, #game * {
 @media(max-width:750px) and (min-height:501px){#restDock{top:max(235px,calc(env(safe-area-inset-top) + 220px));max-width:166px}}
 @media(max-height:500px) and (orientation:landscape){#restDock{top:108px;max-width:148px}}
 #nearby.scout-disabled{visibility:hidden}
+
+/* Rune-water Gallery: compact mobile fish management and recipes. */
+.fish-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #947a5338;padding:7px 2px}
+.fish-row canvas{width:48px;height:36px;image-rendering:pixelated;flex:none;background:#161e24;border:1px solid var(--fish-color,#8e7951);border-radius:4px}
+.fish-row>div:nth-child(2){min-width:0;flex:1}
+.fish-row b{color:var(--fish-color,#e5d4b7);display:block;font-size:13px}
+.fish-row small{display:block;color:#b9ae9f;font-size:10px;line-height:1.35}
+.fish-row-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:126px}
+.fish-row-actions button{font-size:11px;padding:6px 8px;min-height:31px}
+.fish-recipe .fish-row{border-bottom:0}
+.fish-locked{margin:12px 0;color:#cdbb9c}
+.fish-locked summary{cursor:pointer;padding:10px 0}
+@media(max-width:360px){.fish-row{gap:5px}.fish-row canvas{width:37px;height:30px}.fish-row-actions{max-width:88px}.fish-row-actions button{padding:5px 6px;font-size:10px}}

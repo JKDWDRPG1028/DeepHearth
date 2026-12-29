@@ -28,6 +28,7 @@ function designInn(){
  room('Relic Vault','trophy',51,42,6,9,true);
  room('Alchemist’s Laboratory','workshop',29,55,13,10,true);
  room('Jewelcrafter’s Workshop','workshop',44,55,13,10,true);
+ const pr=FISH_POND_ROOM,pt=FISH_POND_TILES;room('Rune-water Gallery','garden',pr.x,pr.y,pr.w,pr.h,true);
  // Three-tile aisles, connected by actual door openings and passage floors.
  hor(26,30,26);hor(55,60,26);ver(15,19,36);ver(15,19,48);hor(30,56,16,2);for(let x of [32,39,46,53])ver(14,16,x,2);
  ver(15,19,16,3,true);ver(34,38,16,3,true);ver(37,41,41,3,true);
@@ -36,9 +37,10 @@ function designInn(){
  hor(83,89,10,3,true);ver(20,23,98,3,true);
  ver(50,55,70,3,true);hor(26,30,34,2);
  ver(50,53,41,3,true);hor(34,51,53,2,true);ver(54,55,34,3,true);ver(54,55,49,3,true);
- carve(49,38,2,1,true);
+ carve(49,38,2,1,true);hor(26,34,53,2,true);
  // Exposed perimeter and room dividers are real solid masonry/timber.
  let base=map.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!base[y*W+x]&&[[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].some(([a,b])=>base[(y+b)*W+x+a]===1))map[y*W+x]=2;
+ for(let y=pt.y;y<pt.y+pt.h;y++)for(let x=pt.x;x<pt.x+pt.w;x++)map[y*W+x]=3;
  // Stone hearth recess, bedroom thresholds, and library reading alcoves.
  for(let y=19;y<=22;y++)for(let x=40;x<=46;x++)floorStyle[y*W+x]=1;
  for(let y=19;y<=21;y++){map[y*W+39]=2;map[y*W+46]=2}
@@ -56,6 +58,8 @@ function designInn(){
  // walls, windows, posts, built-in serving worktops and empty display shelving.
  add('fireplace',43,22.1,156,144,35,{id:'fire'});
  add('stairs',43,48.9,32,0,0,{id:'portal'});
+ add('hearthPond',pt.x+pt.w/2,pt.y+pt.h/2,pt.w*32,0,0,{id:'indoor-fish-pond',w:pt.w*32,h:pt.h*32,ground:true});
+ for(let x of [pr.x+2,pr.x+pr.w-3])add('window',x,pr.y+.18,44);
  add('gardenDoor',49.5,37.2,44,0,0,{id:'hallGroundsDoor',name:'Hearth grounds'});
  add('workstation',35.5,58.2,66,62,21,{id:'alchemyStation',craft:'alchemy'});
  add('workstation',50.5,58.2,66,62,21,{id:'jewelStation',craft:'jewel'});

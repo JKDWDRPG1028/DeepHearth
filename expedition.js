@@ -6,7 +6,7 @@ const TACTICAL_TYPES={
  fire:{name:'Firechain Sentinel',color:'#ff6952',sense:74,radius:43},
  poison:{name:'Venom Dart',color:'#88e56b',sense:106,radius:12},
  shadow:{name:'Shadow Snare',color:'#b780ff',sense:45,radius:30},
- crusher:{name:'Dwarven Crushing Pillar',color:'#f4f3e6',sense:38,radius:27}
+ crusher:{name:'Dwarven Crushing Pillar',color:'#bb895b',sense:38,radius:27}
 };
 let resting=false,scouting=null,tacticalScene=null,tacticalStates=new Map(),trapDarts=[],shadowHold=0,shadowGrace=0;
 function addTacticalTraps(s,packed){
@@ -168,6 +168,14 @@ function tickTacticalTraps(dt){
  }trapDarts=remaining;
 }
 function trapColor(p){return p.type==='guildTrap'?'#ffffff':TACTICAL_TYPES[p.kind]?.color||'#ffffff'}
+function trapDetected(p,map=false){
+ if(current!=='dungeon'||!player||p.used||!['guildTrap','tacticalTrap'].includes(p.type))return false;
+ if(scouting&&pet&&petDefinition().fly)return !!p.scouted&&(map||dist(p,pet)<=scoutingProfile()[1]&&scoutLOS(pet,p));
+ return player.pet==='raven'&&dist(p,player)<=150&&lineClear(player,p);
+}
+function drawTrapDetection(c,s){
+ for(let p of s.props){if(!trapDetected(p))continue;let col=trapColor(p);glow(c,p.x,p.y,24,col+'45');c.save();c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,15,0,Math.PI*2);c.stroke();c.restore();rect(c,p.x-2,p.y-19,4,5,col)}
+}
 function drawTacticalTrap(c,p){
  let m=TACTICAL_TYPES[p.kind],t=trapState(p),x=p.x,y=p.y;if(!m)return;c.save();c.translate(x,y);
  ellipse(c,0,1,12,9,'#222129');ellipse(c,0,0,10,7,'#54525c');rect(c,-8,-6,16,1,'#9b9596');
@@ -185,14 +193,14 @@ function drawTacticalTrap(c,p){
 }
 function drawExpeditionSignals(c,s){
  let v=scoutingView();if(!v)return;
- for(let p of s.props){if(!p.scouted||p.used||!['guildTrap','tacticalTrap'].includes(p.type)||dist(p,v)>225||!scoutLOS(v,p))continue;let col=trapColor(p);glow(c,p.x,p.y,24,col+'45');c.save();c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,15,0,Math.PI*2);c.stroke();c.restore();rect(c,p.x-2,p.y-19,4,5,col)}
+ drawTrapDetection(c,s);
  for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&dist(e,v)<225&&scoutLOS(v,e)){poly(c,[[e.x,e.y-49],[e.x+5,e.y-54],[e.x,e.y-59],[e.x-5,e.y-54]],'#f5d080')}
  for(let q of trapDarts){c.save();c.strokeStyle='#a9fa79';c.lineWidth=2;c.beginPath();c.moveTo(q.x-q.vx*.034,q.y-q.vy*.034);c.lineTo(q.x,q.y);c.stroke();c.restore()}
  if(shadowHold>0&&player){c.save();c.strokeStyle='#b980ff';c.lineWidth=2;for(let j=0;j<3;j++){c.beginPath();c.ellipse(player.x,player.y-2-j*4,13-j*2,6,0,0,Math.PI*2);c.stroke()}c.restore()}
 }
 function drawExpeditionMap(s,ox,oy,scale){
  let dot=(p,col,size=3)=>{mini.fillStyle=col;mini.fillRect(ox+p.x/32*scale-size/2,oy+p.y/32*scale-size/2,size,size)};
- for(let p of s.props){if(p.used)continue;if(p.scouted&&['guildTrap','tacticalTrap'].includes(p.type))dot(p,trapColor(p),3);else if(['chest','cache','dungeonOre','dungeonHerb','pool'].includes(p.type)&&s.scoutSeen?.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32)))dot(p,{chest:'#cfa76b',cache:'#cfa76b',dungeonOre:'#c2c2d1',dungeonHerb:'#83c46c',pool:'#61c8e2'}[p.type],2)}
+ for(let p of s.props){if(p.used)continue;if(trapDetected(p,true))dot(p,trapColor(p),3);else if(['chest','cache','dungeonOre','dungeonHerb','pool'].includes(p.type)&&s.scoutSeen?.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32)))dot(p,{chest:'#cfa76b',cache:'#cfa76b',dungeonOre:'#c2c2d1',dungeonHerb:'#83c46c',pool:'#61c8e2'}[p.type],2)}
  for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&(scouting?scouting.observed.includes(e):dist(e,player)<225&&lineClear(player,e)))dot(e,'#f5d080');
  if(scouting&&pet)dot(pet,'#8de8ff',4);
 }

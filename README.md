@@ -1,9 +1,45 @@
-# Deephearth v1.33 — Watchers of the Deep
+# Deephearth v1.34 — Rune-water Gallery
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
-eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
-outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+eight ingredient grades, 41 enemy types, 372 furnishings, 22-room longhouse,
+outdoor grounds, 96-slot pack and existing art. This fishing, Hearth and scouting update preserves existing content and saves.
+
+## v1.34 — Rune-water Gallery
+
+- Crushing pillars are marked brown; explosive traps white, venom darts green,
+  rotating fire chains red, and shadow pulls purple. Only the Raven passively
+  identifies nearby traps (within 150 world pixels and line of sight). Other
+  flying pets reveal trap colors only while actively scouting; the terrain
+  and previous observations remain recorded, but the colored trap markers
+  disappear on recall. Ordinary attack warnings remain visible for everybody.
+- Thirty individually named fish species, each with a fixed natural rarity,
+  body size, silhouette, markings and swimming animation. All eight material
+  rarity grades are represented. Base rarity weights per successful catch:
+  44%, 29%, 15%, 7%, 3%, 1.2%, 0.55%, 0.25%, with a modest profession/depth
+  bonus to higher grades. Failed casts, missed bites and bait costs are unchanged.
+  Each successful catch supplies one species in addition to the original
+  fishing rewards, including legacy Silverfin used in existing recipes.
+- Fish appear in the Materials satchel with their correct rarity borders and
+  a dedicated Fish filter. Individual species can also be banked normally.
+- The indoor Rune-water Gallery is a dedicated annex southwest of the arrival
+  vestibule: head south into the passage and then west. Its 8-by-7-tile,
+  stone-edged display pond has a clear walking perimeter and holds up to 60
+  fish. Interact from any side to place or retrieve one fish. Displayed fish
+  swim independently, with rarity-colored markings and glow; they are separate
+  from craftable materials and cannot be cooked until retrieved. Display-only
+  pond: no harvesting or reproduction. No existing furniture or routes moved.
+- Thirty matching cooking recipes can be discovered during successful fishing
+  (6.5% chance while unknown recipes remain), or as physical recipe scrolls
+  from dungeon enemies, chests and caches. A learned recipe uses one matching
+  fish, one common ingredient and a small copper cost. Meals restore health,
+  energy/mana, or both; they grant the existing three-minute fed buff and share
+  the existing 30-second provision cooldown. Access via Materials, Crafting,
+  Provisions or the indoor pond. Learning and display collections are shared
+  across dwarves and included in normal saves/exported backups.
+- Old saves are migrated without clearing gear, professions, furniture,
+  companions, dungeon progress or any other existing systems. No changes to
+  gear rarity, rare rooms, bait prices or fishing success chances.
 
 ## v1.33 — Watchers of the Deep
 
