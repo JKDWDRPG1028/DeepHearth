@@ -24,7 +24,7 @@ const SURVIVAL={
  rogue:{name:'Ash Veil',short:'Veil',icon:'◐',cost:19,cd:25,duration:3,desc:'Gain 42 points of direct physical evasion, 20% movement speed and 25% damage reduction for 3 seconds.'},
  sorcerer:{name:'Rune Ward',short:'Ward',icon:'ᛟ',cost:30,cd:34,duration:5,desc:'Conjure a ward for 5 seconds that absorbs 30% of maximum health plus a bonus from healing power.'},
  knight:{name:'Rallying Roar',short:'Rally',icon:'ᚦ',cost:19,cd:25,duration:4.5,desc:'Slow foes within 100 pixels and reduce all incoming damage by 35% for 4.5 seconds.'},
- cleric:{name:'Sanctuary',short:'Sanct.',icon:'✚',cost:25,cd:30,duration:5,desc:'Regenerate 3% maximum health each second and reduce damage by 22% for 5 seconds.'}
+ cleric:{name:'Sanctuary',short:'Sanct.',icon:'✚',cost:25,cd:30,duration:5,desc:'Regenerate 3% maximum health each second and reduce damage by 30% for 5 seconds.'}
 };
 // Melee training offsets the unavoidable exposure required to land attacks.
  // Only direct melee/projectile damage receives this protection; ground hazards,
@@ -34,10 +34,10 @@ const MELEE_TRAINING={
  templar:{melee:.30,projectile:.19,reach:7,dash:62,dashCost:13,dashCD:2.55,bossDamage:.14,sustain:.045,sustainCap:.009,label:'Shield discipline'},
  rogue:{melee:.20,projectile:.09,reach:7,dash:69,dashCost:12,dashCD:2.15,bossDamage:.08,sustain:.05,sustainCap:.009,label:'Evasive footwork'},
  knight:{melee:.26,projectile:.14,reach:11,dash:64,dashCost:13,dashCD:2.45,bossDamage:.28,sustain:.07,sustainCap:.012,label:'Steel discipline'},
- cleric:{melee:.22,projectile:.12,reach:6,dash:64,dashCost:13,dashCD:2.45,bossDamage:.10,sustain:.07,sustainCap:.013,label:'Sacred fortitude'}
+ cleric:{melee:.22,projectile:.12,reach:6,dash:64,dashCost:13,dashCD:2.45,bossDamage:.10,sustain:.10,label:'Sacred fortitude'}
 };
 function meleeTraining(c=cl){return MELEE_TRAINING[c.id]||null}
-function meleeRecovery(dealt){let t=meleeTraining();if(!t||dealt<=0||current!=='dungeon')return;let healed=healHero(Math.min(dealt*t.sustain,stat().hp*t.sustainCap));if(healed>=1)addFloat(player.x,player.y-38,'+'+Math.round(healed),'#9ad0a3')}
+function meleeRecovery(dealt){let t=meleeTraining();if(!t||dealt<=0||current!=='dungeon')return;let healed=healHero(cl.id==='cleric'?dealt*t.sustain:Math.min(dealt*t.sustain,stat().hp*t.sustainCap));if(healed>=1)addFloat(player.x,player.y-38,'+'+Math.round(healed),'#9ad0a3')}
 function attackReach(c=cl){return c.range+8+(meleeTraining(c)?.reach||0)}
 function usesMana(c=cl){return MANA_CLASSES.has(c.id)}
 function shieldEquipped(){return cl.id==='templar'&&!!player.gear['Off-hand']}
@@ -55,7 +55,8 @@ function statFor(c,p){
  s.weaponDamage=flat('damage',c.damage*growth);
  s.physicalDamage=(s.weaponDamage+s.attackPower*.52)*(c.id==="templar"||c.id==="cleric"?1+Math.min(.10,Math.max(0,l-15)*.007):1);
  s.magicDamage=s.weaponDamage+s.spellPower*.65;
- s.damage=c.id==='sorcerer'?s.magicDamage:s.physicalDamage;
+ // Cleric uses the stronger of physical or holy scaling without summing both power pools.
+ s.damage=c.id==='sorcerer'?s.magicDamage:c.id==='cleric'?Math.max(s.physicalDamage,s.weaponDamage+s.spellPower*.85):s.physicalDamage;
  s.armor=flat('armor',(c.armor==='Heavy'?13:c.armor==='Leather'?7:3)*growth+agi*.42);
  s.crit=clamp(pct('crit',c.id==='rogue'?6:5)+agi*.14,0,65);
  s.spellCrit=clamp(pct('spellCrit',mag?5:0)+intel*.16+(c.id==='sorcerer'?b('crit')+m('crit'):0),0,65);
@@ -122,15 +123,15 @@ function selectTalentOptions(pending){
 function characterStatsPanel(){
  let st=stat(),groups=[
  ['Primary attributes',PRIMARY.filter(k=>k!=='intellect'||usesMana())],
- ['Offense',['weaponDamage',...(physicalClass(cl)?['attackPower','physicalDamage','crit','hit','weaponSkill','armorPen']:[]),'attack','lifeSteal',...(usesMana()?['spellPower','magicDamage','spellCrit','spellHit','healPower']:[])]],
+ ['Offense',['weaponDamage',...(cl.id==='cleric'?['damage']:[]),...(physicalClass(cl)?['attackPower','physicalDamage','crit','hit','weaponSkill','armorPen']:[]),'attack','lifeSteal',...(usesMana()?['spellPower','magicDamage','spellCrit','spellHit','healPower']:[])]],
  ['Defense',['hp','armor','defense','dodgeChance',...(PARRY_CLASSES.has(cl.id)?['parry']:[]),...(cl.id==='templar'?['blockChance','blockValue']:[]),'resist',...RES_KEYS]],
  ['Resources and movement',['regen','maxEnergy','energy',...(usesMana()?['mana','manaRegen','mana5']:[]),'speed','dodge','cooldown']],
  ['Exploration and companion',['find','goldFind','fishFortune','petPower','petSpeed']],
  ['Ability upgrades',['power1','skillcd1','power2','skillcd2','power3','skillcd3']]
  ];
- let labels={weaponDamage:'Weapon damage',physicalDamage:'Physical damage',magicDamage:'Magical damage'},desc={weaponDamage:'Base weapon output before power',physicalDamage:'Damage before enemy armor and critical hits',magicDamage:'Base spell attack damage before enemy resistance'};
+ let labels={damage:'Holy mace damage',weaponDamage:'Weapon damage',physicalDamage:'Physical damage',magicDamage:'Magical damage'},desc={damage:'Mace strikes deal magical damage with the stronger of physical damage or weapon damage + 85% spell power; uses spell hit and spell crit',weaponDamage:'Base weapon output before power',physicalDamage:'Damage before enemy armor and critical hits',magicDamage:'Base spell attack damage before enemy resistance'};
  let html=header('Character statistics')+'<div class="stats-summary"><b>Level '+player.level+' · '+esc(cl.name)+'</b><button id="statsBack">Inventory</button><button id="statsCodex">Abilities</button></div>';
- let t=meleeTraining();if(t)html+='<section class="stat-group"><h3>'+t.label+'</h3><div class="stat-row"><span><strong>Melee training</strong><small>Direct melee damage −'+Math.round(t.melee*100)+'%, projectile damage −'+Math.round(t.projectile*100)+'%. Ground hazards, traps and ailments are unchanged.</small></span></div><div class="stat-row"><span><strong>Close-quarters mastery</strong><small>Basic boss strikes deal '+Math.round(t.bossDamage*100)+'% more damage. Primary basic hits restore a small amount of health. After 8 seconds safely out of combat, recover at least 0.45% health per second. Dash costs '+t.dashCost+' energy and has a brief 0.315-second total evasion window.</small></span></div></section>';
+ let t=meleeTraining();if(t)html+='<section class="stat-group"><h3>'+t.label+'</h3><div class="stat-row"><span><strong>Melee training</strong><small>Direct melee damage −'+Math.round(t.melee*100)+'%, projectile damage −'+Math.round(t.projectile*100)+'%. Ground hazards, traps and ailments are unchanged.</small></span></div><div class="stat-row"><span><strong>Close-quarters mastery</strong><small>Basic boss strikes deal '+Math.round(t.bossDamage*100)+'% more damage. '+(cl.id==='cleric'?'Each successful basic mace hit restores 10% of actual damage dealt (before healing cap at full health).':'Primary basic hits restore a small amount of health.')+' After 8 seconds safely out of combat, recover at least 0.45% health per second. Dash costs '+t.dashCost+' energy and has a brief 0.315-second total evasion window.</small></span></div></section>';
  for(let [label,keys] of groups){html+='<section class="stat-group"><h3>'+label+'</h3>'+keys.map(k=>'<div class="stat-row"><span><strong>'+esc(labels[k]||STAT_NAMES[k])+'</strong><small>'+esc(desc[k]||STAT_DESC[k]||'')+'</small></span><b>'+Number(st[k]||0).toFixed(['hp','maxEnergy','mana'].includes(k)?0:1)+(PERCENT_STATS.has(k)?'%':'')+'</b></div>').join('')+'</section>'}
  if(guildJoined('hunter'))html+='<section class="stat-group"><h3>Guild passive</h3><div class="stat-row"><span><strong>Twin Shot</strong><small>Basic bow shots can fire a second full-damage arrow. Always active.</small></span><b>15%</b></div></section>';html+='<section class="stat-group"><h3>Companion · '+esc(petDefinition().name)+'</h3><div class="stat-row"><span><strong>'+esc(petDefinition().ability)+'</strong><small>'+esc(petDefinition().desc)+'</small></span></div><button id="statsPets">Companion collection</button></section>';html+=trialPassiveHtml();if(player.talents.length)html+='<section class="stat-group"><h3>Level & Ascension talents</h3>'+player.talents.map(t=>'<div class="stat-row"><span><strong>'+esc(t.name||STAT_NAMES[t.key]||t.key)+'</strong><small>'+esc(upgradeText(t.key,t.amount))+'</small></span></div>').join('')+'</section>';openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel();$('statsCodex').onclick=trialCodex;$('statsPets').onclick=companionPanel
 }
@@ -160,7 +161,7 @@ function survivalActive(){return (buff.survival||0)>0}
 function survivalMove(){if(!survivalActive())return 1;return 1+(cl.id==='archer'?.28:cl.id==='rogue'?.20:0)*survivalPotency}
 function survivalEvasion(){if(!survivalActive())return 0;return (cl.id==='archer'?25:cl.id==='rogue'?42:0)*survivalPotency}
 function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquipped()?45*survivalPotency:0}
-function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.22}[cl.id]||0)*survivalPotency)}
+function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.30}[cl.id]||0)*survivalPotency)}
 function survivalAbility(){if(blocking())return;
  if(livingBrawl()){notify("Fists only");return}
  if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;

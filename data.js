@@ -6,7 +6,7 @@ const CLASSES=[
  {id:"rogue",name:"Rogue",armor:"Leather",weapon:"Twin daggers",color:"#494356",metal:"#a5b9c3",beard:"#615047",hp:96,damage:14,range:34,speed:126,skills:[["Shadow Strike","Quickly close in on a nearby foe",20,5],["Blade Flurry","Release a rapid sequence of cuts",23,7]]},
  {id:"sorcerer",name:"Sorcerer",armor:"Light",weapon:"Runic staff",color:"#4b5785",metal:"#75a8d9",beard:"#bfbac5",hp:88,damage:15,range:147,speed:108,skills:[["Runic Lightning","Chain lightning across nearby targets",22,6],["Frost Nova","Damage and slow enemies nearby",25,9]]},
  {id:"knight",name:"Knight",armor:"Heavy",weapon:"Greatsword",color:"#7a5140",metal:"#b6c5c9",beard:"#9b6947",hp:138,damage:15,range:48,speed:104,skills:[["Earthshatter","Slam the ground and stun nearby foes",24,8],["Cleaving Strike","A powerful wide sword strike",19,5]]},
- {id:"cleric",name:"Cleric",armor:"Light",weapon:"Mace & book",color:"#a28e62",metal:"#e6cc8b",beard:"#c0beb0",hp:112,damage:11,range:41,speed:108,skills:[["Divine Restoration","Restore a portion of maximum health",26,10],["Sacred Judgment","Radiant damage in a broad area",20,6]]}
+ {id:"cleric",name:"Cleric",armor:"Light",weapon:"Mace & book",color:"#a28e62",metal:"#e6cc8b",beard:"#c0beb0",hp:112,damage:11,range:41,speed:108,skills:[["Divine Restoration","Restore 30% maximum health plus healing power",26,8],["Sacred Judgment","Radiant damage and a 1-second stun in a broad area (brief on bosses)",20,6]]}
 ];
 const PETS=[
  {id:"raven",name:"Raven",role:"Scout",ability:"Odin's Sight",desc:"Reveals nearby armed traps through the gloom (150 range).",damage:5,range:95,speed:145,rate:1.55,fly:true,artW:27,artH:24,color:"#a6b7de",starter:true},

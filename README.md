@@ -1,9 +1,29 @@
-# Deephearth v1.31 — Shield & Steel
+# Deephearth v1.32 — Sacred Resolve
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.32 — Sacred Resolve (Cleric balancing only)
+
+- Cleric basic mace attacks remain close-range, but now deal holy (arcane)
+  damage, using spell hit and spell critical chance. Output is the greater
+  of ordinary physical damage or weapon damage plus 85% spell power;
+  the two power pools are not added together. Existing physical gear
+  remains useful and the holy basic output is visible in Character Stats.
+- Each successful basic mace hit restores 10% of actual damage dealt, including
+  secondary cleave hits. Recovery does not count overkill damage and cannot
+  exceed maximum HP. This replaces the Cleric's previous capped melee recovery,
+  not its equipment life-steal stat. Other classes' passive healing is unchanged.
+- Divine Restoration restores 30% of maximum HP plus its existing healing
+  power bonus; cooldown reduced from 10 to 8 seconds. Mana cost stays 26.
+- Sacred Judgment retains its damage and range and now stuns for one second
+  on ordinary foes (up to 0.35 seconds on bosses), using the existing interrupt
+  handling. Sanctuary reduces damage by 30% instead of 22%; its regeneration,
+  duration, mana cost and cooldown are unchanged.
+- Light armor, class movement, enemy balance, items, rarity, progression and
+  save format are preserved.
 
 ## v1.31 — Shield & Steel (combat refinement)
 
