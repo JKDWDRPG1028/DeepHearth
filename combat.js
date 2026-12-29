@@ -1,12 +1,12 @@
 "use strict";
 // Deephearth's own combat, exploration, and loot systems. Native units are world pixels.
 const DH_GEAR_WEIGHTS=[65,25,7,2.1,.62,.14,.048,.012,.003,.0008,.0003,.00012,.000055,.000018];
-// Recipe weights stay original. Redistribute ONLY Common gear probability
+// Recipes have a separate, more attainable blueprint table. Redistribute Common gear probability
 // into Exalted through Godforged; Epic and all middle/low tiers keep their odds.
 const DH_UPPER_GEAR_WEIGHTS=[.30,.23,.17,.13,.10,.08,.060,.043,.025];
 function gearRarityWeights(find=0,source=0,recipe=false){
  let boost=1+Math.min(1.75,Math.max(0,find)/100)+Math.min(.65,Math.max(0,source)*.48);
- let weights=DH_GEAR_WEIGHTS.map((w,i)=>i>=3?w*boost:w);
+ let weights=(recipe?[57,24,10,4.5,2.1,1,.58,.34,.23,.17,.13,.10,.08,.06]:DH_GEAR_WEIGHTS).map((w,i)=>i>=3?w*boost:w);
  if(!recipe){
   for(let i=5;i<weights.length;i++){let next=DH_UPPER_GEAR_WEIGHTS[i-5]*boost;weights[0]-=next-weights[i];weights[i]=next}
   // Preserve the established 25% Epic-and-higher reduction.
@@ -74,11 +74,11 @@ function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)|
  let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
  let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?(closeBoss?.85:.65):kind==='charge'?(closeBoss?.98:.76):closeBoss?1.10:.85;
  let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35;
- if(kind==='pressure'){enemyHazard(player.x,player.y,43,wind+.15,.28,e.damage*1.55,'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(boss){enemyHazard(player.x,player.y,39,closeBoss?wind+.13:.84,.26,e.damage*1.66,'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,closeBoss?wind+.44:1.06,.23,e.damage*1.52,'#ca7bcf','blast',enemySchool(d,e),e.level)}}
+ if(kind==='pressure'){enemyHazard(player.x,player.y,43,wind+.15,.28,e.damage*(boss&&e.level>=20?1.395:1.55),'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(boss){enemyHazard(player.x,player.y,39,closeBoss?wind+.13:.84,.26,e.damage*(e.level>=20?1.494:1.66),'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,closeBoss?wind+.44:1.06,.23,e.damage*(e.level>=20?1.368:1.52),'#ca7bcf','blast',enemySchool(d,e),e.level)}}
  else if(!['melee','charge','heal'].includes(kind)){
  let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
- let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,wind+.13,d.attack==='poison'?2.7:.28,e.damage*(boss?1.80:1.55),color,d.attack,enemySchool(d,e),e.level);
- if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,closeBoss?wind+.45:1.08,.26,e.damage*1.54,'#df775d','blast',enemySchool(d,e),e.level)
+ let x=d.attack==='slam'?e.x:player.x,y=d.attack==='slam'?e.y:player.y;enemyHazard(x,y,r,wind+.13,d.attack==='poison'?2.7:.28,e.damage*(boss?(e.level>=20?1.62:1.80):1.55),color,d.attack,enemySchool(d,e),e.level);
+ if(boss)enemyHazard(player.x+integer(-46,46),player.y+integer(-46,46),37,closeBoss?wind+.45:1.08,.26,e.damage*(e.level>=20?1.386:1.54),'#df775d','blast',enemySchool(d,e),e.level)
  }for(let h of hazards.slice(hazardStart))h.caster=e.id;}
 function updateEnemies(dt){
  let origin=scene;for(let e of origin.enemies){if(scene!==origin||paused)break;if(e.dead)continue;e.flash=Math.max(0,(e.flash||0)-dt);e.cd=Math.max(0,(e.cd||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.hitDelay=Math.max(0,(e.hitDelay||0)-dt);let d=arenaEnemyDef(e),distance=dist(e,player),canSee=distance<260&&lineClear(e,player);e.guildRoot=Math.max(0,(e.guildRoot||0)-dt);if(guildStealth()){e.aggro=false;interruptEnemy(e);e.charge=null;continue}
@@ -91,7 +91,7 @@ function updateEnemies(dt){
  if(e.guildRoot<=0&&(distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(69+Math.min(42,player.floor*1.8))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
  for(let o of origin.enemies){if(o===e||o.dead)continue;let dd2=dist(o,e);if(dd2<19&&dd2>.001)move(e,(e.x-o.x)/dd2*dt*24,(e.y-o.y)/dd2*dt*24,6)}
  }
- if(canSee&&distance<=attackRange&&e.cd<=0&&(e.guildRoot<=0||d.attack!=='charge')&&(d.tier!==3||distance>90||distance<=(d.attack==='ranged'?165:d.attack==='charge'?94:77)))planEnemy(e,d)
+ if(canSee&&distance<=attackRange&&e.cd<=0&&(origin.secretKind||origin.arena||d.tier===3||origin.enemies.filter(o=>!o.dead&&o!==e&&o.wind>0&&dist(o,player)<210).length<6)&&(e.guildRoot<=0||d.attack!=='charge')&&(d.tier!==3||distance>90||distance<=(d.attack==='ranged'?165:d.attack==='charge'?94:77)))planEnemy(e,d)
  }}
 function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||scene!==origin)break;if(h.delay>0){h.delay-=dt;if(h.delay<=0)burst(h.x,h.y,h.color,12);continue}
  h.life-=dt;h.tick=(h.tick||0)-dt;

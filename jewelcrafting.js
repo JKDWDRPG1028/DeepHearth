@@ -21,10 +21,10 @@ for(let k of JEWEL_KEYS){
 function jewelKey(id){let k=typeof id==="string"&&id.replace(/^(raw|cut)_/,"");return k&&id!==k&&Object.hasOwn(JEWEL_DEFS,k)?k:null}
 function jewelAmount(k,g){return Math.max(.02,Math.round((AFFIX_MULT[k]||0)*[1.4,2.1,3.2,4.7,6.6,9,12,16][g]*100)/100)}
 function jewelBonusText(k,g){return "+"+jewelAmount(k,g)+(PERCENT_STATS.has(k)?"%":"")+" "+(STAT_NAMES[k]||k)}
-function rawStoneDrops(random=Math.random){
+function rawStoneDrops(random=Math.random,variant=null,depth=player?.maxFloor||1){
  let out=[];
- if(random()<.55){let k=JEWEL_KEYS[Math.floor(random()*JEWEL_KEYS.length)],g=rollMatGrade(skillLevel("mining")/85,random);addMat("raw_"+k,g);out.push(matLabel("raw_"+k,g));
- if(random()<.20){let k2=JEWEL_KEYS[Math.floor(random()*JEWEL_KEYS.length)],g2=rollMatGrade(skillLevel("mining")/85,random);addMat("raw_"+k2,g2);out.push(matLabel("raw_"+k2,g2))}}
+ if(random()<.55){let k=themedStoneKey(random,variant),g=qualityGrade("mining",depth,random);addMat("raw_"+k,g);out.push(matLabel("raw_"+k,g));
+ if(random()<.20){let k2=themedStoneKey(random,variant),g2=qualityGrade("mining",depth,random);addMat("raw_"+k2,g2);out.push(matLabel("raw_"+k2,g2))}}
  return out
 }
 function jewelStationNear(){return !!player&&isHub()&&save.home.craftsmen.includes("jewel")&&scene.props.some(p=>(p.type==="workstation"||p.type==="craftsman"&&p.homeNPC)&&p.craft==="jewel"&&!p.used&&dist(p,player)<70)}
@@ -76,16 +76,16 @@ function jewelPanel(mode=jewelMode,target=null){
   html+=it?'<label>Equipment<select id="jewelItem">'+items.map(i=>'<option value="'+esc(i.id)+'" '+(i===it?'selected':'')+'>'+esc(i.name)+' · '+i.slot+' · '+(Object.values(player.gear).includes(i)?"Equipped":"Pack")+'</option>').join("")+'</select></label>'+socketStrip(it)+'<div class="jewel-slot-select">'+Array.from({length:socketCapacity(it)},(_,i)=>'<button data-jewel-slot="'+i+'" class="'+(jewelIndex===i?'primary':'')+'">'+(it.sockets?.[i]?'◆':'◇')+' '+(i+1)+'</button>').join("")+'</div>':'<p class="muted">No socketable equipment in your pack or equipped gear.</p>';
   if(it?.sockets?.[jewelIndex]){let j=it.sockets[jewelIndex];html+='<div class="recipe-card"><strong style="color:'+MATERIAL_GRADES[j.grade][1]+'">'+esc(matLabel("cut_"+j.key,j.grade))+'</strong><small>'+esc(jewelBonusText(j.key,j.grade))+'</small><button id="extractJewel" '+(!here||player.gold<socketCost(j.grade)*2?'disabled':'')+'>Recover jewel · '+coin(socketCost(j.grade)*2)+'</button></div>'}
  }
- html+='<div class="jewel-filters"><input id="jewelSearch" placeholder="Search stone or stat" value="'+esc(jewelFilter)+'"><select id="jewelGrade"><option value="all">All grades</option>'+MATERIAL_GRADES.map((m,i)=>'<option value="'+i+'" '+(jewelGrade===String(i)?'selected':'')+'>'+m[0]+'</option>').join("")+'</select></div><div id="jewelRows"></div><div class="foot"><button id="jewelBack">Jewelry recipes</button><button id="jewelStock">Materials</button><button id="jewelCodex">Stone codex</button></div>';
+ html+='<div class="jewel-filters"><input id="jewelSearch" placeholder="Search stone or stat" value="'+esc(jewelFilter)+'"><select id="jewelGrade"><option value="all">All grades</option>'+MATERIAL_GRADES.map((m,i)=>'<option value="'+i+'" '+(jewelGrade===String(i)?'selected':'')+'>'+m[0]+'</option>').join("")+'</select></div><div id="jewelRows"></div><div class="foot"><button id="jewelBack">Jewelry recipes</button><button id="jewelStock">Materials</button><button id="jewelCodex">Stone codex</button><button id="jewelExchange">Exchange raw stones</button></div>';
  openPanel("jewelcraft",html);closeButton();
- $("jewelCut").onclick=()=>jewelPanel("cut");$("jewelSet").onclick=()=>jewelPanel("socket");$("jewelBack").onclick=()=>professionsPanel("jewel");$("jewelStock").onclick=materialsPanel;$("jewelCodex").onclick=jewelCodexPanel;
+ $("jewelCut").onclick=()=>jewelPanel("cut");$("jewelSet").onclick=()=>jewelPanel("socket");$("jewelBack").onclick=()=>professionsPanel("jewel");$("jewelStock").onclick=materialsPanel;$("jewelCodex").onclick=jewelCodexPanel;$("jewelExchange").onclick=workshopProgressPanel;
  if($("jewelItem"))$("jewelItem").onchange=()=>{jewelTarget=$("jewelItem").value;jewelIndex=0;jewelPanel("socket")};
  document.querySelectorAll("[data-jewel-slot]").forEach(b=>b.onclick=()=>{jewelIndex=+b.dataset.jewelSlot;jewelPanel("socket")});
  if($("extractJewel"))$("extractJewel").onclick=()=>{if(removeJewel(jewelTarget,jewelIndex))jewelPanel("socket")};
  function rows(){
   const socket=jewelMode==="socket";let data=[];
   for(let k of JEWEL_KEYS){if(socket&&!eligibleStats(cl).includes(k))continue;if(jewelFilter&&!(JEWEL_DEFS[k].name+" "+STAT_NAMES[k]).toLowerCase().includes(jewelFilter.toLowerCase()))continue;
-   for(let g=0;g<8;g++){let id=(socket?"cut_":"raw_")+k,n=matCount(id,g);if(!n||jewelGrade!=="all"&&+jewelGrade!==g)continue;
+   for(let g=0;g<8;g++){let id=(socket?"cut_":"raw_")+k,n=socket?matCount(id,g):craftStockCount(id,g);if(!n||jewelGrade!=="all"&&+jewelGrade!==g)continue;
     let req=jewelRequirements(k,g),ok=socket?here&&it&&g<=socketGradeLimit(it)&&!it.sockets?.[jewelIndex]&&player.gold>=socketCost(g):here&&canCraft(req);
     data.push('<div class="jewel-row"><canvas data-jewel-icon="'+id+':'+g+'" width="32" height="32"></canvas><div><strong style="color:'+MATERIAL_GRADES[g][1]+'">'+esc(matLabel(id,g))+' ×'+n+'</strong><small>'+esc(jewelBonusText(k,g))+'</small><small>'+(socket?'Setting '+coin(socketCost(g))+(it&&g>socketGradeLimit(it)?' · Grade too high':''):'Skill '+req.skill+' · '+req.scrap+' scrap · '+coin(req.gold))+'</small></div><button data-jewel-action="'+k+':'+g+'" '+(!ok?'disabled':'')+'>'+(socket?'Set':'Cut')+'</button></div>')
    }

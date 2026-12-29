@@ -35,10 +35,10 @@ function gatherDungeonNode(p){
  if(current!=='dungeon'||scene.secretKind||!scene.props.includes(p)||p.used||!validDungeonNode(p)||dist(player,p)>60||!lineClear(player,p))return false;
  if(inCombat()){notify('Clear nearby enemies before gathering');return false}
  p.used=true;let ore=p.type==='dungeonOre',profession=ore?'mining':'herbalism';
- trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85),id=ore?'ore':p.ingredient;
+ trainProf(profession);let grade=qualityGrade(profession,scene.floor),id=ore?'ore':p.ingredient;
  addMat(id,grade);let msg=matLabel(id,grade);
- if(Math.random()<(ore?.18:.13)){let g=rollMatGrade(ore?skillLevel(profession)/85:0),extra=ore?'gem':'seed';addMat(extra,g);msg+=' + '+matLabel(extra,g)}
- if(ore){let stones=rawStoneDrops();if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
+ if(Math.random()<(ore?.18:.13)){let g=qualityGrade(profession,scene.floor),extra=ore?'gem':'seed';addMat(extra,g);msg+=' + '+matLabel(extra,g)}
+ if(ore){let stones=rawStoneDrops(Math.random,p.variant,scene.floor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
 }
 function drawDungeonGathering(c,p){
  if(p.type==='dungeonOre'){rockArt(c,p.x,p.y,p.variant,true,true)}

@@ -99,12 +99,12 @@ const ARCHER_CLOAK_MATERIALS=[
  ['#22263a','#566581','#a7afc6','#a39b8d','#c6c1e0']
 ];
 function archerMaterial(d){
- if(guildSkinArt(d))return guildSkinArt(d);
+ if(guildSkinArt(d))return guildSkinArt(d);if(d.extraStyle)return extraSkinMaterial(d);
  if(d.classId!=='archer')return armoryMaterial(d);
  let p=(d.slot==='Weapon skin'?ARCHER_WEAPON_MATERIALS:ARCHER_CLOAK_MATERIALS)[d.slot==='Weapon skin'?d.tier*4+d.variant:d.tier*3+d.variant-4];
  return {dark:p[0],mid:p[1],light:p[2],trim:p[3],glow:p[4],fx:skinArt(d).fx,hood:skinArt(d).hood};
 }
-function archerDesign(d){if(!d)return null;if(guildSkinArt(d))return guildSkinArt(d).design;if(d.classId!=='archer')return armoryDesign(d);return d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4]}
+function archerDesign(d){if(!d)return null;if(guildSkinArt(d))return guildSkinArt(d).design;if(d.classId!=='archer')return armoryDesign(d);let q=d.slot==='Weapon skin'?ARCHER_BOWS[d.tier*4+d.variant]:ARCHER_CAPES[d.tier*3+d.variant-4];return d.extraStyle&&d.slot==='Cloak skin'?{...q,hood:skinArt(d).hood}:q}
 function archerArtTitle(d){let q=archerDesign(d);return q?q.title:skinArt(d).name}
 // Six grip locations, each from an original atlas pose. Rear idle holds the
 // bow on the other side; the game mirrors the entire right-facing frame for west.

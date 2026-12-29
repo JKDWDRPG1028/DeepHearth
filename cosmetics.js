@@ -6,8 +6,18 @@ const COSMETIC_TIERS=[
  {rarity:4,boss:.00035,words:['Amethyst','Duskforged','Witchfire','Night Crystal','Violet Oath','Duskwoven','Starveil'],colors:['#c28bed','#854ab4','#df99df','#7176d9','#8452bd','#513f83','#a4a4e5']},
  {rarity:6,boss:.00006,words:['Sunforged','Emberheart','Ancient Gold','Dragonfire','Royal Flame','Golden Knot','Bloodamber'],colors:['#ffc867','#f08e49','#dfb354','#f6694e','#b26b31','#e0b94f','#a53e35']},
  {rarity:8,boss:.0000075,words:['Bloodmoon','Worldbreaker','Crimson Star','Void Ruby','Oath of Ash','Vermilion','Eclipse'],colors:['#e75165','#f3948d','#ff667d','#a83769','#ad374b','#c45343','#6f385b']},
- {rarity:10,boss:.000001,words:['Aesir Light','Yggdrasil','Aurora','Celestial','Crown of Dawn','World Tree','Astral'],colors:['#fff0ad','#7bf5ce','#a6f1ee','#bfb6ff','#d6bd72','#75dbc1','#b4c1ed']}
+ {rarity:10,boss:.000001,words:['Aesir Light','Yggdrasil','Aurora','Celestial','Crown of Dawn','World Tree','Astral'],colors:['#fff0ad','#7bf5ce','#a6f1ee','#bfb6ff','#d6bd72','#75dbc1','#b4c1ed']},
+ {"rarity":0,"boss":0,"artTier":0,"value":25,"words":["Weathered","Blackwood","Stonecut","Tarnished","Trailworn","Ragged","Furtrimmed"],"colors":["#918b79","#53504a","#858781","#85725f","#715547","#4e5750","#a28b67"]},
+ {"rarity":3,"boss":0,"artTier":1,"value":290,"words":["Verdigris","Stormglass","Bogsilver","Marshborn","Mistguard","Rainwoven","Owlfeather"],"colors":["#547f79","#617e91","#939d89","#4a7152","#525d70","#79979a","#777966"]},
+ {"rarity":5,"boss":0,"artTier":2,"value":1000,"words":["Gravegold","Hollowstar","Wyrmglass","Thornruby","Sable Oath","Bloodthorn","Midnight"],"colors":["#a88b62","#74739c","#567f8e","#a34c59","#444050","#89454e","#464e6d"]},
+ {"rarity":7,"boss":0,"artTier":3,"value":3400,"words":["Magma Vein","Dawnsteel","Frostfire","Ancient Oak","Cinder Crown","Dwarven Sun","Forgeheart"],"colors":["#be5b30","#b7a36e","#488d9c","#78734b","#8e4836","#a08347","#a34b27"]},
+ {"rarity":9,"boss":0,"artTier":4,"value":10000,"words":["Fateweaver","Voidglass","Runeblood","Soulforge","Runic Dusk","Frostshroud","Wyrmsoul"],"colors":["#6d4892","#49486d","#974957","#8a949a","#493c72","#65909c","#73534c"]},
+ {"rarity":11,"boss":0,"artTier":5,"value":26000,"words":["Epoch","First Flame","Silver Eclipse","Astral Storm","Primordial Night","Sunken Star","Doomweave"],"colors":["#8d795e","#c27e36","#929ec1","#696a9f","#473952","#465d79","#8b4b39"]},
+ {"rarity":12,"boss":0,"artTier":5,"value":42000,"words":["Everwinter","Ancient Thunder","Worldroot","Obsidian Halo","Eternal Ember","Evernight","Cold Star"],"colors":["#6d9db0","#927eaa","#58846c","#444959","#9d5238","#3b364e","#a9b5c0"]},
+ {"rarity":13,"boss":0,"artTier":5,"value":80000,"words":["Godflame","Skybreaker","Dawn of Worlds","Niflheim","Crown of Ash","Heavenforge","Last Light"],"colors":["#b87c3e","#7f94b4","#d3b47b","#776a9c","#733b35","#7aa99c","#a7a1ad"]}
 ];
+const COSMETIC_BOSS_RATES=[.012,.0105,.005,.004,.003,.0022,.0017,.0013,.001,.0008,.0006,.0005,.0004,.0003];
+for(let t of COSMETIC_TIERS)t.boss=COSMETIC_BOSS_RATES[t.rarity];
 const COSMETIC_CLASS_WORDS={
  berserker:['Cleaving Axes','Fell Axes','Twin Hatchets','Ravager Axes','Raider Mantle','Warcloak','Battle Cape'],
  archer:['Longbow','Hunting Bow','Recurve Bow','Runebow','Warden Mantle','Stalker Cape','Huntsman Cloak'],
@@ -30,7 +40,7 @@ function skinMotif(id,x,y){
  if(id==='knight')return a===2&&b<=4||b===4&&a<=2;
  return (a===0||b===0||a===b)&&a+b<=6;
 }
-const COSMETICS=CLASSES.flatMap(c=>COSMETIC_TIERS.flatMap((t,ti)=>t.words.map((word,i)=>({id:c.id+':'+ti+':'+i,classId:c.id,rarity:t.rarity,tier:ti,variant:i,slot:SKIN_SLOTS[i<4?0:1],name:word+' '+COSMETIC_CLASS_WORDS[c.id][i],color:classSkinColor(t.colors[i],c.id,i>=4),value:[45,140,550,1800,6500,18000][ti]}))));
+const COSMETICS=CLASSES.flatMap(c=>COSMETIC_TIERS.flatMap((t,ti)=>t.words.map((word,i)=>({id:c.id+':'+ti+':'+i,classId:c.id,rarity:t.rarity,tier:t.artTier??ti,extraStyle:ti>=6,variant:i,slot:SKIN_SLOTS[i<4?0:1],name:word+' '+COSMETIC_CLASS_WORDS[c.id][i],color:classSkinColor(t.colors[i],c.id,i>=4),value:t.value??[45,140,550,1800,6500,18000][ti]}))));
 const GUILD_SKINS=[
  {id:'guild:hunter:bow',classId:'archer',slot:'Weapon skin',name:'Sunthorn, Bow of the Hunt',color:'#879954',guildSkin:'hunterBow',rarity:6,tier:3,variant:0,value:1800},
  {id:'guild:hunter:cloak',classId:'archer',slot:'Cloak skin',name:'Baldur’s Wildwood Mantle',color:'#5b7550',guildSkin:'hunterCloak',rarity:6,tier:3,variant:4,value:1800},
@@ -57,7 +67,7 @@ function validateCosmeticSave(s){
 }
 function cosmeticChance(source,tier){return COSMETIC_TIERS[tier].boss*(source==='boss'?1:source==='enemy'?.04:source==='pot'?.015:0)}
 function rollCosmetic(source,rand=Math.random){
- let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let c=CLASSES[Math.floor(rand()*CLASSES.length)],v=Math.floor(rand()*7);return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
+ let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],v=Math.floor(rand()*7);return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
  return null
 }
 let cosmeticAlertUntil=0;
@@ -96,9 +106,9 @@ function drawCosmeticIcon(c,it){let d=skinDef(it);if(!d)return;try{if(d.classId=
 function renderSkinDetail(el,it,vendor){
  let inBag=player.cosmeticBag.some(q=>q.id===it.id),ok=it.classId===cl.id;
  el.innerHTML='<div class="inv-inspect"><canvas id="inspectIcon" width="32" height="32"></canvas><div><strong style="color:'+RARITIES[it.rarity][1]+'">'+esc(it.name)+'</strong><small>'+RARITIES[it.rarity][0]+' · '+it.slot+(inBag?'':' · Equipped')+'</small></div></div><div class="inv-stats '+(ok?'':'negative')+'">'+skinClassName(it)+' only · No combat attributes</div><small>'+esc(fullArmoryTitle(skinDef(it)))+' · '+(skinArt(skinDef(it)).hood?'Fitted hood · ':'')+'</small><small>'+(inBag?'Physical appearance item. Transfer through the shared Hearth bank or sell to a trader.':'Your underlying equipment and attributes are unchanged.')+'</small><div class="inv-buttons">'+(vendor?(inBag?'<button id="skinSell" class="primary">Sell for '+coin(it.value)+'</button>':'Remove before trading.'):inBag?'<button id="skinEquip" class="primary" '+(!ok?'disabled':'')+'>Equip appearance</button><button id="skinDiscard" class="warning">Discard</button>':'<button id="skinRemove" '+(player.cosmeticBag.length>=COSMETIC_PACK_SIZE?'disabled':'')+'>Remove appearance</button>')+'</div><div id="invConfirm"></div>';
- drawCosmeticIcon($('inspectIcon').getContext('2d'),it);let refresh=(id=null)=>{let scroll=$('invScroll')?.scrollTop||0;persist();inventoryPanel(id,vendor,scroll)};
+ attachItemLock(el,it,vendor);drawCosmeticIcon($('inspectIcon').getContext('2d'),it);let refresh=(id=null)=>{let scroll=$('invScroll')?.scrollTop||0;persist();inventoryPanel(id,vendor,scroll)};
  if($('skinEquip'))$('skinEquip').onclick=()=>{if(equipSkin(it.id))refresh(it.id)};
  if($('skinRemove'))$('skinRemove').onclick=()=>{if(unequipSkin(it.slot))refresh(it.id)};
  if($('skinSell'))$('skinSell').onclick=()=>enterInventoryTrade('sell',it.id);
- if($('skinDiscard'))$('skinDiscard').onclick=()=>{$('invConfirm').innerHTML='<span class="warning">Permanently discard this appearance?</span><button id="skinYes">Confirm</button><button id="skinNo">Cancel</button>';$('skinNo').onclick=()=>$('invConfirm').innerHTML='';$('skinYes').onclick=()=>{let i=player.cosmeticBag.findIndex(q=>q.id===it.id);if(i>=0){player.cosmeticBag.splice(i,1);refresh()}}}
+ if($('skinDiscard'))$('skinDiscard').onclick=()=>{$('invConfirm').innerHTML='<span class="warning">Permanently discard this appearance?</span><button id="skinYes">Confirm</button><button id="skinNo">Cancel</button>';$('skinNo').onclick=()=>$('invConfirm').innerHTML='';$('skinYes').onclick=()=>{let i=player.cosmeticBag.findIndex(q=>q.id===it.id);if(i>=0&&!it.locked){player.cosmeticBag.splice(i,1);refresh()}}}
 }

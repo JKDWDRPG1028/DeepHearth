@@ -253,3 +253,6 @@ html, body, #game, #game * {
 .vault-detail{position:sticky;bottom:0;background:#242722;border:1px solid #857257;border-radius:5px;padding:7px;margin-top:7px;box-shadow:0 -4px 9px #101519a8;z-index:2}.vault-detail strong{display:block;font-size:12px}.vault-detail small{display:block;font-size:10px;line-height:1.4;color:#d3c8b4}.vault-detail label{display:flex;gap:8px;align-items:center;font-size:11px;padding:4px 0}.vault-detail input{width:100px;max-width:50%;padding:5px;color:#ead8bd;background:#141b20;border:1px solid #887356;border-radius:4px}.vault-detail .columns{margin:5px 0 0}.vault-detail .columns button{min-height:30px;font-size:12px}
 .vault-cell.empty{touch-action:pan-y}.material-filter{margin:5px 0}.material-filter button{font-size:10px}
 #stoneSearch{width:100%;background:#162126;color:#e7dfcd;border:1px solid #74634b;border-radius:5px;padding:8px;margin:5px 0}
+
+.inv-cell .protected-item{position:absolute;top:1px;left:3px;bottom:auto;right:auto;color:#ebdc8e;font-size:10px;text-shadow:0 1px 2px #000;pointer-events:none}
+#saveHealth[hidden]{display:none!important}

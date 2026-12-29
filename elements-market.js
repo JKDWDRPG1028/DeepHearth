@@ -1,11 +1,11 @@
 "use strict";
 // Two independent encounter attributes: elemental affinity and rarity.
-const ENEMY_ELEMENTS=['frost','fire','poison','lightning','nature','shadow'];
-const ELEMENT_COLORS={frost:'#9bdeff',fire:'#ff8548',poison:'#b4d451',lightning:'#f9df70',nature:'#65c58a',shadow:'#be8be5'};
+const ENEMY_ELEMENTS=['frost','fire','poison','lightning','nature','shadow','arcane'];
+const ELEMENT_COLORS={frost:'#9bdeff',fire:'#ff8548',poison:'#b4d451',lightning:'#f9df70',nature:'#65c58a',shadow:'#be8be5',arcane:'#a2a4ff'};
 const ENEMY_RARITIES=[['Common','#b9b7b4',1,1],['Uncommon','#6cb765',1.12,1.08],['Rare','#6099e7',1.28,1.17],['Epic','#ae79ef',1.52,1.30],['Legendary','#f0a142',1.85,1.48]];
 function enemyVariantValid(e){return (e.element==null||ENEMY_ELEMENTS.includes(e.element))&&(e.enemyRarity==null||Number.isInteger(e.enemyRarity)&&e.enemyRarity>=0&&e.enemyRarity<ENEMY_RARITIES.length)&&(e.variantBalance==null||e.variantBalance===1)}
 function initEnemyVariant(e,seed){
- if(!ENEMY_ELEMENTS.includes(e.element))e.element=ENEMY_ELEMENTS[Math.floor(hash(Math.floor(e.originX||e.x),Math.floor(e.originY||e.y),seed^0x5f37c221)*6)];
+ if(!ENEMY_ELEMENTS.includes(e.element))e.element=ENEMY_ELEMENTS[Math.floor(hash(Math.floor(e.originX||e.x),Math.floor(e.originY||e.y),seed^0x5f37c221)*ENEMY_ELEMENTS.length)];
  if(!Number.isInteger(e.enemyRarity)||!ENEMY_RARITIES[e.enemyRarity]){let r=hash(Math.floor(e.originY||e.y),Math.floor(e.originX||e.x),seed^0x417a9c23);e.enemyRarity=r<.72?0:r<.92?1:r<.985?2:r<.998?3:4}
  if(e.variantBalance!==1){let rr=ENEMY_RARITIES[e.enemyRarity],ratio=e.dead?0:clamp(e.hp/Math.max(1,e.max),0,1);e.max=Math.round(e.max*rr[2]);e.hp=e.dead?0:Math.max(1,Math.round(e.max*ratio));e.damage*=rr[3];e.variantBalance=1}
 }
@@ -55,7 +55,7 @@ function marketPanel(){
  for(let [i,q] of gate.stock.entries()){let it=q.item,r=RARITIES[it.rarity];html+='<section class="stat-group"><div class="stat-row"><span><strong style="color:'+r[1]+'">'+esc(it.name)+'</strong><small>'+r[0]+' · Lv '+it.level+' · '+esc(it.slot)+'</small><small>'+esc(itemStatText(it))+'</small></span><b>'+coin(q.price)+'</b></div><button data-market-buy="'+i+'" '+(q.sold||player.gold<q.price||player.bag.length>=PACK_SIZE?'disabled':'')+'>'+(q.sold?'Sold':'Buy · '+coin(q.price))+'</button></section>'}
  openPanel('market',html);closeButton();$('marketSell').onclick=()=>inventoryPanel(null,true);document.querySelectorAll('[data-market-buy]').forEach(b=>b.onclick=()=>{if(purchaseMarket(+b.dataset.marketBuy))marketPanel()})
 }
-function breakDungeonPot(p){if(p.used||!scene.props.includes(p)||p.type!=='breakablePot')return false;p.used=true;drop(p.x,p.y,'currency',{amount:Math.max(1,Math.round(integer(1,4)*(1+scene.floor*.25)))});burst(p.x,p.y-8,'#b98f70',8);log('Pot broken');persist();return true}
+function breakDungeonPot(p){if(p.used||!scene.props.includes(p)||p.type!=='breakablePot')return false;p.used=true;drop(p.x,p.y,'currency',{amount:Math.max(1,Math.round(integer(1,4)*(1+scene.floor*.25)))});burst(p.x,p.y-8,'#b98f70',8);log('Pot broken');maybeDropCosmetic(p.x,p.y,'pot');persist();return true}
 function drawMarketProp(c,p){
  let x=p.x,y=p.y;
  if(p.type==='breakablePot'){prop(c,x,y,'pot',p.variant||0,clock);return true}

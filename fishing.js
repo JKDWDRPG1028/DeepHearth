@@ -58,11 +58,11 @@ function reelFishing(){
  if(Math.random()>=fishingCatchChance()){notify('The fish broke free!',2.8);return false}
  fishingFx.success=true;
  if(f.outdoor){
-  let grade=rollMatGrade(skillLevel('fishing')/85+Math.min(.25,stat().fishFortune/400));
+  let grade=qualityGrade('fishing',player.maxFloor);
   addMat('fish',grade);let msg=matLabel('fish',grade);log(msg);notify('Catch landed: '+msg,3.4)
  }else{
   // Same rewards and conditional loot mix as the old successful pool catch.
-  let fst=stat(),r=Math.random(),chance=.36+Math.min(.25,fst.fishFortune/200);
+  if(Math.random()<.55){let grade=qualityGrade("fishing",scene.floor);addMat("fish",grade);log("Additional catch: "+matLabel("fish",grade))}let fst=stat(),r=Math.random(),chance=.36+Math.min(.25,fst.fishFortune/200);
   if(r<chance){
    let item=makeItem(player.floor,rollGearRarity(fst.find+Math.min(100,fst.fishFortune),.12),pick(slots(cl))),l={id:uid(),x:player.x,y:player.y,type:'gear',item};
    if(takeLoot(l))notify('Catch landed: '+item.name,3);

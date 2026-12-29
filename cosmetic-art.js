@@ -73,7 +73,7 @@ const GUILD_ART={
 };
 function guildSkinArt(d){return d?.guildSkin?GUILD_ART[d.guildSkin]:null}
 function guildCloakThreat(){return !!(player&&current==='dungeon'&&scene?.enemies.some(e=>!e.dead&&dist(e,player)<150&&lineClear(player,e)))}
-function skinArt(d){if(guildSkinArt(d))return guildSkinArt(d);let [name,dark,mid,light,trim,texture,fx,hood]=SKIN_ART[d.tier][d.variant];return {name,dark,mid,light,trim,texture,fx,hood:!!hood}}
+function skinArt(d){if(guildSkinArt(d))return guildSkinArt(d);if(d.extraStyle)return extraSkinMaterial(d);let [name,dark,mid,light,trim,texture,fx,hood]=SKIN_ART[d.tier][d.variant];return {name,dark,mid,light,trim,texture,fx,hood:!!hood}}
 function skinAnimated(d){return !!d&&!!skinArt(d).fx&&d.tier>=2}
 function artMix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
 function artClamp(v){return Math.max(0,Math.min(1,v))}
@@ -217,4 +217,9 @@ function rarityIconFinish(c,d){
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){let i=(y*32+x)*4;if(!m[y*32+x])continue;artPixel(a,i,d,s,x+(cloth?14:0),y+(cloth?8:0),cloth,1,artMaskEdge(m,32,32,x,y))}
  emitAttachedFx(a,m,32,32,s,d,1,cloth);c.putImageData(data,0,0);
  if(cloth&&s.hood){let P=(p,col)=>pp(c,p,col),R=(x,y,w,h,col)=>rect(c,x,y,w,h,col);P([[16,0],[11,2],[8,7],[8,10],[12,13],[20,13],[24,10],[24,7],[21,2]],s.dark);P([[16,1],[12,3],[10,7],[11,10],[13,11],[19,11],[22,9],[22,7],[20,3]],s.mid);P([[16,3],[13,5],[12,9],[14,11],[18,11],[20,9],[19,5]],'#1c1b25');R(15,3,2,1,s.light);R(11,8,1,2,s.trim);R(20,8,1,2,s.trim)}
+}
+
+function extraSkinMaterial(d){
+ let [name,_,__,___,____,texture,oldFx,hood]=SKIN_ART[d.tier][d.variant],rgb=colorRGB(d.color),shade=(to,a)=>'#'+rgb.map((n,i)=>Math.round(n*(1-a)+to[i]*a).toString(16).padStart(2,'0')).join(''),fx=d.rarity>=7?['fire','frost','nature','void','holy','arcane','blood'][((d.rarity+d.variant)%7)]:oldFx;
+ return {name:d.name,dark:shade([16,16,22],.78),mid:shade([30,32,35],.23),light:shade([229,220,199],.26),trim:shade([211,180,114],.38),glow:shade([255,237,191],.4),texture,fx,hood:d.slot==='Cloak skin'&&(d.rarity>=9||!!hood)}
 }

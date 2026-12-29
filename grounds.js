@@ -62,10 +62,10 @@ function gatherNode(p,now=Date.now()){
  // Timers are wall-clock-based and shared across dwarves. Ore/herb nodes
  // recover one charge after 12 hours, including offline time.
  save.home.grounds.nodes[p.id]=now+NODE_TIMERS[p.node];
- let profession=p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=rollMatGrade(skillLevel(profession)/85),id=p.node==='herb'?p.ingredient:'ore';
+ let profession=p.node==='ore'?'mining':'herbalism';trainProf(profession);let grade=qualityGrade(profession,player.maxFloor),id=p.node==='herb'?p.ingredient:'ore';
  addMat(id,grade);let msg=matLabel(id,grade);
- if(p.node==='ore'&&Math.random()<.18){let r=rollMatGrade(skillLevel('mining')/85);addMat('gem',r);msg+=' + '+matLabel('gem',r)}
- if(p.node==='ore'){let stones=rawStoneDrops();if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}if(p.node==='herb'&&Math.random()<.13){let r=rollMatGrade();addMat('seed',r);msg+=' + '+matLabel('seed',r)}
+ if(p.node==='ore'&&Math.random()<.18){let r=qualityGrade('mining',player.maxFloor);addMat('gem',r);msg+=' + '+matLabel('gem',r)}
+ if(p.node==='ore'){let stones=rawStoneDrops(Math.random,p.variant,player.maxFloor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}if(p.node==='herb'&&Math.random()<.13){let r=rollMatGrade();addMat('seed',r);msg+=' + '+matLabel('seed',r)}
  burst(p.x,p.y-6,MATERIAL_GRADES[grade][1],12);notify(msg,4);log(msg);persist();return true
 }
 function plantPlot(p,grade,now=Date.now()){

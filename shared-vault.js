@@ -13,7 +13,7 @@ function normalizeSharedBank(s){
 }
 function stockValidKey(key){
  if(typeof key!=="string")return false;
- if(["scrap","bait"].includes(key))return true;
+ if(["scrap","bait","gold"].includes(key))return true;
  let [type,...rest]=key.split(":"),part=rest.join(":");
  if(type==="mat")return validStockKey(part,INGREDIENTS);
  if(type==="tonic")return validStockKey(part,TONICS);
@@ -23,17 +23,18 @@ function stockValidKey(key){
 }
 function stockCount(key){
  if(!stockValidKey(key))return 0;
- if(key==="scrap")return save.home.materials;if(key==="bait")return player.bait;
+ if(key==="scrap")return save.home.materials;if(key==="bait")return player.bait;if(key==="gold")return player.gold;
  let [type,...rest]=key.split(":"),part=rest.join(":");
  return (type==="mat"?save.home.ingredients[part]:type==="tonic"?save.home.tonics[part]:type==="food"?save.home.provisions[part]:save.home.conquests.keys[+part])||0
 }
 function stockChange(key,amount){
  if(!stockValidKey(key)||!Number.isSafeInteger(amount))return false;let n=stockCount(key)+amount;if(!Number.isSafeInteger(n)||n<0)return false;
- if(key==="scrap")save.home.materials=n;else if(key==="bait")player.bait=n;
+ if(key==="scrap")save.home.materials=n;else if(key==="bait")player.bait=n;else if(key==="gold")player.gold=n;
  else{let [type,...rest]=key.split(":"),part=rest.join(":");if(type==="vault")save.home.conquests.keys[+part]=n;else{let store=type==="mat"?save.home.ingredients:type==="tonic"?save.home.tonics:save.home.provisions;if(n)store[part]=n;else delete store[part]}}
  return true
 }
 function stockInfo(key){
+ if(key==="gold")return {name:"Coin reserve (copper)",color:"#e6bc6f",icon:"gold",desc:"Shared savings protected from death; withdraw before buying."};
  if(key==="scrap")return {name:"Salvaged scrap",color:MATERIAL_GRADES[0][1],icon:"scrap",desc:"Crafting currency"};
  if(key==="bait")return {name:"Fishing bait",color:MATERIAL_GRADES[0][1],icon:"bait",desc:"Fishing supplies"};
  let [type,id,g]=key.split(":"),grade=+g;
@@ -43,7 +44,7 @@ function stockInfo(key){
  return {name:VAULTS[+id]?.key||"Ancient vault key",color:"#d0b677",icon:"key",desc:"Ancient vault access"}
 }
 function stockRows(){
- let keys=[...materialStacks().map(q=>q.id==="scrap"?"scrap":"mat:"+q.key),...Object.keys(save.home.tonics).map(k=>"tonic:"+k),...Object.keys(save.home.provisions).map(k=>"food:"+k),...VAULTS.map((_,i)=>"vault:"+i),"bait"];
+ let keys=[...materialStacks().map(q=>q.id==="scrap"?"scrap":"mat:"+q.key),...Object.keys(save.home.tonics).map(k=>"tonic:"+k),...Object.keys(save.home.provisions).map(k=>"food:"+k),...VAULTS.map((_,i)=>"vault:"+i),"bait","gold"];
  return [...new Set(keys)].filter(key=>stockCount(key)>0).map(key=>({key,count:stockCount(key)}))
 }
 function vaultItemValid(it){
@@ -122,7 +123,7 @@ let vaultTab="gear",vaultPages={pack:0,vault:0},vaultSelection=null,vaultDrag=nu
 function vaultDescribe(t,it){if(t==="stock")return stockInfo(it.key);return {name:it.name,color:RARITIES[it.rarity][1],desc:(CLASSES.find(c=>c.id===it.classId)?.name||it.classId)+" · "+it.slot+(t==="gear"?" · Lv "+it.level+" · "+statsText(it):" · Appearance only")}}
 function vaultIcon(c,t,it){
  if(!it)return;if(t!=="stock"){pixelGear(c,it);return}
- let info=stockInfo(it.key);if(["tonic","food","bait","key"].includes(info.icon)){
+ let info=stockInfo(it.key);if(info.icon==="gold"){c.clearRect(0,0,32,32);for(let [x,y] of [[10,20],[21,20],[16,11]]){ellipse(c,x,y,8,5,"#75502e");ellipse(c,x,y-2,8,5,"#c79644");ellipse(c,x,y-3,5,3,"#ecc67a");rect(c,x-1,y-4,2,3,"#946535")}return}if(["tonic","food","bait","key"].includes(info.icon)){
   c.clearRect(0,0,32,32);
   if(info.icon==="tonic"){poly(c,[[12,3],[20,3],[20,10],[26,16],[27,24],[21,29],[11,29],[5,24],[6,16],[12,10]],"#39444d");poly(c,[[8,19],[24,19],[23,26],[10,26]],"#c86e79");rect(c,13,3,6,6,"#af926b");rect(c,10,14,2,5,"#d2dddf")}
   else if(info.icon==="food"){ellipse(c,16,19,12,9,"#5b4537");ellipse(c,16,16,11,7,"#b99a59");rect(c,11,12,3,7,"#e5c382");rect(c,18,12,3,6,"#e5c382")}

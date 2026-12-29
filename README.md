@@ -1,9 +1,70 @@
-# Deephearth v1.27 — Jewels of the Deep
+# Deephearth v1.28 — Oaths of Fortune
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.28 — Oaths of Fortune
+
+This audit-driven update fixes progression bottlenecks without increasing ordinary
+equipment drop rates or reducing the first-discovery rarity of hidden rooms.
+
+- Odin can now award repeatable post-palace assignments (12 elite/guardian kills,
+  100 reputation per report). Arcane is a real enemy affinity. Ascension can roll
+  all 14 rarities, but every individual upgrade remains capped at 2%.
+- Recipes are permanent class/slot/rarity patterns. The craft level is bounded
+  by character level + 2, deepest floor and profession mastery. Choose a lower
+  level with the forge level input. Familiar recipes and higher rarity recipe
+  odds are more accessible; four same-rarity pattern pages plus currency can
+  research a missing slot. Practice is available at rescued professions.
+- All eight material grades may be refined with escalating mastery, cost and
+  frontier requirements. Deep gathering and mastery raise material quality.
+  Veins have six themed stone pools; three (four for Epic and higher) raw
+  stones of the same grade can be exchanged for a selected family. The
+  Crystal Beetle can occasionally yield extra raw stones.
+- Successful dungeon fishing has a 55% additional Silverfin chance, with
+  slightly expanded bait sources and a costly Hearth bait option. Fishing
+  timing, unsuccessful casts and outdoor 12-hour cooldowns/7 casts remain.
+- 686 ordinary appearances (7 per class per rarity) plus 4 quest appearances.
+  Original skin IDs, designs and values are preserved. New skins extend
+  the existing silhouette families with new palettes/effects; they are not
+  392 distinct hand-painted silhouettes. 65% of drops favor the active class;
+  every other class remains findable. Four unwanted same-rarity appearances
+  may be exchanged for one chosen skin. Guild cosmetics remain quest-only.
+- Inspect locked vault doors to record waymarks. Visit discovered vaults and
+  hidden shops through Journal > Waymarks & rewards from the Hearth.
+  First vault clears now guarantee Epic+ equipment, two other standard items,
+  a blueprint and ingredients. Vault locks still require matching keys.
+  Kaldhavn and rune shops restock every seven days, without repeating the
+  initial discovery count or covenant relic. Older saves with historical
+  shop discovery counts but no retained entrance get reconstructed waymarks
+  for the active dwarf (historical shop inventory cannot be reconstructed).
+- Frontier guardians grant one regional oath mark; 12 marks, 2 Uncommon
+  regional reagents and currency can yield a chosen scalable Epic regional
+  set piece. Existing random named items still drop.
+- Loom pressure: first three passives each add an enemy per combat room;
+  later passives strengthen reinforcements to champion grades rather than
+  adding another whole enemy per room. Reinforcement drops and XP are
+  discounted; normal dungeon attack starts are paced in crowded encounters.
+  Late normal boss telegraphed area damage is approximately 10% lower and
+  Templar/Cleric receive a gradual late physical-damage increase up to 10%.
+  Existing saved floors keep their exact generated enemies.
+- Protect gear or appearances from sale, salvage and discard. Coin reserves
+  deposit like supplies in the shared bank, protected from death. Optional
+  Hearth crafting uses banked ingredients and scrap after satchel supplies
+  (withdraw cut jewels before socketing and cash before spending).
+- Autosave failure has a visible warning and the menu/log reminds players
+  to export backups. Older duplicate fixed-level recipes collapse to one
+  permanent blueprint per class/slot/rarity with two scrap per extra copy.
+
+### Installing
+Export a JSON backup first. If already on v1.27, extract and upload *all files*
+in the v1.28 update-only archive to the same GitHub Pages repository, replacing
+identical filenames and adding progression.js. Otherwise upload the full v1.28
+archive. Keep the same repository path/origin for the browser save. Reload until
+the title says Oaths of Fortune · v1.28. The old storage key is unchanged.
+No GitHub publish or device-specific testing is implied by this package.
 
 ## v1.27 — Jewels of the Deep
 

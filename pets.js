@@ -133,7 +133,7 @@ function petMeleeGuard(v,kind,now=Date.now()){
 }
 function petMiningBonus(random=Math.random){
  if(player?.pet!=="beetle"||random()>=.15)return "";
- let id=random()<.7?"ore":"gem";addMat(id,0);queuePetVisual("beetle",player);let msg=matLabel(id,0);log("Gem Seeker · "+msg);return msg
+ let raw=random()<.35,id=raw?"raw_"+themedStoneKey(random,null):random()<.7?"ore":"gem",grade=raw?qualityGrade("mining",player.maxFloor,random):0;addMat(id,grade);queuePetVisual("beetle",player);let msg=matLabel(id,grade);log("Gem Seeker · "+msg);return msg
 }
 function petHitDamage(d,foe,damage,random=Math.random){
  if(d.id==="wolf"&&foe.hp/foe.max<.40){queuePetVisual("wolf",foe);return damage*1.35;}

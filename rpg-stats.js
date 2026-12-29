@@ -53,7 +53,7 @@ function statFor(c,p){
  s.spellPower=flat('spellPower',mag?5+intel*.82:0);
  s.healPower=flat('healPower',mag?3+intel*.28+spi*.35:0);
  s.weaponDamage=flat('damage',c.damage*growth);
- s.physicalDamage=s.weaponDamage+s.attackPower*.52;
+ s.physicalDamage=(s.weaponDamage+s.attackPower*.52)*(c.id==="templar"||c.id==="cleric"?1+Math.min(.10,Math.max(0,l-15)*.007):1);
  s.magicDamage=s.weaponDamage+s.spellPower*.65;
  s.damage=c.id==='sorcerer'?s.magicDamage:s.physicalDamage;
  s.armor=flat('armor',(c.armor==='Heavy'?13:c.armor==='Leather'?7:3)*growth+agi*.42);
@@ -112,7 +112,7 @@ function selectTalentOptions(pending){
  // Cyclic access to all eligible attributes: each level/ascension offers a
  // comprehensive-pool pick, alongside a class priority and utility/ability.
  for(let i=0;i<3;i++){let pool=pools[i].filter(k=>eligible.includes(k)&&!options.some(o=>o.key===k));if(!pool.length)pool=eligible.filter(k=>!options.some(o=>o.key===k));let key=rotate(pool,rotation+(i===0?0:i===1?3:11));
- let rarity=pending.asc?Math.min(7,rollRarity(2)):0,amount=pending.asc?Math.min(2,.85+rarity*.18+random()*.25):.5+random();amount=Math.max(.5,Math.min(2,Math.round(amount*10)/10));
+ let rarity=pending.asc?rollAscensionRarity(random):0,amount=pending.asc?Math.min(2,.85+rarity*.18+random()*.25):.5+random();amount=Math.max(.5,Math.min(2,Math.round(amount*10)/10));
  let skillKey=abilities.includes(key),skillNum=Number(key.slice(-1)),name=pending.asc?(skillKey?(skillNum===3?SURVIVAL[cl.id].name:cl.skills[skillNum-1][0])+(key.startsWith('power')?' Mastery':' Discipline'):pick(TALENT_CLASS[cl.id])+' '+pick(TALENT_WORDS))+' '+pending.level+'-'+(i+1):STAT_NAMES[key];
  options.push({key,rarity,amount,name,id:pending.level+':'+(pending.asc?'A':'N')+':'+i})
  }pending.options=options;persist();return options

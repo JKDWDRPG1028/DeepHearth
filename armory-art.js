@@ -142,7 +142,7 @@ const ARMORY_CLOTH_COLOR={
  cleric:[['#84745b','#bcaa86'],['#8c927f','#c1b99d'],['#82708c','#c3b490'],['#936d4e','#ccb077'],['#7a6656','#c9b58e'],['#98907c','#d5c395']]
 };
 function armoryMaterial(d){
- if(guildSkinArt(d))return guildSkinArt(d);
+ if(guildSkinArt(d))return guildSkinArt(d);if(d.extraStyle)return extraSkinMaterial(d);
  let q=armoryDesign(d),p=(d.slot==='Weapon skin'?ARCHER_WEAPON_MATERIALS:ARCHER_CLOAK_MATERIALS)[q.mat],dy=ARMORY_DYES[d.classId],cloth=d.slot==='Cloak skin';
  let shade=(hex,tone,amt)=>'#'+artMix(colorRGB(hex),colorRGB(tone),amt).map(n=>n.toString(16).padStart(2,'0')).join('');
  let co=ARMORY_CLOTH_COLOR[d.classId][d.tier],mix=cloth?(d.variant===6?.44:.59):.12;
@@ -193,7 +193,7 @@ function armoryClothDetail(col,d,q,u,v,fold,noise,D,M,H,T){
  }
  return col
 }
-function fullArmoryTitle(d){return d.classId==='archer'?archerArtTitle(d):armoryDesign(d).title}
+function fullArmoryTitle(d){if(d.extraStyle)return d.name;return d.classId==='archer'?archerArtTitle(d):armoryDesign(d).title}
 // Grip, former head/tip, mirror side and exact removal box. Coordinates refer
 // to the 60x46 atlas cells. An empty pose means its weapon is actually hidden.
 const ARMORY_RIG={

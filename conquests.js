@@ -82,10 +82,10 @@ function openVaultChest(p){
  let i=vaultIndex(scene.secretKind);if(i<0||p.used||!scene.props.includes(p))return false;
  if(inCombat()||scene.enemies.some(e=>!e.dead)){notify("Defeat every vault guardian and sentry first",3);return false}
  p.used=true;let c=conquestCounts(),first=c.vaults[i]===0;c.vaults[i]++;let v=VAULTS[i];
- // Three independent standard loot-table rolls, no guaranteed high rarity.
- for(let n=0;n<3;n++)dropGear({...p,level:scene.floor},n===0?.85:.25);
+ // Guaranteed Epic+ prize, two normal rolls and a chance at a blueprint.
+ drop(p.x,p.y,"gear",{item:makeItem(scene.floor,Math.max(4,rollGearRarity(stat().find,.85)),pick(slots(cl)))});for(let n=0;n<2;n++)dropGear({...p,level:scene.floor},.25);if(first||Math.random()<.45){let slot=pick(slots(cl)),rarity=Math.max(2,rollGearRarity(stat().find,.8,true));drop(p.x,p.y,"recipe",{recipe:{id:uid(),slot,rarity,level:scene.floor,classId:cl.id,name:PREFIX[rarity]+" "+baseName(slot,cl)}})}
  drop(p.x,p.y,"currency",{amount:Math.round((scene.floor+4)*75)});drop(p.x,p.y,"material",{amount:2});
- drop(p.x,p.y,"ingredient",{ingredient:REGIONS[v.biome].mat,grade:Math.random()<.12?2:1,amount:1});
+ drop(p.x,p.y,"ingredient",{ingredient:REGIONS[v.biome].mat,grade:Math.max(1,qualityGrade("mining",scene.floor)),amount:2});
  burst(p.x,p.y-12,v.color,24);notify(first?v.relic+" sent to your Hearth!":v.name+" plundered!",4);log(first?"New vault relic: "+v.relic:"Vault rewards released");persist();return true
 }
 // A predictable tell and recovery window, with no unavoidable screen-wide damage.

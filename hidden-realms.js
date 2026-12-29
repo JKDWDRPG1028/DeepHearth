@@ -101,7 +101,7 @@ function hiddenNear(type,r=70){return !!scene?.props.some(p=>p.type===type&&dist
 function recordHiddenVisit(gate){if(!isHiddenKind(gate.kind)||gate.hiddenVisited)return;gate.hiddenVisited=true;if(gate.kind==="runecarver"){gate.runeCharges=RUNE_SERVICES;hiddenStats().shops++;log("Discovered the Hidden Chisel")}else{hiddenStats().settlements++;log("Discovered Kaldhavn, the Lost Settlement")}}
 function settlementStock(parent,gate){
  if(gate.settlementStock)return gate.settlementStock;
- let random=rng(parent.seed^0x6efe1359),available=slots(cl),chosen=["Weapon","Chest","Boots","Cloak","Relic"],l=parent.floor;
+ let random=rng(parent.seed^0x6efe1359^(Math.floor((gate.wayRestockAt||0)/604800000))),available=slots(cl),chosen=["Weapon","Chest","Boots","Cloak","Relic"],l=parent.floor;
  let stock=chosen.map(slot=>{let n=random(),r=n<.45?1:n<.83?2:n<.98?3:4,it=makeItem(l,r,slot);return {item:it,price:Math.max(120+l*30,it.value*4),sold:false}});
  let n=random(),r=n<.65?4:n<.9?5:n<.99?6:7,it=makeItem(l,r,available[Math.floor(random()*available.length)]);
  it.name="Kaldhavn "+baseName(it.slot,cl)+" of the Last Lantern";

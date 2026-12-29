@@ -76,13 +76,13 @@ function addTrialPressure(s,packed){
    if(!reachable.has(y*s.W+x)||s.map[y*s.W+x]!==1||s.props.some(q=>!q.used&&dist(q,p)<25)||s.enemies.some(q=>dist(q,p)<25))continue;
    points.push(p)
   }
-  for(let j=0;j<pressure&&points.length;j++){
+  for(let j=0;j<Math.min(pressure,3)&&points.length;j++){
    let index=Math.floor(rand()*points.length),p=points.splice(index,1)[0];
    // The usual regional mix and low-floor elite restriction apply;
    // never create a second floor boss.
    let tier=rand()<.09?2:rand()<.27?1:0;if(s.floor<3&&tier===2)tier=1;
    let pool=region.pool[tier],def=ENEMIES[pool[Math.floor(rand()*pool.length)]];
-   s.enemies.push(makeEnemy(def,p,s.floor,'loom-'+i+'-'+j))
+   let foe=makeEnemy(def,p,s.floor,'loom-'+i+'-'+j);if(pressure>3&&j<2)foe.enemyRarity=Math.min(4,1+Math.ceil((pressure-3+j)/2));s.enemies.push(foe)
   }
  }
 }
@@ -136,14 +136,14 @@ function trialPress(i){
 function trialReset(){let t=trialGate()?.trial;if(!trialNear()||!t||t.solved)return false;t.board=t.initial.slice();t.moves=0;persist();return true}
 function trialClaim(id){
  let t=trialGate()?.trial;if(!trialNear()||!t?.solved||t.reward||!t.offers.includes(id)||player.trialLearned.includes(id)||TRIAL_BY_ID.get(id)?.classId!==cl.id)return false;
- let d=TRIAL_BY_ID.get(id);player.trialLearned.push(id);t.reward=id;persist();notify('Knowledge awakened: '+d.name+(d.passive?' · Threat +'+trialPassiveCount()+' per room':''),5);return true
+ let d=TRIAL_BY_ID.get(id);player.trialLearned.push(id);t.reward=id;persist();notify('Knowledge awakened: '+d.name+(d.passive?' · '+loomBurdenText():''),5);return true
 }
 function trialPrompt(p){if(p.type==='trialLoom')return 'Inspect the Rune Loom';if(p.type==='guildGate'&&p.kind==='runeTrial')return 'Inspect a concealed rune passage';return ''}
 function trialPanel(){
  let t=trialGate()?.trial;if(!trialNear()||!t)return;
  let html=header('Loom of Echoes');
  if(t.reward){let d=TRIAL_BY_ID.get(t.reward);html+='<div class="profession-banner"><b>Knowledge awakened</b><small>'+esc(d.name)+' · '+(d.passive?'Permanent passive':'Castable ability')+'</small></div><p>'+esc(trialDesc(d))+'</p><button id="trialCodex">View abilities & passives</button>'}
- else if(t.solved){trialOffers(trialGate());html+='<p>Choose one permanent reward. The other will remain within the Loom.</p><div class="profession-banner"><b>Echo burden · +'+trialPassiveCount()+' foes per combat room</b><small>Passives stack and remain active forever. Each new passive adds one enemy to every combat room on future generated dungeon floors. Learning a castable ability adds no enemies.</small></div>'+t.offers.filter(id=>!player.trialLearned.includes(id)).map(id=>{let d=TRIAL_BY_ID.get(id);return '<div class="recipe-card"><strong style="color:#b7a5e9">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small>'+(d.passive?'<small>After learning: +'+(trialPassiveCount()+1)+' foes per combat room on new floors.</small>':'<small>No additional enemies.</small>')+'<button data-trial-reward="'+esc(id)+'">Learn '+(d.passive?'passive':'ability')+'</button></div>'}).join('');if(!t.offers.length)html+='<p>All knowledge for this dwarf has been mastered.</p>'}
+ else if(t.solved){trialOffers(trialGate());html+='<p>Choose one permanent reward. The other will remain within the Loom.</p><div class="profession-banner"><b>Echo burden · '+loomBurdenText()+'</b><small>Passives stack and remain active forever. The first three add one enemy per combat room; each later passive strengthens the reinforcements. Learning a castable ability adds no enemies.</small></div>'+t.offers.filter(id=>!player.trialLearned.includes(id)).map(id=>{let d=TRIAL_BY_ID.get(id);return '<div class="recipe-card"><strong style="color:#b7a5e9">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small>'+(d.passive?'<small>After learning: +'+(trialPassiveCount()+1)+' foes per combat room on new floors.</small>':'<small>No additional enemies.</small>')+'<button data-trial-reward="'+esc(id)+'">Learn '+(d.passive?'passive':'ability')+'</button></div>'}).join('');if(!t.offers.length)html+='<p>All knowledge for this dwarf has been mastered.</p>'}
  else{html+='<p>Extinguish every rune. Touching a rune reverses it and its four orthogonal neighbors. No timer or failed-attempt penalty.</p><div class="inv-summary"><span>'+t.board.filter(Boolean).length+' / 36 lit</span><span>'+t.moves+' moves</span></div><div class="trial-grid">'+t.board.map((v,i)=>'<button class="trial-rune '+(v?'lit':'')+'" data-trial-rune="'+i+'" aria-label="'+String.fromCharCode(65+i%6)+(Math.floor(i/6)+1)+(v?' lit':' dark')+'"><span>'+['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ'][i%6]+'</span></button>').join('')+'</div><button id="trialReset">Restart pattern</button><p class="muted">You may leave and return before descending. Your pattern and moves are saved.</p>'}
  openPanel('trial',html);closeButton();document.querySelectorAll('[data-trial-rune]').forEach(b=>b.onclick=()=>{if(trialPress(+b.dataset.trialRune))trialPanel()});document.querySelectorAll('[data-trial-reward]').forEach(b=>b.onclick=()=>{if(confirm(TRIAL_BY_ID.get(b.dataset.trialReward)?.passive?'Learn this permanent passive? Every newly generated combat room will gain one additional enemy.':'Learn this castable ability permanently?')&&trialClaim(b.dataset.trialReward))trialPanel()});if($('trialReset'))$('trialReset').onclick=()=>{if(trialReset())trialPanel()};if($('trialCodex'))$('trialCodex').onclick=trialCodex
 }
@@ -241,11 +241,11 @@ function setTrialLoadout(slot,id){
 }
 function trialPassiveHtml(){
  let list=player.trialLearned.map(id=>TRIAL_BY_ID.get(id)).filter(d=>d?.passive);
- return '<section class="stat-group"><h3>Loom passives · '+list.length+' / 7</h3><div class="stat-row"><span><strong>Echo burden</strong><small>All learned passives active. Additional enemies per combat room on new floors.</small></span><b>+'+trialPassiveCount()+'</b></div>'+(list.length?list.map(d=>'<div class="stat-row"><span><strong style="color:#bba6e0">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small></span><b>'+Math.round(d.chance*100)+'%</b></div>').join(''):'<p class="muted">No Loom passives discovered.</p>')+'</section>'
+ return '<section class="stat-group"><h3>Loom passives · '+list.length+' / 7</h3><div class="stat-row"><span><strong>Echo burden</strong><small>All learned passives active. '+loomBurdenText()+' on new floors.</small></span><b>'+trialPassiveCount()+'</b></div>'+(list.length?list.map(d=>'<div class="stat-row"><span><strong style="color:#bba6e0">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small></span><b>'+Math.round(d.chance*100)+'%</b></div>').join(''):'<p class="muted">No Loom passives discovered.</p>')+'</section>'
 }
 function trialCodex(){
  let list=player.trialLearned.map(id=>TRIAL_BY_ID.get(id)).filter(Boolean),path=player.path!==null?PATHS[cl.id][player.path]:null,swappable=canChangeTrialLoadout();
- let html=header('Abilities & passives')+'<div class="profession-banner"><b>'+list.filter(d=>d.passive).length+'/7 passives · '+list.filter(d=>!d.passive).length+'/7 Loom abilities</b><small>Change signature slots outside combat when both are ready. All learned passives stay active together and rotate proc priority, each with its own recovery. Echo burden: +'+trialPassiveCount()+' foes per new combat room.</small></div>';
+ let html=header('Abilities & passives')+'<div class="profession-banner"><b>'+list.filter(d=>d.passive).length+'/7 passives · '+list.filter(d=>!d.passive).length+'/7 Loom abilities</b><small>Change signature slots outside combat when both are ready. All learned passives stay active together and rotate proc priority, each with its own recovery. Echo burden: '+loomBurdenText()+' per new combat room.</small></div>';
  if(!swappable)html+='<p class="muted">Finish combat and wait for both signature slots to recover before changing your loadout.</p>';
  for(let i=0;i<2;i++){let choose=equippedTrial(i)?.id||(player.altSlot===i&&path?'path':'original');let options=[['original',cl.skills[i][0]],...(path?[['path',path[1]]]:[]),...list.filter(d=>!d.passive).map(d=>[d.id,d.name])];html+='<label class="muted" for="trialSlot'+i+'">Signature slot '+(i+1)+'</label><select id="trialSlot'+i+'" data-trial-slot="'+i+'" '+(!swappable?'disabled':'')+'>'+options.map(([id,name])=>'<option value="'+esc(id)+'" '+(choose===id?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>'}
  html+='<h3>Original signatures</h3>'+cl.skills.map(s=>'<div class="recipe-card"><strong>'+esc(s[0])+'</strong><small>'+esc(s[1])+' · '+s[2]+' resource · '+s[3]+'s base recovery</small></div>').join('');
@@ -257,3 +257,5 @@ function trialCodex(){
  html+='<h3>Discovered castable abilities</h3>'+(list.some(d=>!d.passive)?list.filter(d=>!d.passive).map(d=>'<div class="recipe-card"><strong style="color:#bba6e0">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small></div>').join(''):'<p class="muted">Discover a Loom of Echoes to learn additional abilities.</p>')+trialPassiveHtml()+'<button id="codexStats">Character stats</button>';
  openPanel('codex',html);closeButton();$('codexStats').onclick=characterStatsPanel;document.querySelectorAll('[data-trial-slot]').forEach(b=>b.onchange=()=>{setTrialLoadout(+b.dataset.trialSlot,b.value);trialCodex()})
 }
+
+function loomBurdenText(){let n=trialPassiveCount();return '+'+Math.min(3,n)+' foes'+(n>3?' · '+(n-3)+' champion pressure tiers':'')}

@@ -18,7 +18,7 @@ const INGREDIENTS={
  sage:{name:'Mountain sage',source:'Dungeon and Hearth grounds herb patches',icon:'❧'},
  root:{name:'Emberroot',source:'Dungeon and Hearth grounds shrubs',icon:'❧'},
  bloom:{name:'Moonpetal',source:'Dungeon and Hearth grounds herb patches',icon:'✿'},
- fish:{name:'Silverfin',source:'Hearth grounds fishing ponds (bait required)',icon:'≈'},
+ fish:{name:'Silverfin',source:'Dungeon and Hearth grounds fishing ponds (bait required)',icon:'≈'},
  grain:{name:'Golden barley',source:'Hearth grounds farm plots (requires seed)',icon:'♧'},
  warrensSeal:{name:'Iron oath seal',source:'Deepiron Warrens elites and guardians',icon:'◆'},
  rootamber:{name:'Rootbound amber',source:'Rootbound Hollows elites and guardians',icon:'◇'},
@@ -72,8 +72,8 @@ function recipeJob(r){let c=CLASSES.find(c=>c.id===r.classId);if(!c)return null;
 }
 // Higher-tier recipes demand exact higher-grade ingredients. Scrap is intentionally
 // only a supplementary requirement, never a substitute for a dungeon drop.
-function gearRequirements(r){
- let grade=MAT_GEAR_TIER[r.rarity]??0,job=recipeJob(r),level=Math.max(1,r.level||1),n=2+Math.floor(r.rarity/3)+Math.floor((level-1)/18),extra=1+Math.floor(r.rarity/4)+Math.floor((level-1)/30),items;
+function gearRequirements(r,craftLevel=r.level){
+ let grade=MAT_GEAR_TIER[r.rarity]??0,job=recipeJob(r),level=Math.max(1,craftLevel||1),n=2+Math.floor(r.rarity/3)+Math.floor((level-1)/18),extra=1+Math.floor(r.rarity/4)+Math.floor((level-1)/30),items;
  if(job==='smith')items=[['iron',grade,n],['ember',grade,extra],['ore',grade,1+Math.floor(r.rarity/5)]];
  else if(job==='leather')items=[['hide',grade,n],['bone',grade,extra],['root',grade,1+Math.floor(r.rarity/5)]];
  else if(job==='tailor')items=[['thread',grade,n],['dust',grade,extra],['sage',grade,1+Math.floor(r.rarity/5)]];
@@ -87,11 +87,11 @@ function tonicRequirements(id,grade){
  if(grade>=3)items.push(['dust',grade,1]);
  return {job:'alchemy',items,skill:1+grade*35,scrap:0,gold:Math.round(90*(grade+1)**2.15)}
 }
-function canCraft(req){return !!req&&isHub()&&save.home.craftsmen.includes(req.job)&&skillLevel(req.job)>=recipeSkill(req)&&player.gold>=req.gold&&save.home.materials>=req.scrap&&req.items.every(([id,r,n])=>matCount(id,r)>=n)}
-function payCraft(req){if(!canCraft(req))return false;for(let [id,r,n] of req.items)useMat(id,r,n);save.home.materials-=req.scrap;player.gold-=req.gold;return true}
-function craftGear(r){
+function canCraft(req){return !!req&&isHub()&&save.home.craftsmen.includes(req.job)&&skillLevel(req.job)>=recipeSkill(req)&&player.gold>=req.gold&&craftScrapCount()>=req.scrap&&req.items.every(([id,r,n])=>craftStockCount(id,r)>=n)}
+function payCraft(req){if(!canCraft(req))return false;for(let [id,r,n] of req.items)craftUseMat(id,r,n);craftUseScrap(req.scrap);player.gold-=req.gold;return true}
+function craftGear(r,level=blueprintCap(r)){
  if(!r||!save.home.recipes.includes(r)||r.classId!==cl.id||player.bag.length>=96||!slots(cl).includes(r.slot)||!Number.isInteger(r.rarity)||r.rarity<0||r.rarity>13)return false;
- let req=gearRequirements(r);if(!canCraft(req))return false;let item=makeItem(r.level,r.rarity,r.slot);if(!payCraft(req))return false;player.bag.push(item);player.stats.crafted++;trainProf(req.job,Math.max(1,Math.min(4,2+Math.floor(r.rarity/4))));persist();notify('Forged: '+item.name);return true
+ if(!Number.isSafeInteger(level)||level<1||level>blueprintCap(r))return false;let req=gearRequirements(r,level);if(!canCraft(req))return false;let item=makeItem(level,r.rarity,r.slot);if(!payCraft(req))return false;player.bag.push(item);player.stats.crafted++;trainProf(req.job,Math.max(1,Math.min(4,2+Math.floor(r.rarity/4))));persist();notify('Forged: '+item.name);return true
 }
 function brewTonic(id,grade){
  if(!Object.hasOwn(TONICS,id)||!Number.isInteger(grade)||grade<0||grade>7)return false;let req=tonicRequirements(id,grade);if(!payCraft(req))return false;
@@ -145,7 +145,7 @@ function materialsPanel(){
  document.querySelectorAll('[data-mat-stack]').forEach(b=>{let q=stacks.find(q=>q.key===b.dataset.matStack);materialIcon(b.querySelector('canvas').getContext('2d'),q.id,q.color);b.onclick=()=>{let d=$('matInspect');d.hidden=false;d.innerHTML='<strong style="color:'+q.color+'">'+esc(q.name)+'</strong><small>×'+q.count+' · '+esc(q.source)+(jewelKey(q.id)?" · "+esc(jewelBonusText(jewelKey(q.id),q.grade)):"")+'</small><button id="matClose">Close</button>';$('matClose').onclick=()=>{d.hidden=true}}});
  document.querySelectorAll('[data-tonic]').forEach(b=>b.onclick=()=>{let [id,r]=b.dataset.tonic.split(':');if(useTonic(id,+r))closePanel();else materialsPanel()})
 }
-function reqHtml(req){return '<div class="requirement-list"><div class="material-line"><span>'+PROF_NAMES[req.job]+' skill</span><b class="'+(skillLevel(req.job)>=recipeSkill(req)?'req-ok':'req-missing')+'">'+skillLevel(req.job)+' / '+recipeSkill(req)+'</b></div>'+req.items.map(([id,r,n])=>'<div class="material-line"><span style="color:'+MATERIAL_GRADES[r][1]+'">'+esc(matLabel(id,r))+'</span><b class="'+(matCount(id,r)>=n?'req-ok':'req-missing')+'">'+matCount(id,r)+' / '+n+'</b></div>').join('')+(req.scrap?'<div class="material-line"><span>Salvaged scrap</span><b class="'+(save.home.materials>=req.scrap?'req-ok':'req-missing')+'">'+save.home.materials+' / '+req.scrap+'</b></div>':'')+'<div class="material-line"><span>Currency</span><b class="'+(player.gold>=req.gold?'req-ok':'req-missing')+'">'+coin(req.gold)+'</b></div></div>'}
+function reqHtml(req){return '<div class="requirement-list"><div class="material-line"><span>'+PROF_NAMES[req.job]+' skill</span><b class="'+(skillLevel(req.job)>=recipeSkill(req)?'req-ok':'req-missing')+'">'+skillLevel(req.job)+' / '+recipeSkill(req)+'</b></div>'+req.items.map(([id,r,n])=>'<div class="material-line"><span style="color:'+MATERIAL_GRADES[r][1]+'">'+esc(matLabel(id,r))+'</span><b class="'+(craftStockCount(id,r)>=n?'req-ok':'req-missing')+'">'+craftStockCount(id,r)+' / '+n+'</b></div>').join('')+(req.scrap?'<div class="material-line"><span>Salvaged scrap</span><b class="'+(craftScrapCount()>=req.scrap?'req-ok':'req-missing')+'">'+craftScrapCount()+' / '+req.scrap+'</b></div>':'')+'<div class="material-line"><span>Currency</span><b class="'+(player.gold>=req.gold?'req-ok':'req-missing')+'">'+coin(req.gold)+'</b></div></div>'}
 let professionFilter='all',brewGrade=0;
 function professionsPanel(filter=professionFilter){
  professionFilter=filter;let working=isHub(),html=header('Hearth professions')+'<div class="profession-banner"><b>'+coin(player.gold)+' · '+save.home.materials+' scrap</b><small>Recipes, exact-grade ingredients, currency and rescued craftsmen are required.</small></div><div class="foot"><button id="craftStock">Material satchel</button><button id="craftMastery">Mastery / refine</button><button id="craftFood">Provisions</button></div><div class="profession-tabs"><button data-prof="all" class="'+(filter==='all'?'selected':'')+'">Overview</button>'+CRAFTSMEN.map(c=>'<button data-prof="'+c.id+'" class="'+(filter===c.id?'selected':'')+'">'+esc(c.job)+'</button>').join('')+'</div>';
@@ -157,10 +157,10 @@ function professionsPanel(filter=professionFilter){
  html+='<label class="muted" for="brewGrade">Draught rarity</label><select id="brewGrade">'+MATERIAL_GRADES.map((m,i)=>'<option value="'+i+'" '+(i===brewGrade?'selected':'')+'>'+m[0]+'</option>').join('')+'</select>';
  for(let id of Object.keys(TONICS)){let req=tonicRequirements(id,brewGrade);html+='<div class="recipe-card"><div class="recipe-head"><strong style="color:'+MATERIAL_GRADES[brewGrade][1]+'">'+TONICS[id].name+'</strong><button data-brew="'+id+'" '+(!canCraft(req)?'disabled':'')+'>Brew</button></div><small>'+TONICS[id].desc+' '+Math.round((id==='healing'?.15+.025*brewGrade:.20+.03*brewGrade)*100)+'% • 75s shared cooldown</small>'+reqHtml(req)+'</div>'}
  }else{
- let list=save.home.recipes.filter(r=>r.classId===cl.id&&(filter==='all'||recipeJob(r)===filter));html+='<h3>Learned recipes · '+list.length+'</h3><p class="muted">Only recipes learned for the active dwarf are shown. Each requires the exact listed grade; equipment retains its 14 rarity tiers.</p>';
- html+=list.length?list.map(r=>{let req=gearRequirements(r);if(!req)return '';let ok=canCraft(req)&&player.bag.length<96;return '<div class="recipe-card"><div class="recipe-head"><div><strong style="color:'+RARITIES[r.rarity][1]+'">'+esc(r.name)+'</strong><small>Lv '+r.level+' · '+esc(CRAFTSMEN.find(c=>c.id===req.job).job)+'</small></div><button data-craft="'+esc(r.id)+'" '+(!ok?'disabled':'')+'>Craft</button></div>'+reqHtml(req)+'</div>'}).join(''):'<p class="muted">No matching recipes learned. Find rare recipes from dungeon enemies.</p>'
+ let list=uniqueBlueprints().filter(r=>r.classId===cl.id&&(filter==='all'||recipeJob(r)===filter));html+='<h3>Learned recipes · '+list.length+'</h3><p class="muted">Only recipes learned for the active dwarf are shown. Blueprints are permanent and scalable with your level, deepest floor and mastery. Select a lower forge level if desired. Equipment retains its 14 rarity tiers.</p>';
+ html+=list.length?list.map(r=>{let level=Math.min(blueprintCap(r),forgeLevel||Infinity),req=gearRequirements(r,level);if(!req)return '';let ok=canCraft(req)&&player.bag.length<96;return '<div class="recipe-card"><div class="recipe-head"><div><strong style="color:'+RARITIES[r.rarity][1]+'">'+esc(r.name)+'</strong><small>Lv '+level+' · '+esc(CRAFTSMEN.find(c=>c.id===req.job).job)+'</small></div><button data-craft="'+esc(r.id)+'" '+(!ok?'disabled':'')+'>Craft</button></div>'+reqHtml(req)+'</div>'}).join(''):'<p class="muted">No matching recipes learned. Find rare recipes from dungeon enemies.</p>'
  }
- openPanel('craft',html);closeButton();$('craftStock').onclick=materialsPanel;$('craftMastery').onclick=professionProgressPanel;$('craftFood').onclick=provisionsPanel;if($('jewelWorkbench'))$('jewelWorkbench').onclick=()=>jewelPanel('cut');document.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>professionsPanel(b.dataset.prof));
+ html+='<h3>Workshop options</h3><button id="vaultCraft">Shared vault crafting: '+(save.settings.vaultCraft?'ON':'OFF')+'</button><small>When enabled, Hearth crafting uses satchel supplies first, then banked ingredients and scrap.</small><button id="practiceTrade">Practice a profession / gemstone exchange</button>';if(filter!=='alchemy')html+='<label>Forge level (0 = highest allowed)</label><input type="number" min="0" max="'+player.maxFloor+'" id="forgeLevel" value="'+forgeLevel+'">';openPanel('craft',html);$('vaultCraft').onclick=()=>{save.settings.vaultCraft=!save.settings.vaultCraft;persist();professionsPanel(filter)};$('practiceTrade').onclick=workshopProgressPanel;if($('forgeLevel'))$('forgeLevel').onchange=()=>{forgeLevel=Math.max(0,Math.floor(+$('forgeLevel').value||0));professionsPanel(filter)};closeButton();$('craftStock').onclick=materialsPanel;$('craftMastery').onclick=professionProgressPanel;$('craftFood').onclick=provisionsPanel;if($('jewelWorkbench'))$('jewelWorkbench').onclick=()=>jewelPanel('cut');document.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>professionsPanel(b.dataset.prof));
  if(filter==='alchemy'){$('brewGrade').onchange=()=>{brewGrade=clamp(+$('brewGrade').value,0,7);professionsPanel('alchemy')};document.querySelectorAll('[data-brew]').forEach(b=>b.onclick=()=>{brewTonic(b.dataset.brew,brewGrade);professionsPanel('alchemy')})}
- else document.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{let r=save.home.recipes.find(r=>r.id===b.dataset.craft);craftGear(r);professionsPanel(filter)})
+ else document.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{let r=save.home.recipes.find(r=>r.id===b.dataset.craft);if(r)craftGear(r,Math.min(blueprintCap(r),forgeLevel||Infinity));professionsPanel(filter)})
 }
