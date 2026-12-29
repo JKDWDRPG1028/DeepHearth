@@ -1,10 +1,46 @@
-# Deephearth v1.38 — Rune-water Haven
+# Deephearth v1.39 — The Far-Seer’s Reward
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 22 rooms,
 outdoor grounds, 96-slot pack and existing progression. This review build
 replaces the indoor stream with a connected woodland estate.
+
+## v1.39 — The Far-Seer's Reward
+
+- Resting characters can send any flying companion 48–56 tiles away
+  (formerly 12–16). Flight speed is 28% faster while scouting; visual
+  reconnaissance is expanded to 8–10.5 tiles and the field of vision is
+  reflected by the dungeon lighting. The 45-second timer, immediate
+  recall, no cooldown, wall occlusion, trap color rules, minimap discovery
+  and combat interruption are unchanged. Pets cannot open or reveal rare
+  doors for the character, loot, attack or trigger interactions.
+- Living passages now grant a modest one-time, floor-scaled coin reward
+  and a themed crafting ingredient or existing consumable provision.
+  Peaceful encounters award mostly Common materials with occasional
+  Uncommon/Rare; tougher puzzles and duels can rarely award Superior.
+  Examples: hearthbread for a peaceful inn, ore or iron for the ancient
+  machine, herbs from the grove and runed materials from the mirror.
+  A reward preview and completion condition appear in the encounter panel.
+- All eight living-room families (29 variants) and all twelve older quiet
+  chambers are covered. Complete the activity rather than merely enter:
+  win dice or a duel, escort the miner, resolve a quarrel, solve the
+  mechanism, investigate two haunting clues, answer the deity, or inspect
+  all three story clues. No wages/wagers, equipment, XP, permanent buffs,
+  or changes to the existing journal, guilds or other rare rewards.
+- Reward receipt is stored on the parent entrance. Re-entering, replaying,
+  retreating, losing a duel or reloading cannot multiply that reward.
+  Already-present eligible older rooms can award once when revisited.
+  Every exit still returns to the same dungeon position.
+- Actual generated maps, 45 navigation routes across three depths with
+  all five flying pets: two rooms ahead reached within 7.2 simulated
+  seconds at most. 124 reward checks cover each variant, partial tasks,
+  repeat visits, exact exits, and reload. 22 scouting/trap checks, 18
+  combat checks, 19 fishery checks. Prior-completed v1.38 chamber migration
+  verified. No physical iPhone playtest.
+- The cumulative update can be applied directly over v1.34 through v1.38.
+  The v1.38 Hearth layout, four bridges, 100-fish pond and all other
+  progression remain intact. Export your save JSON before installing.
 
 ## v1.38 — Rune-water Haven
 

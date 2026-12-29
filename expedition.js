@@ -1,7 +1,9 @@
 "use strict";
 // Rest and reconnaissance are deliberately transient. Only actually observed
 // terrain, threat markers and trap discoveries persist with a dungeon floor.
-const SCOUT_DURATION=45, SCOUT_PROFILES={raven:[448,184],drake:[384,160],hawk:[512,176],bat:[416,192],owl:[448,208]};
+// 48–56 tiles from the resting hero, versus 12–16 in earlier builds.
+// Even the slowest flyer can reach two chamber centers on the deepest maps.
+const SCOUT_DURATION=45, SCOUT_SPEED_FACTOR=1.28, SCOUT_PROFILES={raven:[1664,304],drake:[1536,256],hawk:[1792,288],bat:[1600,320],owl:[1664,336]};
 const TACTICAL_TYPES={
  fire:{name:'Firechain Sentinel',color:'#ff6952',sense:74,radius:43},
  poison:{name:'Venom Dart',color:'#88e56b',sense:106,radius:12},
@@ -44,7 +46,7 @@ function validExpeditionSave(s){
  return true;
 }
 function expeditionMain(){return !!player&&!!scene&&current==='dungeon'&&!scene.secretKind&&!scene.arena&&!scene.home}
-function scoutingProfile(){return SCOUT_PROFILES[player?.pet]||[400,176]}
+function scoutingProfile(){return SCOUT_PROFILES[player?.pet]||[1536,288]}
 function recallScout(message='Companion recalled'){
  if(!scouting)return;
  scouting=null; if(pet&&player){let a=lootSpot(player.x-15,player.y+10,player);pet.x=a.x;pet.y=a.y;pet.moving=false;pet.gait=0;}
@@ -104,7 +106,7 @@ function tickRestScout(dt,dx,dy,mag,st){
  if(!scouting)return true;
  scouting.left-=dt;if(scouting.left<=.000001){recallScout('Scouting complete');return true}
  let [range]=scoutingProfile();
- if(mag>.08){let step=petDefinition().speed*Math.min(1,mag)*dt,x=dx/mag*step,y=dy/mag*step,oldX=pet.x,oldY=pet.y;
+ if(mag>.08){let step=petDefinition().speed*SCOUT_SPEED_FACTOR*Math.min(1,mag)*dt,x=dx/mag*step,y=dy/mag*step,oldX=pet.x,oldY=pet.y;
   for(let [mx,my] of [[x,0],[0,y]]){let nx=pet.x+mx,ny=pet.y+my;if(scoutWalk(nx,ny)&&Math.hypot(nx-player.x,ny-player.y)<=range){pet.x=nx;pet.y=ny}}
   faceMotion(pet,dx,dy);if(Math.abs(dx)>.1)pet.side=dx<0?-1:1;pet.moving=dist(pet,{x:oldX,y:oldY})>.01;
  }else pet.moving=false;
@@ -122,7 +124,7 @@ function syncRestUI(){
  $('scoutToggle').textContent=scouting?'Recall':'Scout';
  $('scoutMark').hidden=!scouting;
  for(let id of ['meal','broth','bandage']){let b=$('rest-'+id);b.hidden=!resting||!!scouting||!save.home?.provisions?.[id];}
- $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player))+'/'+scoutingProfile()[0]:shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
+ $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player)/32)+'/'+Math.round(scoutingProfile()[0]/32)+' tiles':shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
  let e=scouting?.observed[0],trap=scouting&&scene.props.filter(p=>p.scouted&&!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<scoutingProfile()[1]&&scoutLOS(pet,p)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];
  let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Explore to identify threats.':'';
  if(trap)intel+=' • '+(trap.type==='guildTrap'?'Explosive trap':TACTICAL_TYPES[trap.kind].name);
@@ -194,7 +196,7 @@ function drawTacticalTrap(c,p){
 function drawExpeditionSignals(c,s){
  let v=scoutingView();if(!v)return;
  drawTrapDetection(c,s);
- for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&dist(e,v)<225&&scoutLOS(v,e)){poly(c,[[e.x,e.y-49],[e.x+5,e.y-54],[e.x,e.y-59],[e.x-5,e.y-54]],'#f5d080')}
+ for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&dist(e,v)<(scouting?scoutingProfile()[1]:225)&&scoutLOS(v,e)){poly(c,[[e.x,e.y-49],[e.x+5,e.y-54],[e.x,e.y-59],[e.x-5,e.y-54]],'#f5d080')}
  for(let q of trapDarts){c.save();c.strokeStyle='#a9fa79';c.lineWidth=2;c.beginPath();c.moveTo(q.x-q.vx*.034,q.y-q.vy*.034);c.lineTo(q.x,q.y);c.stroke();c.restore()}
  if(shadowHold>0&&player){c.save();c.strokeStyle='#b980ff';c.lineWidth=2;for(let j=0;j<3;j++){c.beginPath();c.ellipse(player.x,player.y-2-j*4,13-j*2,6,0,0,Math.PI*2);c.stroke()}c.restore()}
 }

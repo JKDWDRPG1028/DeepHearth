@@ -98,13 +98,16 @@ function livingInteract(p){
  }
  livingPanel(g,p.id);return true
 }
-function livingChoose(g,key,value){
+function livingChoose(g,key,value,source=''){
  if(g!==livingGate())return false;let st=livingState(g);st.choice=value;st.flags[key]=true;
  if(key==="escort")st.flags.escort=true;if(key==="joke")st.flags.peace=true;
- if(key==="dice"){let r=wonderRand(g.wonderSeed,500+st.round++);st.dice={you:Array.from({length:3},()=>1+Math.floor(r()*6)),other:Array.from({length:3},()=>1+Math.floor(r()*6))};}
+ if(key==="dice"){let r=wonderRand(g.wonderSeed,500+st.round++);st.dice={you:Array.from({length:3},()=>1+Math.floor(r()*6)),other:Array.from({length:3},()=>1+Math.floor(r()*6))};if(st.dice.you.reduce((a,b)=>a+b,0)>st.dice.other.reduce((a,b)=>a+b,0))st.flags.earnedDice=true;}
+ if(g.living==='wander'&&source==='stranger'&&['talk','reveal'].includes(key)&&g.livingVariant>=2)st.flags.earnedStranger=true;
+ if(g.living==='haunt'&&key==='haunt'){let f={candle:'hauntCandle',footprints:'hauntTrail',door:'hauntGlass',spirit:'hauntSpirit'}[source];if(f)st.flags[f]=true}
+ if(g.living==='god'&&key==='blessing'&&(g.livingVariant!==2||value===LIVING_DEITIES[2].answers[0]))st.flags.earnedBlessing=true;
  if(key==="blessing"){st.flags.blessing=true;burst(player.x,player.y-14,LIVING_BY_ID[g.living].color,30)}
  if(key==="haunt")burst(player.x,player.y-14,"#b8a8dc",18);
- persist();return true
+ awardPassageReward(g);persist();return true
 }
 const LIVING_DEITIES=[
  {ask:"Which is worth more: a flawless hymn or a song that comforts a stranger?",options:["A flawless hymn","A song that comforts","Neither, until it is shared"],answers:["Bragi hums a single perfect note.","Bragi laughs, and the air fills with golden motes.","Bragi nods; a second, unseen voice joins him."]},
@@ -116,7 +119,7 @@ function livingContent(g,id){
  let st=livingState(g),v=g.livingVariant,def=livingDef(g),text="",actions=[];
  let a=(key,label,value)=>actions.push({key,label,value});
  if(g.living==="inn"){
-  if(id==="dice"||id==="visitor"&&v===3){text="Three dice against the house. No stakes, no prize.";if(st.dice){let sum=q=>q.reduce((x,y)=>x+y,0),y=sum(st.dice.you),o=sum(st.dice.other);text+=" You rolled "+st.dice.you.join(" + ")+" = "+y+". The keeper rolled "+st.dice.other.join(" + ")+" = "+o+". "+(y>o?"You win!":y===o?"A draw.":"The keeper wins.")}a("dice","Roll the dice","rolled");}
+  if(id==="dice"||id==="visitor"&&v===3){text=v===3?"Three dice against the house. No stakes; your first win earns the chamber reward.":"Three dice against the house. No stakes.";if(st.dice){let sum=q=>q.reduce((x,y)=>x+y,0),y=sum(st.dice.you),o=sum(st.dice.other);text+=" You rolled "+st.dice.you.join(" + ")+" = "+y+". The keeper rolled "+st.dice.other.join(" + ")+" = "+o+". "+(y>o?"You win!":y===o?"A draw.":"The keeper wins.")}a("dice","Roll the dice","rolled");}
   else if(id==="seat"){text=st.flags.listen?"The fire crackles. The guests settle back into their own conversations.":"A chair waits beside the fire. The room smells of oak and spiced mead.";a("listen","Sit for a moment","A quiet moment by the fire.")}
   else if(v===1&&!st.flags.peace){text="Bruni slams a drinking horn down. Skadi accuses him of cheating. The other patrons are backing away.";a("peace","Separate them","The two grumble, then return to their tables.");a("joke","Tell them a joke","For a moment everyone laughs, and the argument dissolves.")}
   else if(v===2&&!st.flags.reveal){text="Nobody touches their drinks. Haldra's eyes reflect the candlelight, but her feet cast no shadow.";a("reveal","Ask why nobody drinks","The guests fade into pale spirits. The inn has not had a living guest in centuries.")}
@@ -126,7 +129,7 @@ function livingContent(g,id){
   let code=livingCode(g).map(n=>n+1);text=id==="alcove"?(scene.machineOpen?"The hidden gallery hums. Cogs turn, and a brilliantly lit flywheel spins without a source of power.":"The heart is quiet. Three gates must align."):"The diagram shows three numbered lever positions: "+code.join(" → ")+". Each lever cycles through three positions and changes a physical doorway. The exit is always open.";
   if(id==="alcove"&&scene.machineOpen)a("machine","Start the flywheel","The ancient mechanism comes to life.")
  }else if(g.living==="mirror"){
-  text=id==="mirror-note"?"The mirror reveals a challenger shaped by your class and present equipment. It is a practice duel: no prize, no death penalty. Leave whenever you wish.":"Your reflection does not move when you do. It is waiting for a challenge. It fights in your class's style with strength based on your current build.";
+  text=id==="mirror-note"?"The mirror reveals a challenger shaped by your class and present equipment. Your first victory earns a small chamber reward. Defeat carries no death penalty. Leave whenever you wish.":"Your reflection does not move when you do. It is waiting for a challenge. It fights in your class's style with strength based on your current build.";
   if(st.result)text+=" Last duel: "+st.result+".";
   a("duel","Enter the reflection duel","mirror");
  }else if(g.living==="wander"){
@@ -138,9 +141,9 @@ function livingContent(g,id){
   else{text="Maren's wares are ordinary travel supplies. She is on her way home and is not your regular vendor.";a("talk","Ask about the roads","Maren describes a road that runs beneath the sea.")}
  }else if(g.living==="wild"){
   text=st.choice||["The trees glow beneath an impossible moon. Tiny lights drift between the branches.","Cold light passes through ancient ice. The walls sing softly as you approach.","Stars reflect in the black water although there is no sky."][v];
-  a("blessing",["Stand beneath the moon","Touch the ice","Disturb the starwater"][v],["A ring of fireflies drifts around you.","Pale frost motes gather around you.","Silver ripples travel across the water."][v])
+  if(id==='view')a('look','Watch quietly','The strange light ripples over the landscape.');else a("blessing",["Stand beneath the moon","Touch the ice","Disturb the starwater"][v],["A ring of fireflies drifts around you.","Pale frost motes gather around you.","Silver ripples travel across the water."][v])
  }else if(g.living==="brawl"){
-  text=st.result?"Last result: "+st.result+". Challenge again whenever you wish.":"A friendly fight, with fixed stamina and punch damage. Gear, weapons, magic and companion attacks do not count. Dodge and strike at close range. No wagers, loot or penalties.";
+  text=st.result?"Last result: "+st.result+". Challenge again whenever you wish.":"A friendly fight, with fixed stamina and punch damage. Gear, weapons, magic and companion attacks do not count. Dodge and strike at close range. No wagers or death penalty. Your first victory earns the chamber reward.";
   a("duel","Enter the ring","brawl")
  }else if(g.living==="haunt"){
   text=st.choice||["A chair scrapes against the floor although the room is empty.","You hear footsteps from just beyond the lantern light.","Every time you approach a lantern, it goes dark."][v];
@@ -149,16 +152,16 @@ function livingContent(g,id){
   else if(id==="door")a("haunt","Look into the glass","A pale dwarf stands behind your reflection, then fades.");
   else a("haunt","Ask the presence to leave","The furniture stops moving. The lanterns burn steadily.")
  }else if(g.living==="god"){
-  let q=LIVING_DEITIES[v];text=st.flags.blessing?st.choice:q.ask;
+  let q=LIVING_DEITIES[v];text=st.flags.blessing?st.choice+(v===2&&!g.passageRewardClaimed?" "+q.ask:""):q.ask;
   for(let i=0;i<q.options.length;i++)a("blessing",q.options[i],q.answers[i])
  }
  return {text,actions}
 }
 function livingPanel(g=livingGate(),id=""){
- if(!g||g!==livingGate())return;let p=scene.props.find(q=>q.id===id),data=livingContent(g,id);
- let html=header(esc(p?.name||livingName(g)))+"<p class='living-dialogue'>"+esc(data.text)+"</p>"+data.actions.map((a,i)=>'<button class="living-choice" data-living-choice="'+i+'">'+esc(a.label)+'</button>').join("")+'<div class="foot"><button id="livingContinue">Continue exploring</button><button id="livingLeave">Return to dungeon</button></div>';
+ if(!g||g!==livingGate())return;awardPassageReward(g);let p=scene.props.find(q=>q.id===id),data=livingContent(g,id);
+ let html=header(esc(p?.name||livingName(g)))+"<p class='living-dialogue'>"+esc(data.text)+"</p>"+passageRewardBanner(g)+data.actions.map((a,i)=>'<button class="living-choice" data-living-choice="'+i+'">'+esc(a.label)+'</button>').join("")+'<div class="foot"><button id="livingContinue">Continue exploring</button><button id="livingLeave">Return to dungeon</button></div>';
  openPanel("living",html);closeButton();$("livingContinue").onclick=closePanel;$("livingLeave").onclick=()=>{closePanel();exitGuildGate()};
- document.querySelectorAll("[data-living-choice]").forEach(b=>b.onclick=()=>{let a=data.actions[+b.dataset.livingChoice];if(!a||g!==livingGate())return;if(a.key==="duel"){closePanel();livingStartDuel(g,a.value);return}livingChoose(g,a.key,a.value);if(a.key==="joke")livingState(g).flags.peace=true;livingPanel(g,id)})
+ document.querySelectorAll("[data-living-choice]").forEach(b=>b.onclick=()=>{let a=data.actions[+b.dataset.livingChoice];if(!a||g!==livingGate())return;if(a.key==="duel"){closePanel();livingStartDuel(g,a.value);return}livingChoose(g,a.key,a.value,id);if(a.key==="joke")livingState(g).flags.peace=true;livingPanel(g,id)})
 }
 function livingTick(dt){
  if(!scene?.living)return;let g=livingGate();if(!g)return;let st=livingState(g),id=g.living;
@@ -167,7 +170,7 @@ function livingTick(dt){
   if(p.id==="visitor"&&id==="inn"&&g.livingVariant===4&&st.flags.reveal||p.id==="stranger"&&id==="wander"&&g.livingVariant===3&&st.flags.reveal){p.hidden=true;continue}
   if(p.id==="challenger"&&st.duel){p.hidden=true;continue}p.hidden=false;
   let follow=id==="wander"&&p.id==="stranger"&&st.flags.escort&&!st.flags.escorted;
-  if(follow&&dist(player,scene.props.find(q=>q.type==="livingExit"))<58&&dist(player,p)<80){st.flags.escorted=true;st.flags.escort=false;st.choice="Torvald thanks you. He has found the way out.";notify("Torvald found the passage");persist()}
+  if(follow&&dist(player,scene.props.find(q=>q.type==="livingExit"))<58&&dist(player,p)<80){st.flags.escorted=true;st.flags.escort=false;st.choice="Torvald thanks you. He has found the way out.";notify("Torvald found the passage");awardPassageReward(g);persist()}
   let quarrel=id==="inn"&&g.livingVariant===1&&!st.flags.peace&&p.id.startsWith("patron"),angle=clock*(quarrel?2:.55)+(p.originX%37),tx=follow?player.x-18:p.originX+Math.cos(angle)*(quarrel?28:12),ty=follow?player.y+14:p.originY+Math.sin(angle)*(quarrel?18:8),dx=tx-p.x,dy=ty-p.y,n=Math.hypot(dx,dy),speed=follow?100:quarrel?42:15;
   if(n>(follow?24:2)){let step=Math.min(n,speed*dt);move(p,dx/n*step,dy/n*step,4);faceMotion(p,dx,dy);p.phase=(p.phase||0)+dt*5}else p.phase=0;
  }
@@ -195,7 +198,7 @@ function livingRestoreDuel(g){
  player.hp=d.hp;player.energy=d.energy;player.mana=d.mana;player.dashQueue=d.dash.filter(t=>t>Date.now());cd=d.cooldowns.map(n=>Math.max(0,n-elapsed));player.trialReady=d.trialReady;player.petTimers=d.petTimers;player.trialCursor=d.trialCursor||0;player.statuses={};st.duel=null;clampResources();buff={};hazards=[];shots=[];resetCombat();lastHit=0;
 }
 function livingFinishDuel(won){
- let g=livingGate();if(!g||!livingDuel())return false;let st=livingState(g);st.result=won?"Victory":"Defeat";for(let e of scene.enemies){e.dead=true;e.hp=0}scene.enemies=[];livingRestoreDuel(g);notify(won?"Challenge won — no prize, just a good fight":"Challenge ended — no death penalty",4);persist();return true;
+ let g=livingGate();if(!g||!livingDuel())return false;let st=livingState(g);st.result=won?"Victory":"Defeat";if(won)st.flags.earnedVictory=true;for(let e of scene.enemies){e.dead=true;e.hp=0}scene.enemies=[];livingRestoreDuel(g);notify(won?"Challenge won":"Challenge ended — no death penalty",4);if(won)awardPassageReward(g);persist();return true;
 }
 function livingBeforeExit(){let g=livingGate();if(g&&livingDuel()){livingState(g).result="Retreated";scene.enemies=[];livingRestoreDuel(g)}}
 function livingKill(e){if(!scene?.living||!e.livingFoe)return false;livingFinishDuel(true);return true}

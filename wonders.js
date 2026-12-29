@@ -1,5 +1,5 @@
 "use strict";
-// Echoes Beyond the Door: independent, non-progression discoveries.
+// Echoes Beyond the Door: independently seeded optional discoveries.
 // Appended only after every existing floor generator has finished.
 const WONDER_DEFS=[
  {id:"feast",name:"The Last Feast",biome:0,color:"#e5ae67",mode:"story",layout:"hall",main:"Speak to the old storyteller",art:"ghost",notes:["The table was set for the last shift. No one ever returned to claim their place.","A toast survives on a scrap of hide: to the people who keep the lamps burning, even when nobody sees them.","Seven drinking horns stand beside a single empty cup. Its owner was never recorded."],clues:["A row of old horns bears a different clan mark on each rim.","One seat faces the fire, reserved for a guest who never arrived."],sides:[["Inspect the long table","table"],["Read the empty chair","chair"]]},
@@ -47,7 +47,7 @@ function wonderGate(){return scene?.secretKind==="wonder"&&secretParent?.props.f
 function wonderDefinition(g=wonderGate()){return g&&WONDER_BY_ID[g.wonder]}
 function wonderVisit(g){if(g.kind!=="wonder"||g.living||g.wonderVisited)return;g.wonderVisited=true;let rec=wonderRecord();rec.rooms[g.wonder]=(rec.rooms[g.wonder]||0)+1;wonderState(g);log("Discovered: "+WONDER_BY_ID[g.wonder].name)}
 function rememberWonder(g){let rec=wonderRecord(),k=g.wonder+":"+g.wonderVariant;if(!rec.entries[k]){rec.entries[k]=true;log("New chronicle entry: "+WONDER_BY_ID[g.wonder].name);persist()}}
-function solveWonder(g){let st=wonderState(g),rec=wonderRecord();if(!st.solved){st.solved=true;rec.games[g.wonder]=(rec.games[g.wonder]||0)+1;persist();log("Chamber challenge completed")}}
+function solveWonder(g){let st=wonderState(g),rec=wonderRecord();if(!st.solved){st.solved=true;rec.games[g.wonder]=(rec.games[g.wonder]||0)+1;log("Chamber challenge completed");awardPassageReward(g);persist()}}
 function wonderPattern(g){let rand=wonderRand(g.wonderSeed,3),d=wonderDefinition(g);
  if(d.mode==="forge")return [0,1,2];
  if(d.mode==="echo")return Array.from({length:5},()=>Math.floor(rand()*4));
@@ -55,7 +55,7 @@ function wonderPattern(g){let rand=wonderRand(g.wonderSeed,3),d=wonderDefinition
  if(d.mode==="lantern")return wonderShuffle([0,1,2,3],rand).slice(0,2+Math.floor(rand()*2));
  return wonderShuffle([0,1,2,3],rand)
 }
-function wonderRead(g,i){if(!g||g!==wonderGate()||i<0||i>2)return false;let st=wonderState(g);if(!st.read.includes(i)){st.read.push(i);if(st.read.includes(0)&&st.read.includes(1)&&st.read.includes(2))rememberWonder(g);persist()}return true}
+function wonderRead(g,i){if(!g||g!==wonderGate()||i<0||i>2)return false;let st=wonderState(g);if(!st.read.includes(i)){st.read.push(i);if(st.read.includes(0)&&st.read.includes(1)&&st.read.includes(2))rememberWonder(g);awardPassageReward(g);persist()}return true}
 function wonderStep(g,i){if(g!==wonderGate()||!Number.isInteger(i))return false;let st=wonderState(g),d=wonderDefinition(g),pattern=wonderPattern(g);if(st.solved||!["runes","echo","forge"].includes(d.mode)||d.mode==="echo"&&!st.echoStarted||i<0||i>=(d.mode==="forge"?3:4))return false;
  if(i===pattern[st.steps.length]){st.steps.push(i);if(st.steps.length===pattern.length)solveWonder(g)}else{st.steps=[];if(d.mode==="echo")st.echoStarted=false;log("The pattern dissolves. Try again.")}
  persist();return true
@@ -131,9 +131,9 @@ function wonderClueText(g,i){let d=wonderDefinition(g),pat=wonderPattern(g);if(d
 function wonderCluePanel(g,i){let d=wonderDefinition(g),st=wonderState(g);openPanel("wonder",header(d.sides[i-1][0])+"<p>"+esc(wonderClueText(g,i))+"</p><small class='muted'>"+st.read.length+" / 3 points investigated</small><button id='wonderClose'>Continue exploring</button>");closeButton();$("wonderClose").onclick=closePanel}
 function wonderGlyph(i,mode="runes"){return mode==="forge"?["Heat","Hammer","Quench"][i]:WONDER_GLYPHS[i]}
 function wonderPanel(g=wonderGate()){
- if(!g||g!==wonderGate())return;let d=wonderDefinition(g),st=wonderState(g),pat=wonderPattern(g),mode=d.mode,html=header(d.name)+"<p>"+esc(d.notes[g.wonderVariant])+"</p><div class='profession-banner'><b>"+(st.solved?"Challenge completed":st.read.length+" / 3 details investigated")+"</b><small>Discover all three points of interest to record this chamber's story in your shared Chronicle.</small></div>";
+ if(!g||g!==wonderGate())return;awardPassageReward(g);let d=wonderDefinition(g),st=wonderState(g),pat=wonderPattern(g),mode=d.mode,html=header(d.name)+"<p>"+esc(d.notes[g.wonderVariant])+"</p><div class='profession-banner'><b>"+(st.solved?"Challenge completed":st.read.length+" / 3 details investigated")+"</b><small>Discover all three points of interest to record this chamber's story in your shared Chronicle.</small></div>"+passageRewardBanner(g);
  if(st.read.includes(1)||st.read.includes(2))html+="<div class='recipe-card'>"+[1,2].filter(i=>st.read.includes(i)).map(i=>"<small>"+esc(wonderClueText(g,i))+"</small>").join("")+"</div>";
- if(mode==="story"||mode==="explore")html+="<p class='muted'>There is no treasure to take. Walk around and inspect the remaining details to preserve the memory.</p>";
+ if(mode==="story"||mode==="explore")html+="<p class='muted'>Walk around and inspect the remaining details to receive your reward and preserve the memory.</p>";
  if(["runes","forge","echo"].includes(mode)){
   html+="<h3>"+({runes:"Carve the correct sequence",forge:"Recreate the smith's work",echo:"Remember the echo"})[mode]+"</h3><p>"+(mode==="echo"?"Study the five symbols, then reproduce them from memory.":mode==="forge"?"Follow the traditional order of heat, hammer and water.":"Use the two inscriptions elsewhere in the room to determine the order.")+"</p>";
   if(mode==="echo"&&!st.echoStarted&&!st.solved)html+="<div class='wonder-symbols'>"+pat.map(n=>'<span style="color:'+WONDER_COLORS[n]+'">'+WONDER_GLYPHS[n]+"</span>").join("")+"</div><button id='wonderStart' class='primary'>Hide pattern and begin</button>";
@@ -142,12 +142,12 @@ function wonderPanel(g=wonderGate()){
  if(mode==="stars"||mode==="rail")html+="<h3>"+(mode==="stars"?"Align three rotating rings":"Set the three signal levers")+"</h3><p>Inspect both clues to find the correct directions. Tap a control to rotate it.</p><div class='wonder-grid'>"+st.rings.map((n,i)=>'<button data-wonder-ring="'+i+'" '+(st.solved?'disabled':'')+"><small>"+(i+1)+"</small><strong>"+WONDER_DIRECTIONS[n]+"</strong></button>").join("")+"</div>";
  if(mode==="lantern")html+="<h3>Light the correct lanterns</h3><p>Walk to the four marked lanterns in the chamber, or toggle them here. The inscriptions reveal the required combination.</p><div class='wonder-grid'>"+st.lamps.map((v,i)=>'<button data-wonder-lamp="'+i+'" style="color:'+WONDER_COLORS[i]+'" '+(st.solved?'disabled':'')+">"+WONDER_GLYPHS[i]+"<small>"+(v?"Lit":"Dark")+"</small></button>").join("")+"</div>";
  if(mode==="dice"){
-  let a=st.dice;html+="<h3>Three dice against the keeper</h3><p>The higher total wins. You may reroll one die, then reveal the keeper's roll. No wagers or loot.</p>";
+  let a=st.dice;html+="<h3>Three dice against the keeper</h3><p>The higher total wins. You may reroll one die, then reveal the keeper's roll. No wagers. Your first win earns the chamber reward.</p>";
   if(a){html+="<div class='wonder-grid'>"+a.a.map((n,i)=>'<button data-wonder-die="'+i+'" '+(a.used||a.done?'disabled':'')+"><strong>"+n+"</strong><small>"+(a.done?"Die":a.used?"Kept":"Reroll")+"</small></button>").join("")+"</div>";
    if(a.done){let sum=a.a.reduce((x,y)=>x+y,0),b=a.b.reduce((x,y)=>x+y,0);html+="<p>Your total: <b>"+sum+"</b> · Keeper: <b>"+b+"</b> ("+a.b.join(" + ")+")</p><p>"+(sum>b?"You won the round!":sum===b?"A draw.":"The keeper wins.")+"</p>"}else html+="<button id='wonderHold' class='primary'>Keep dice and reveal</button>";
   }if(!a||a.done)html+="<button id='wonderRoll'>"+(a?"Play another round":"Roll dice")+"</button>";
  }
- if(st.solved)html+="<p class='positive'>The Chronicle remembers your achievement. No equipment, XP or combat power awarded.</p>";
+ if(st.solved)html+="<p class='positive'>The Chronicle remembers your achievement. You may replay the encounter without another reward.</p>";
  html+="<div class='foot'><button id='wonderClose'>Continue exploring</button><button id='wonderJournalHere'>Chronicle</button></div>";openPanel("wonder",html);closeButton();$("wonderClose").onclick=closePanel;$("wonderJournalHere").onclick=wonderJournalPanel;
  if($("wonderStart"))$("wonderStart").onclick=()=>{st.echoStarted=true;st.steps=[];persist();wonderPanel(g)};
  if($("wonderRoll"))$("wonderRoll").onclick=()=>{wonderDice(g,"roll");wonderPanel(g)};
@@ -164,7 +164,7 @@ function validWonderSave(s){
  let j=s.home.wonderJournal,isObj=v=>v&&typeof v==="object"&&!Array.isArray(v),count=v=>Number.isSafeInteger(v)&&v>0,ints=(a,n,max)=>Array.isArray(a)&&a.length<=n&&a.every(v=>Number.isInteger(v)&&v>=0&&v<=max);
  if(j!=null&&(!isObj(j)||!isObj(j.entries)||!isObj(j.rooms)||!isObj(j.games)||!Object.entries(j.entries).every(([k,v])=>{let [id,i,...rest]=k.split(":");return !rest.length&&!!WONDER_BY_ID[id]&&/^[0-2]$/.test(i)&&v===true})||!Object.entries(j.rooms).every(([id,n])=>!!WONDER_BY_ID[id]&&count(n))||!Object.entries(j.games).every(([id,n])=>WONDER_GAMES.some(d=>d.id===id)&&count(n))))return false;
  for(let p of Object.values(s.chars))for(let run of [p.run,p.frontier?.run].filter(Boolean))for(let g of run.props.filter(q=>q.type==="guildGate"&&q.kind==="wonder")){
-  if(!WONDER_BY_ID[g.wonder]||!count(g.wonderSeed)||g.wonderSeed>2147483647||!Number.isInteger(g.wonderVariant)||g.wonderVariant<0||g.wonderVariant>2||g.wonderVisited!=null&&typeof g.wonderVisited!=="boolean"||g.side&&(!g.living&&g.side.enemies.length||g.side.loot.length))return false;
+  if(g.passageRewardClaimed!=null&&typeof g.passageRewardClaimed!=="boolean"||!WONDER_BY_ID[g.wonder]||!count(g.wonderSeed)||g.wonderSeed>2147483647||!Number.isInteger(g.wonderVariant)||g.wonderVariant<0||g.wonderVariant>2||g.wonderVisited!=null&&typeof g.wonderVisited!=="boolean"||g.side&&(!g.living&&g.side.enemies.length||g.side.loot.length))return false;
   let st=g.wonderState;if(st==null)continue;if(!isObj(st)||!ints(st.read,3,2)||new Set(st.read).size!==st.read.length||typeof st.solved!=="boolean"||!ints(st.steps,5,3)||!ints(st.rings,3,3)||st.rings.length!==3||!Array.isArray(st.lamps)||st.lamps.length!==4||!st.lamps.every(v=>typeof v==="boolean")||!Number.isSafeInteger(st.diceRound)||st.diceRound<0||typeof st.echoStarted!=="boolean")return false;
   if(st.dice&&(!isObj(st.dice)||![st.dice.a,st.dice.b].every(a=>Array.isArray(a)&&a.length===3&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=6))||!Number.isInteger(st.dice.reroll)||st.dice.reroll<1||st.dice.reroll>6||typeof st.dice.used!=="boolean"||typeof st.dice.done!=="boolean"))return false;
  }
