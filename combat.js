@@ -47,7 +47,7 @@ function resolveAttack(a){
  let target=nearestEnemy(a.ranged?cl.range+14:r-.001);
  a.aim=aimAtEnemy(target,a.aim);face(player,a.aim.x,a.aim.y);
  if(a.ranged){launchBolt(player,a.aim,cl.id==='archer'?365:300,r+15,dmg,cl.id==='archer'?'#f0cea0':'#9cceff',false,a.crit,cl.id==='sorcerer'?'arcane':'physical',player.level);if(cl.id==='archer')hunterDoubleShot(a.aim,dmg,r+15);burst(player.x+a.aim.x*8,player.y+a.aim.y*8-10,'#e3d7bb',3)}
- else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64)*(ENEMIES[e.type].tier===3?1+(meleeTraining()?.bossDamage||0):1);let dealt=heroHit(e,damage,'physical','#ddd0b1',a.crit);if(i===0&&dealt>0)meleeRecovery(dealt);if(dealt>0&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
+ else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64)*(ENEMIES[e.type].tier===3?1+(meleeTraining()?.bossDamage||0):1);let dealt=heroHit(e,damage,'physical','#ddd0b1',a.crit);if(i===0&&dealt>0&&!(e.livingFoe&&e.dead))meleeRecovery(dealt);if(dealt>0&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
  attackFlash=Math.max(attackFlash,.16)
 }
 function startDash(dx,dy,length,duration,followHit=null){if(length<1)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
@@ -70,7 +70,7 @@ function updateProjectiles(dt){
 function buildField(){let s=scene,px=Math.floor(player.x/32),py=Math.floor(player.y/32),start=py*s.W+px;if(pathfield&&pathfield.scene===s&&pathfield.start===start&&clock-pathfield.time<.45)return pathfield;let distances=new Int16Array(s.W*s.H);distances.fill(-1);let q=[start];distances[start]=0;for(let i=0;i<q.length;i++){let at=q[i],x=at%s.W,y=Math.floor(at/s.W);for(let [xx,yy] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){let k=yy*s.W+xx;if(xx<0||yy<0||xx>=s.W||yy>=s.H||s.map[k]!==1||distances[k]>=0)continue;distances[k]=distances[at]+1;q.push(k)}}return pathfield={scene:s,start,time:clock,distances}}
 function routeToHero(e){let s=scene,f=buildField(),tx=Math.floor(e.x/32),ty=Math.floor(e.y/32),d=f.distances[ty*s.W+tx],best=null;for(let [x,y] of [[tx-1,ty],[tx+1,ty],[tx,ty-1],[tx,ty+1]]){let dd=f.distances[y*s.W+x],p={x:x*32+16,y:y*32+16};if(dd>=0&&(d<0||dd<d)&&walkable(p.x,p.y,5)){d=dd;best=p}}return best||player}
 function enemyHazard(x,y,r,delay,life,damage,color,type,school='physical',level=player.floor){color=ELEMENT_COLORS[school]||color;hazards.push({x,y,r,delay,totalDelay:delay,life,damage,color,type,school,level,tick:0,hit:false})}
-function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);if(planArenaAttack(e,d)||planConquestAttack(e,d))return;
+function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);if(livingFoeAttack(e,d)||planArenaAttack(e,d)||planConquestAttack(e,d))return;
  let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
  let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?(closeBoss?.85:.65):kind==='charge'?(closeBoss?.98:.76):closeBoss?1.10:.85;
  let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35;
@@ -99,7 +99,7 @@ function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||sce
  else if(!h.hit&&dist(h,player)<h.r){h.hit=true;damagePlayer(h.damage,h.school||'physical','area',h.level)}
  }if(scene===origin)hazards=hazards.filter(h=>h.life>0)}
 function updateCompanion(dt){
- if(!pet)return;let origin=scene;tickPetVisual(pet,dt);tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
+ if(!pet)return;let origin=scene;tickPetVisual(pet,dt);tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!scene?.living&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
  if(!d.fly&&!lineClear(pet,target))target=routeToHero(pet);let distance=dist(pet,target);pet.moving=false;
  if(distance>(foe?d.range*.70:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);if(Math.abs(dx)>Math.abs(dy)*.35)pet.side=dx<0?-1:1;let step=d.speed*(1+Math.min(100,st.petSpeed)/100)*dt,ox=pet.x,oy=pet.y;if(d.fly){pet.x+=dx/distance*Math.min(step,distance);pet.y+=dy/distance*Math.min(step,distance)}else move(pet,dx/distance*step,dy/distance*step,4);let travel=Math.hypot(pet.x-ox,pet.y-oy);pet.moving=travel>.05;if(pet.moving)advancePetGait(pet,travel)}
  if(d.fly||pet.moving)pet.phase=(pet.phase||0)+dt*(d.fly?5.8:7.2);else pet.phase=0;
@@ -108,7 +108,7 @@ function updateCompanion(dt){
   pet.cd=d.rate||1.55;faceMotion(pet,foe.x-pet.x,foe.y-pet.y);if(Math.abs(foe.x-pet.x)>2)pet.side=foe.x<pet.x?-1:1;beginPetAttack(pet,d,foe);
   let base=d.damage*.58*(buff.pack>0?1.35:1)*(1+(player.level-1)*.045)*(1+Math.min(250,st.petPower)/100),damage=petHitDamage(d,foe,base);damageEnemy(foe,outgoingMitigation(foe,damage,d.school||'physical',0),d.color);if(scene===origin)petStrikeSpecial(d,foe,base)
  }
- if(scene===origin)tickPetSupport()
+ if(scene===origin&&!scene?.living)tickPetSupport()
 }
 // Loot is deposited on legal ground, including drops from old saved runs.
 function lootSpot(x,y,fallback){if(walkable(x,y,5))return {x,y};let best=null,sc=Infinity;for(let r=1;r<=6;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;let a=x+dx*12,b=y+dy*12;if(!walkable(a,b,5))continue;let v=Math.hypot(a-x,b-y)+(fallback?Math.hypot(a-fallback.x,b-fallback.y)*.20:0);if(v<sc){sc=v;best={x:a,y:b}}}if(best)return best}return fallback&&walkable(fallback.x,fallback.y,5)?{x:fallback.x,y:fallback.y}:{...scene.start}}

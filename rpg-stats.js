@@ -151,6 +151,7 @@ function heroHit(e,num,school='physical',color='#ddd0b1',forcedCrit=null){
  let critical=forcedCrit===null?Math.random()*100<(school==='physical'?s.crit:s.spellCrit):forcedCrit;
  let n=outgoingMitigation(e,num*(critical?1.75:1)*(buff.guildRally>0?1.30:1)*(buff.trialFury>0?1.25:1),school,s.armorPen),dealt=Math.min(e.hp,n);
  damageEnemy(e,n,color,critical);
+ if(e.livingFoe&&e.dead)return dealt;
  let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0);if(steal>0&&dealt>0)healHero(dealt*steal);trialProc(e,dealt);return dealt
 }
 let survivalBarrier=0,survivalPotency=1;
@@ -161,6 +162,7 @@ function survivalEvasion(){if(!survivalActive())return 0;return (cl.id==='archer
 function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquipped()?45*survivalPotency:0}
 function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.22}[cl.id]||0)*survivalPotency)}
 function survivalAbility(){
+ if(livingBrawl()){notify("Fists only");return}
  if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;
  let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;cancelFishing('Fishing interrupted — bait lost');
  survivalPotency=survivalScale();buff.survival=s.duration;survivalBarrier=0;cd[3]=s.cd/(1+Math.min(150,st.cooldown+st.skillcd3)/100);

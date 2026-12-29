@@ -1,9 +1,74 @@
-# Deephearth v1.28 — Oaths of Fortune
+# Deephearth v1.30 — Living Passages
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.30 — Living Passages
+
+A new independent pool of encounters replaces most ordinary curious doors on
+future floors, without changing any guild, vault, shop, pet sanctuary, Loom
+or other rare entrance. Each new floor attempts to generate two to four
+living passages with distinct encounter families. An extra original quiet
+chamber has a 20% chance per floor, so the earlier twelve chambers and their
+optional Chronicle remain accessible. Already-generated floors and their
+saved discoveries are unchanged.
+
+- Eight families and 29 seeded circumstances: occupied underground inn
+  (peaceful patrons, argument, ghosts, dicekeeper or disguised stranger);
+  three configurable lockworks; a mirror duel; five varieties of wandering
+  inhabitants including a lost miner who follows you to the exit; three
+  impossible landscapes (grove, frozen hollow and starwater); a fixed-stat
+  fist-fighting club; three haunted dwelling situations; and four encounters
+  with a Norse deity.
+- Animated inhabitants, contextual dialogue and decisions, repeatable dice,
+  moving furniture, extinguishing torches, changing walkable mechanical
+  gates, escort and spectral effects. Encounters have no new journal or
+  collection tracking and no gear, currency, XP, materials or lasting stat
+  rewards. Decisions persist for the life of the floor.
+- The reflection is drawn using your dwarf's current class and equipment
+  appearance and scales to your current combat stats. It uses class-appropriate
+  melee or ranged attacks and a telegraphed area move, not a literal copy of
+  every learned ability. Brawls use fixed 100 stamina, fixed punch damage
+  and fixed movement/dash rules, without weapon, armor or pet bonuses.
+  Duel victory, defeat and voluntary retreat restore pre-duel resources
+  without permanent losses or rewards. Combat can be saved and resumed.
+- Every new room has a clearly marked physical exit, a Return to dungeon
+  button in its dialogue, and the Hearthstone action becomes Exit while
+  inside. You return to the exact original entry position with the original
+  dungeon, loot and enemies preserved; escape is allowed during practice
+  combat. Older quiet chambers also use the Exit action.
+- Update-only ZIP may be applied over v1.28 or v1.29 at the same GitHub Pages
+  origin. Export your JSON save before updating. No reset required.
+
+## v1.29 — Echoes Beyond the Door
+
+Ordinary doors now lead to twelve original illustrated chambers. On each newly
+generated dungeon floor, a separate seed stream attempts to place two to four
+curious passages after all rare encounters have been generated. All classes can
+visit. Existing guild, market, pet, vault, Loom, rune shop and Kaldhavn rates and
+placements are unchanged. No original door is reassigned if it is already a rare
+entrance. Old packed floors are preserved.
+
+- The Last Feast, Copper-Knuckle Den, Garden of the Gloam, Singing Geodes,
+  Archive of Unwritten Sagas, Forgotten Anvil, Drowned Oath, Hall of the Four
+  Runes, Lost Signal Station, Stone Sky Observatory, Crypt of Names and Gallery
+  of the Lost Lanterns have different layouts, fixtures and stories.
+- Seven repeatable chamber challenges (dice, visual memory, forge sequence,
+  rune puzzle, rail signals, rotating celestial rings and lanterns) offer no
+  wagers or material prizes. Puzzles are seeded per chamber, with unlimited
+  attempts. Inspect the three points of interest to record a memory.
+- Journal > Chronicle of the Deep tracks twelve locations, 36 discoverable
+  lore entries and seven game types, shared across all dwarves. This is a
+  collection, not a power system: no gear, XP, currency, stat, furnishing,
+  crafting material, or other permanent progression reward is granted.
+- Approach an old passage and press Interact (E on keyboard) when out of
+  combat. Return via the entry passage; visits and progress persist on the
+  same floor even after reloading. Future floors have new chambers.
+- Upload the update-only files over v1.28 at the same GitHub Pages origin;
+  preserve existing assets and export your JSON save before updating.
+  Older installations should use the complete release. No save reset required.
 
 ## v1.28 — Oaths of Fortune
 

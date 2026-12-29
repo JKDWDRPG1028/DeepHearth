@@ -103,6 +103,7 @@ function addGuildFloor(s,packed){
 }
 function secretPack(s){return {...(s.kaldhavn?{kaldhavnLayout:s.kaldhavnLayout}:{}),enemies:s.enemies.map(e=>({...e})),loot:s.loot.map(l=>({...l})),spent:s.props.filter(p=>p.used).map(p=>p.id),seen:Array.from(s.seen),pos:{x:player.x,y:player.y}}}
 function secretScene(parent,gate){
+ if(gate.living)return buildLivingScene(parent,gate);if(gate.kind==="wonder")return buildWonderScene(parent,gate);
  if(gate.waySeed!=null)parent={...parent,seed:gate.waySeed,floor:isHiddenKind(gate.kind)?parent.floor:gate.wayFloor};
  if(gate.kind===PET_GATE)return buildPetSanctuary(parent,gate);if(gate.kind==="runeTrial")return buildTrialScene(parent,gate);if(isHiddenKind(gate.kind))return buildHiddenScene(parent,gate);if(isVault(gate.kind))return buildVaultScene(parent,gate);if(gate.kind==="market")return buildMarketScene(parent,gate);
  let kind=gate.kind,small=kind==="reroll",shortcut=!small&&gate.sanctuary===true,W=small?15:48,H=small?15:34,map=new Uint8Array(W*H),props=[],rooms=[],enemies=[],loot=[],seed=(parent.seed^((kind.length+1)*71331))>>>0,random=rng(seed);
@@ -129,7 +130,7 @@ function secretScene(parent,gate){
  s.architecture=buildArchitecture(s);return s
 }
 function transitionTo(s,pos=s.start){resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];player.statuses={};scene=s;player.x=pos.x;player.y=pos.y;if(pet){pet.x=player.x-18;pet.y=player.y+10}near=null;lastHit=0;repairLoot();updateVisibility()}
-function publicGate(kind){return kind===PET_GATE||kind==="reroll"||kind==="market"||kind==="runeTrial"||isVault(kind)||isHiddenKind(kind)}
+function publicGate(kind){return kind==="wonder"||kind===PET_GATE||kind==="reroll"||kind==="market"||kind==="runeTrial"||isVault(kind)||isHiddenKind(kind)}
 function enterGuildGate(gate,restore=false){
  if(!gate||scene.secretKind||!scene.props.includes(gate)||!restore&&inCombat())return false;if(!publicGate(gate.kind)&&(guildFor(cl.id)!==gate.kind||player.guild.joined&&!restore&&!gate.side?.loot?.length))return false;
  if(!restore&&isVault(gate.kind)){gate.waySeen=true;if(!gate.unlocked&&!conquestCounts().keys[vaultIndex(gate.kind)]){persist();notify("Requires "+VAULTS[vaultIndex(gate.kind)].key+" · passage recorded");return false}}if(!vaultCanEnter(gate,restore))return false;refreshWaymark(gate);let newlyDiscovered=!publicGate(gate.kind)&&!guildDiscovered(gate.kind);
@@ -138,23 +139,24 @@ function enterGuildGate(gate,restore=false){
   // Preserve any legacy shortcut or initiation as saved. New shortcuts
   // are no longer created, because the recruiter resides at home.
  }
- secretParent=scene;let enter=secretScene(scene,gate);player.secretActive=gate.id;current="dungeon";transitionTo(enter,restore&&gate.side?.pos&&(!enter.kaldhavn||gate.side.kaldhavnLayout===enter.kaldhavnLayout)?gate.side.pos:enter.start);if(!walkable(player.x,player.y)){player.x=enter.start.x;player.y=enter.start.y}if(!restore){recordHiddenVisit(gate);persist();notify(newlyDiscovered?GUILD_DATA[gate.kind].zone+" · initiation discovered":GUILD_DATA[gate.kind].zone,4)}return true
+ if(gate.kind==="wonder"&&!restore)gate.livingReturn={x:player.x,y:player.y};secretParent=scene;let enter=secretScene(scene,gate);player.secretActive=gate.id;current="dungeon";transitionTo(enter,restore&&gate.side?.pos&&(!enter.kaldhavn||gate.side.kaldhavnLayout===enter.kaldhavnLayout)?gate.side.pos:enter.start);if(!walkable(player.x,player.y)){player.x=enter.start.x;player.y=enter.start.y}if(!restore){recordHiddenVisit(gate);wonderVisit(gate);livingVisit(gate);persist();notify(gate.living?livingName(gate):gate.kind==="wonder"?WONDER_BY_ID[gate.wonder].name:newlyDiscovered?GUILD_DATA[gate.kind].zone+" · initiation discovered":GUILD_DATA[gate.kind].zone,4)}return true
 }
 function saveSecretVisit(){if(!secretParent||!scene?.secretKind)return null;let gate=secretParent.props.find(p=>p.id===scene.gateId);if(gate)gate.side=secretPack(scene);return {parent:secretParent,gate}}
 function exitGuildGate(saveNow=true){
- if(secretParent)resetEncounter(scene);let result=saveSecretVisit();if(!result)return false;let {parent,gate}=result;secretParent=null;player.secretActive=null;retireGuildGates(parent);transitionTo(parent,gate.wayReturn||{x:gate.x,y:gate.y});delete gate.wayReturn;if(!walkable(player.x,player.y)){let p=lootSpot(gate.x,gate.y,parent.start);player.x=p.x;player.y=p.y}if(saveNow){persist();notify("Returned to the dungeon")}return true
+ if(scene?.living)livingBeforeExit();if(secretParent)resetEncounter(scene);let result=saveSecretVisit();if(!result)return false;let {parent,gate}=result;secretParent=null;player.secretActive=null;retireGuildGates(parent);transitionTo(parent,gate.livingReturn||gate.wayReturn||{x:gate.x,y:gate.y});delete gate.wayReturn;delete gate.livingReturn;if(!walkable(player.x,player.y)){let p=lootSpot(gate.x,gate.y,parent.start);player.x=p.x;player.y=p.y}if(saveNow){persist();notify("Returned to the dungeon")}return true
 }
 function restoreGuildGate(){if(current!=="dungeon"||!player.secretActive)return;let gate=scene.props.find(p=>p.id===player.secretActive&&p.type==="guildGate");if(!gate||!enterGuildGate(gate,true))player.secretActive=null}
 function guildTrialReady(){return scene.secretKind==="reroll"||scene.enemies.every(e=>e.dead)}
-function guildPrompt(p){let prompt=arenaPrompt(p)||petSanctuaryPrompt(p)||trialPrompt(p)||hiddenPrompt(p)||conquestPrompt(p);if(prompt)return prompt;if(p.type==="guildGate"&&!publicGate(p.kind)&&guildDiscovered(p.kind))return "Enter "+GUILD_DATA[p.kind].name;return ({guildGate:({market:"Enter the Black Market",reroll:"Climb the hidden ladder",thief:"Slip through the barred door",hunter:"Enter the concealed hunting lodge",fighter:"Enter the open doorway",mage:"Descend the storm drain"})[p.kind],marketVendor:"Trade with Varg Blackcoin",breakablePot:"Break pot",guildExit:"Return to the dungeon",guildLeader:"Speak with "+GUILD_DATA[p.kind]?.leader,guildVendor:"Speak with "+GUILD_DATA[p.kind]?.leader+" · Recruiter & rewards",worldShard:"Recover a World Tree shard",palaceDecor:"Recover "+PALACE_COLLECTION[p.decorIndex]?.name,bankChest:"Open bank chest",palacePortal:current==="palace"?"Return to the Hearth":"Enter the World Tree Palace"})[p.type]||""}
+function guildPrompt(p){let prompt=livingPrompt(p)||wonderPrompt(p)||arenaPrompt(p)||petSanctuaryPrompt(p)||trialPrompt(p)||hiddenPrompt(p)||conquestPrompt(p);if(prompt)return prompt;if(p.type==="guildGate"&&!publicGate(p.kind)&&guildDiscovered(p.kind))return "Enter "+GUILD_DATA[p.kind].name;return ({guildGate:({market:"Enter the Black Market",reroll:"Climb the hidden ladder",thief:"Slip through the barred door",hunter:"Enter the concealed hunting lodge",fighter:"Enter the open doorway",mage:"Descend the storm drain"})[p.kind],marketVendor:"Trade with Varg Blackcoin",breakablePot:"Break pot",guildExit:"Return to the dungeon",guildLeader:"Speak with "+GUILD_DATA[p.kind]?.leader,guildVendor:"Speak with "+GUILD_DATA[p.kind]?.leader+" · Recruiter & rewards",worldShard:"Recover a World Tree shard",palaceDecor:"Recover "+PALACE_COLLECTION[p.decorIndex]?.name,bankChest:"Open bank chest",palacePortal:current==="palace"?"Return to the Hearth":"Enter the World Tree Palace"})[p.type]||""}
 function guildInteract(p){
+ if(livingInteract(p)||wonderInteract(p))return true;
  if(arenaInteract(p))return true;if(petSanctuaryInteract(p))return true;if(p.type==="trialLoom"){trialPanel();return true}if(hiddenInteract(p))return true;switch(p.type){
  case "vaultChest":openVaultChest(p);return true;
  case "conquestDisplay":case "conquestLedger":conquestPanel();return true;
  case "marketVendor":marketPanel();return true;
  case "breakablePot":breakDungeonPot(p);return true;
  case "guildGate":if(isVault(p.kind)){if(inCombat()){notify("Cannot enter during combat");return true}enterGuildGate(p);return true}if(!publicGate(p.kind)&&guildFor(cl.id)!==p.kind){notify("This entrance is sealed to your class");return true}if(!publicGate(p.kind)&&player.guild.joined&&!p.side?.loot?.length){retireGuildGates(scene);notify(GUILD_DATA[p.kind].leader+" awaits at your Hearth");persist();return true}if(!enterGuildGate(p))notify("Cannot enter during combat");return true;
- case "guildExit":if(inCombat())notify("Escape combat first");else exitGuildGate();return true;
+ case "guildExit":if(scene.secretKind==="wonder"){exitGuildGate();return true}if(inCombat())notify("Escape combat first");else exitGuildGate();return true;
  case "guildLeader":if(inCombat()||!guildTrialReady()){notify("Clear the trial chambers first");return true}if(p.kind==="reroll")rerollPanel(p);else guildPanel(p);return true;
  case "guildVendor":if(p.kind!==guildFor(cl.id)){notify("This guild serves other dwarven disciplines");return true}guildPanel(p);return true;
  case "bankChest":bankPanel();return true;
@@ -197,6 +199,7 @@ function guildRewardDefs(){let k=guildFor(cl.id);return [{name:"Sworn guild seal
 function buyGuildReward(i,p){let q=guildRewardDefs()[i],g=player.guild;if(!q||!guildAccess(p)||!g.joined||g.rep<q.rep||g.rewards.includes(i)||player.gold<q.cost||q.gear&&player.bag.length>=PACK_SIZE)return false;player.gold-=q.cost;g.rewards.push(i);if(q.key)player.mods[q.key]=(player.mods[q.key]||0)+(q.amount||1);if(q.materials){save.home.materials+=6;addMat(REGIONS[regionIndex(player.floor)].mat,1,3)}if(q.gear){let it=makeItem(player.level,3,q.slot);it.name=q.name;player.bag.push(it)}persist();return true}
 function guildAvailable(key){return key==="thief"||key==="pocket"||(player.guild.cooldowns[key]||0)<=Date.now()}
 function guildAbility(){
+ if(scene?.living){notify("Guild abilities are not used in this encounter");return}
  if(!guildJoined()||paused||current!=="dungeon")return;let k=guildFor(cl.id),g=player.guild;if(k==="hunter")return;if(!guildAvailable(k)){notify("Guild ability recovering");return}if(!spendAbility(k==="mage"?30:20))return;
  cancelFishing("Fishing interrupted — bait lost");if(k==="thief"){buff.stealth=15;strike=null;shots=shots.filter(s=>s.enemy);for(let e of scene.enemies){e.aggro=false;interruptEnemy(e);e.charge=null}delete g.cooldowns[k];notify("Stealth · 15 seconds")}
  if(k==="fighter"){buff.guildRally=12;g.cooldowns[k]=Date.now()+75000;notify("Rally · damage and life steal")}
@@ -206,6 +209,7 @@ function guildAbility(){
 function guildStealth(){return (buff.stealth||0)>0}
 function breakGuildStealth(){if(guildStealth())buff.stealth=0}
 function pickPocket(){
+ if(scene?.living){notify("No loot to pickpocket in this encounter");return false}
  if(!guildJoined("thief")||paused||current!=="dungeon"||!guildStealth()){notify("Enter Stealth to pickpocket");return false}
  let targets=scene.enemies.filter(e=>!e.dead&&dist(e,player)<43&&lineClear(player,e)).sort((a,b)=>dist(a,player)-dist(b,player)),e=targets.find(e=>!e.pocketed);if(!e){notify(targets.length?"Already searched nearby enemies":"Get closer to a living enemy");return false}
  if(!guildAvailable("pocket"))return false;cancelFishing("Fishing interrupted — bait lost");if(!spendAbility(8))return false;e.pocketed=true;delete player.guild.cooldowns.pocket;let tier=ENEMIES[e.type].tier;
@@ -219,9 +223,9 @@ function guildTick(dt){
  if(buff.guildFire>0){guildPulse=1;for(let e of scene.enemies.filter(e=>!e.dead&&dist(e,player)<65&&lineClear(player,e))){heroHit(e,stat().magicDamage*.65,"fire","#ff9e56")}}
  else if(buff.guildFrost>0){guildPulse=4.5;for(let e of scene.enemies.filter(e=>!e.dead&&dist(e,player)<120&&lineClear(player,e))){e.guildRoot=ENEMIES[e.type].tier===3?.8:2.8;burst(e.x,e.y-8,"#a8e4ff",7)}}
 }
-function updateGuildUI(){let b=$("guildAction"),p=$("pocketAction");if(!b||!p)return;let k=guildFor(cl.id),on=guildJoined()&&current==="dungeon"&&k!=="hunter";b.classList.toggle("hidden",!on);p.classList.toggle("hidden",!on||k!=="thief");if(!on)return;let name={thief:"Stealth",fighter:"Rally",mage:"Well"}[k],left=k==="thief"?0:Math.max(0,(player.guild.cooldowns[k]||0)-Date.now())/1000,active=k==="thief"?buff.stealth:k==="fighter"?buff.guildRally:Math.max(buff.guildHaste||0,buff.guildFire||0,buff.guildFrost||0);b.querySelector("span").textContent={thief:"◈",fighter:"ᛏ",mage:"ᛟ"}[k];b.querySelector("small").textContent=active>0?Math.ceil(active)+"s":left>0?Math.ceil(left)+"s":name;b.classList.toggle("guild-lit",active>0);p.classList.toggle("guild-lit",guildStealth())}
+function updateGuildUI(){let b=$("guildAction"),p=$("pocketAction");if(!b||!p)return;let k=guildFor(cl.id),on=guildJoined()&&current==="dungeon"&&!scene?.living&&k!=="hunter";b.classList.toggle("hidden",!on);p.classList.toggle("hidden",!on||k!=="thief");if(!on)return;let name={thief:"Stealth",fighter:"Rally",mage:"Well"}[k],left=k==="thief"?0:Math.max(0,(player.guild.cooldowns[k]||0)-Date.now())/1000,active=k==="thief"?buff.stealth:k==="fighter"?buff.guildRally:Math.max(buff.guildHaste||0,buff.guildFire||0,buff.guildFrost||0);b.querySelector("span").textContent={thief:"◈",fighter:"ᛏ",mage:"ᛟ"}[k];b.querySelector("small").textContent=active>0?Math.ceil(active)+"s":left>0?Math.ceil(left)+"s":name;b.classList.toggle("guild-lit",active>0);p.classList.toggle("guild-lit",guildStealth())}
 function drawGuildAura(c){let col=buff.guildRally>0?"#eb955c":buff.guildFire>0?"#eb7a40":buff.guildFrost>0?"#9cddff":buff.guildHaste>0?"#ba9ce9":null;if(!col)return;c.save();c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=2;c.beginPath();c.ellipse(player.x,player.y-3,buff.guildFire>0?65:18,buff.guildFire>0?65:8,0,0,Math.PI*2);c.stroke();if(buff.guildFire>0){c.globalAlpha=.06;c.fillStyle=col;c.fill()}c.restore()}
-function drawGuildProp(c,p){if(drawArenaProp(c,p))return;if(drawPetSanctuaryProp(c,p))return;if(drawTrialProp(c,p))return;if(drawHiddenProp(c,p))return;if(drawConquestProp(c,p))return;if(drawMarketProp(c,p))return;let x=p.x,y=p.y,k=p.kind,style=GUILD_DATA[k];if(p.type==="guildGate")return;
+function drawGuildProp(c,p){if(drawLivingProp(c,p)||drawWonderProp(c,p))return;if(drawArenaProp(c,p))return;if(drawPetSanctuaryProp(c,p))return;if(drawTrialProp(c,p))return;if(drawHiddenProp(c,p))return;if(drawConquestProp(c,p))return;if(drawMarketProp(c,p))return;let x=p.x,y=p.y,k=p.kind,style=GUILD_DATA[k];if(p.type==="guildGate")return;
  if(p.type==="guildTrap"){rect(c,x-10,y-9,20,17,"#38333e");rect(c,x-9,y-8,18,15,"#6b6466");for(let i=-6;i<=6;i+=6)rect(c,x+i,y-5,2,10,p.hard?"#ab7956":"#4c454c");return}
  if(p.type==="bankChest"){prop(c,x,y,"chest",2,clock);rect(c,x-9,y-20,18,3,"#92bcb7");return}
  if(p.type==="guildTreasure"){if(p.arms){prop(c,x,y,"pillar",1,clock);rect(c,x-2,y-33,4,26,"#b9c3ca");return}for(let i=0;i<9;i++){let dx=(i*7%21)-10,dy=(i*11%12)-8;rect(c,x+dx,y+dy,8,5,p.silver?"#9eacb5":"#a67a37");rect(c,x+dx,y+dy,7,2,p.silver?"#e1e7e5":"#efc16a")}return}
