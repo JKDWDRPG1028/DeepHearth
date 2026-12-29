@@ -89,8 +89,8 @@ function openVaultChest(p){
  burst(p.x,p.y-12,v.color,24);notify(first?v.relic+" sent to your Hearth!":v.name+" plundered!",4);log(first?"New vault relic: "+v.relic:"Vault rewards released");persist();return true
 }
 // A predictable tell and recovery window, with no unavoidable screen-wide damage.
-function planConquestAttack(e,d){
- if(!conquestEnemy(e))return false;e.conquestTurns=(e.conquestTurns||0)+1;if(e.conquestTurns%3!==1)return false;
+function planConquestAttack(e,d,forceSpecial=false){
+ if(!conquestEnemy(e))return false;e.conquestTurns=(e.conquestTurns||0)+1;if(!forceSpecial&&e.conquestTurns%3!==1)return false;
  let i=legendIndex(e),g=guardianIndex(e),k=i>=0?i:[0,3,4,5,2][g],x=player.x,y=player.y,dx=x-e.x,dy=y-e.y,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n;
  e.wind=1.02;e.intent={kind:"conquest",time:1.02,aim:{x:ux,y:uy},range:170,x,y};e.cd=3.4;
  const add=(a,b,r,delay,life=.25,mul=1.03,type="blast")=>{enemyHazard(a,b,r,delay,life,e.damage*mul,d.color,type,e.element,e.level);hazards[hazards.length-1].caster=e.id};

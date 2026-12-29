@@ -161,7 +161,7 @@ function survivalMove(){if(!survivalActive())return 1;return 1+(cl.id==='archer'
 function survivalEvasion(){if(!survivalActive())return 0;return (cl.id==='archer'?25:cl.id==='rogue'?42:0)*survivalPotency}
 function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquipped()?45*survivalPotency:0}
 function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.22}[cl.id]||0)*survivalPotency)}
-function survivalAbility(){
+function survivalAbility(){if(blocking())return;
  if(livingBrawl()){notify("Fists only");return}
  if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;
  let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;cancelFishing('Fishing interrupted — bait lost');
@@ -174,7 +174,7 @@ function survivalAbility(){
 }
 function tickSurvival(dt,st){if(!survivalActive()){survivalBarrier=0;return}if(cl.id==='cleric')player.hp=Math.min(st.hp,player.hp+(st.hp*.03+st.healPower*.15)*survivalPotency*dt)}
 function drawSurvivalAura(c){if(!survivalActive())return;let color=({berserker:'#ef925e',archer:'#92d6a6',templar:'#f4d889',rogue:'#c5a1e7',sorcerer:'#91dfff',knight:'#dec7a6',cleric:'#c9efa0'})[cl.id];c.save();c.globalAlpha=.70+.15*Math.sin(clock*8);c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(player.x,player.y-3,15,7,0,0,Math.PI*2);c.stroke();if(cl.id==='sorcerer'&&survivalBarrier>0){c.globalAlpha=.38;c.beginPath();c.ellipse(player.x,player.y-15,18,21,0,0,Math.PI*2);c.stroke()}c.restore()}
-function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor){
+function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,blockable=true){
  if(invul>0||current!=='dungeon'||!player)return 0;let st=stat(),direct=kind!=='area',physical=school==='physical',mixed=kind==='melee'&&ENEMY_ELEMENTS.includes(school),differ=st.defense-enemyLevel*5,v=n,block=false;
  if(direct){
   let miss=clamp(3+differ*.16,1,12);
@@ -195,7 +195,7 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor)
  let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();reduction*=buff.trialGuard>0?.70:1;v*=Math.max(.23,reduction);
  if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
- v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
+ v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);if(blockable&&blocking()&&['melee','projectile','area'].includes(kind)){let prevented=v*.60;v*=.40;addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
 function isBeacon(l){return !!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){

@@ -34,7 +34,9 @@ function drawDungeonLight(c,s,px,py){
 }
 function drawCombatWarnings(c,s){
  for(let e of s.enemies){if(e.dead||!e.intent||e.wind<=0||dist(e,player)>225||!lineClear(player,e))continue;let a=e.intent,angle=Math.atan2(a.aim.y,a.aim.x),progress=clamp(1-e.wind/a.time,0,1);c.save();c.strokeStyle='#ef9a6e';c.fillStyle='rgba(184,61,36,.27)';c.lineWidth=1.5;
- if(a.kind==='melee'){c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.12,angle+1.12);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(e.x,e.y,a.range*progress,angle-1.12,angle+1.12);c.stroke()}
+ if(a.kind==='basicMelee'){c.strokeStyle='#f4dfb0';c.fillStyle='rgba(231,185,104,.12)';c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.37,angle+1.37);c.closePath();c.fill();c.stroke()}
+ else if(a.kind==='basicRanged'){c.strokeStyle='#f3dba2';c.setLineDash([3,5]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+a.aim.x*96,e.y+a.aim.y*96);c.stroke();c.setLineDash([])}
+ else if(a.kind==='melee'){c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.45,angle+1.45);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(e.x,e.y,a.range*progress,angle-1.45,angle+1.45);c.stroke()}
  else if(a.kind==='charge'||a.kind==='ranged'){let w=a.kind==='charge'?14:7,r=a.kind==='charge'?(ENEMIES[e.type].tier===3?155:113):185,v=a.aim;c.beginPath();c.moveTo(e.x-v.y*w,e.y+v.x*w);c.lineTo(e.x+v.x*r-v.y*w,e.y+v.y*r+v.x*w);c.lineTo(e.x+v.x*r+v.y*w,e.y+v.y*r-v.x*w);c.lineTo(e.x+v.y*w,e.y-v.x*w);c.closePath();if(a.kind==='charge')c.fill();c.setLineDash([4,5]);c.stroke();c.setLineDash([])}
  c.restore();
  }

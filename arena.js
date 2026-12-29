@@ -98,9 +98,9 @@ function arenaVictory(e){
  for(let i=0;i<3;i++){let rarity=rollGearRarity(find,1.2);if(i===0)rarity=Math.max(4,rarity);let item=makeItem(level,rarity,pick(slots));item.source="Tyr’s Iron Ring · "+ARENA_ROSTER[e.arenaIndex].name;if(player.bag.length<PACK_SIZE)player.bag.push(item);else player.arenaSpoils.push(item);player.stats.finds++}
  gainGold(Math.round((e.level+4)*130));save.home.materials+=3;addMat(REGIONS[regionIndex(player.floor)].mat,2,2);player.guild.rep+=150;xp(Math.round(requiredXP(level)*.5));persist();notify("IRON RING VICTORY! Epic+ gear and rewards secured.",5)
 }
-function planArenaAttack(e,d){
+function planArenaAttack(e,d,forceSpecial=false){
  if(!scene.arena||e.arenaIndex==null)return false;
- e.arenaTurns=(e.arenaTurns||0)+1;if(e.arenaTurns%2===1)return false;
+ e.arenaTurns=(e.arenaTurns||0)+1;if(!forceSpecial&&e.arenaTurns%2===1)return false;
  let a=ARENA_ROSTER[e.arenaIndex],wind=1.25,x=player.x,y=player.y,angle=Math.atan2(y-e.y,x-e.x),school=a.school,damage=e.damage*(e.hp<e.max*.3?1.92:1.72),col=ELEMENT_COLORS[school]||"#e4a66f",n=hazards.length;
  e.wind=wind;e.intent={kind:"arena",label:a.move,time:wind,x,y,aim:{x:Math.cos(angle),y:Math.sin(angle)},range:75};e.cd=wind+2.15;
  if(a.attack==="slam"||a.attack==="melee"){enemyHazard(e.x,e.y,69,wind,.30,damage,col,"blast",school,e.level);enemyHazard(x,y,32,wind+.46,.25,damage*.82,col,"blast",school,e.level)}

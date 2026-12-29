@@ -267,3 +267,17 @@ html, body, #game, #game * {
 /* Living encounter dialogue */
 .living-dialogue{padding:12px 13px;line-height:1.6;background:#26232c;border-left:2px solid #bb9463}
 .living-choice{display:block;width:100%;margin:7px 0;text-align:left;min-height:44px}
+
+/* v1.31: hold-to-block, Interact stays at the far right, HearthStone by the map. */
+#hearth{position:absolute;right:148px;top:98px;width:58px;height:58px;z-index:4;background:radial-gradient(circle at 35% 25%,#423b32ec,#1a2027ef)}
+#hearth small{max-width:none;font-size:9px}
+#hud.mana-user~#hearth{top:111px}
+#hud.hidden~#hearth{display:none}
+.actions #block{left:0;bottom:151px;width:58px;height:58px;background:radial-gradient(circle at 35% 25%,#4b5053,#20282e);border-color:#baa77a}
+.actions #block.block-active{background:radial-gradient(circle at 35% 25%,#927f48,#41462e);border-color:#ffe5a0;box-shadow:inset 0 0 0 2px #d2bc76,0 0 13px #f3d99c70}
+#interact{margin-left:auto}
+@media(max-width:550px){#hearth{right:101px;top:80px;width:52px;height:52px}#hearth small{font-size:8px}#hud.mana-user~#hearth{top:99px}.actions #block{left:-3px;bottom:139px;width:51px;height:51px}#log{max-width:34%}}
+@media(max-height:500px) and (orientation:landscape){#hearth{right:146px;top:77px;width:51px;height:51px}#hud.mana-user~#hearth{top:97px}.actions #block{left:0;bottom:119px;width:48px;height:48px}}
+
+@media(max-width:750px) and (min-height:501px){#encounter{top:max(172px,calc(env(safe-area-inset-top) + 162px));width:min(220px,44vw)}}
+@media(max-height:500px) and (orientation:landscape){#encounter{top:80px;width:min(200px,30vw)}}

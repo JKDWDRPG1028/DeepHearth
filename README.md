@@ -1,9 +1,32 @@
-# Deephearth v1.30 — Living Passages
+# Deephearth v1.31 — Shield & Steel
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.31 — Shield & Steel (combat refinement)
+
+- Ordinary enemies alternate two light basic attacks (30% of their previous
+  base damage) and a telegraphed special. Heavy cones, charges and enemy
+  ground-effect damage deal half their former raw damage. The underlying
+  damage, health, rarity, gear and loot tables are unchanged.
+- Quick ranged shots estimate movement briefly, then lock aim before firing
+  a normal projectile; turning, cover and dash remain valid counters. Ranged
+  enemies use a separately telegraphed ground attack. Bosses and charging
+  foes can use existing gap-closing specials after an unsuccessful pursuit.
+- Five melee classes (including the mace-wielding Cleric) can hold Block
+  to reduce remaining incoming attack damage by 60%. Block has no resource
+  cost or cooldown, but forbids basic attacks, signatures and survival/guild
+  abilities while held, cancels unfinished swings, and limits movement to
+  65% of normal. Dash remains available. The reduction stacks multiplicatively
+  after existing mitigation; traps and existing damage-over-time are excluded.
+  Friendly fist-fighting rooms keep their original rules.
+- Block is the button beside Guard/Survival; Interact occupies the far-right
+  utility position, and HearthStone sits beside the minimap. Contextual
+  Return, Exit, cast and cooldown labels are retained. Desktop: hold B.
+  Block is released on touch/pointer cancellation, pause, scene reset or
+  application focus loss. No saved-character reset is needed.
 
 ## v1.30 — Living Passages
 

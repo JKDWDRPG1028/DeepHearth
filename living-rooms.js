@@ -205,9 +205,9 @@ function livingPunch(){
  attackCD=.53;attackFlash=.23;let e=nearestEnemy(46);if(e){face(player,e.x-player.x,e.y-player.y);damageEnemy(e,14,"#deba83");burst(e.x,e.y-12,"#d8b18c",6)}else notify("Move closer to punch",.7);return true
 }
 function livingEnemyDef(e){if(!e.livingFoe)return null;let c=CLASSES.find(q=>q.id===e.livingClass)||CLASSES[0],ranged=e.livingFoe==="mirror"&&["archer","sorcerer"].includes(c.id);return {...ENEMIES[e.type],name:e.livingFoe==="mirror"?"Your reflection":"Ring challenger",shape:"dwarf",attack:ranged?"ranged":"melee",speed:e.livingFoe==="brawl"?1:1.06,tier:1}}
-function livingFoeAttack(e,d){
+function livingFoeAttack(e,d,forceSpecial=false){
  if(!e.livingFoe)return false;
- if(e.livingFoe==="brawl")return false;e.livingTurns=(e.livingTurns||0)+1;if(e.livingTurns%3!==0)return false;
+ if(e.livingFoe==="brawl")return false;e.livingTurns=(e.livingTurns||0)+1;if(!forceSpecial&&e.livingTurns%3!==0)return false;
  let x=player.x,y=player.y,n=Math.hypot(x-e.x,y-e.y)||1,aim={x:(x-e.x)/n,y:(y-e.y)/n},wind=.95,col=e.element==="arcane"?"#97baf2":"#d3a8a1";
  e.intent={kind:"arena",time:wind,x,y,aim,range:55};e.wind=wind;e.cd=wind+1.3;
  if(["archer","sorcerer"].includes(e.livingClass))enemyHazard(x,y,43,wind,.25,e.damage*1.05,col,"blast",e.element||"physical",e.level);
