@@ -87,7 +87,7 @@ function landFishSpecies(f,random=Math.random){
 }
 function pondCount(){return Object.values(save.home.fishPond).reduce((a,b)=>a+b,0)}
 function pondBounds(p){return {left:p.x-p.w/2,top:p.y-p.h/2,right:p.x+p.w/2,bottom:p.y+p.h/2}}
-function pondDistance(p,a){let b=pondBounds(p);return Math.hypot(a.x-clamp(a.x,b.left,b.right),a.y-clamp(a.y,b.top,b.bottom))}
+function pondDistance(p,a){if(p.river)return riverDistance(p,a);let b=pondBounds(p);return Math.hypot(a.x-clamp(a.x,b.left,b.right),a.y-clamp(a.y,b.top,b.bottom))}
 function fishPondProp(){return current==='home'&&scene?.props.find(p=>p.type==='hearthPond')}
 function pondAccessible(){let p=fishPondProp();return !!p&&!!player&&pondDistance(p,player)<52}
 function placePondFish(id){
@@ -100,8 +100,8 @@ function returnPondFish(id){
  if(!addMat(id,d.grade))return false;if(n===1)delete save.home.fishPond[id];else save.home.fishPond[id]=n-1;persist();return true
 }
 function fishPondPanel(){
- if(!pondAccessible()){notify('Walk up to the indoor pond');return}
- let displayed=pondCount(),species=Object.keys(save.home.fishPond).length,html=header('Rune-water Gallery')+'<div class="profession-banner"><b>'+displayed+' / '+FISH_POND_CAPACITY+' fish · '+species+' / 30 species</b><small>Fish on display are safe from cooking and crafting. Return them to the satchel whenever you like. This pond is for display, not fishing.</small></div>';
+ if(!pondAccessible()){notify('Walk up to the Rune-water stream');return}
+ let displayed=pondCount(),species=Object.keys(save.home.fishPond).length,html=header('Rune-water of the Hearth')+'<div class="profession-banner"><b>'+displayed+' / '+FISH_POND_CAPACITY+' fish · '+species+' / 30 species</b><small>Fish on display are safe from cooking and crafting. Return them to the satchel whenever you like. This stream is for display, not fishing. The two fishing ponds are in the eastern grounds.</small></div>';
  let list=FISH_SPECIES.filter(d=>matCount(d.id,d.grade)>0||save.home.fishPond[d.id]>0);
  html+=list.length?list.map(d=>{let n=matCount(d.id,d.grade),p=save.home.fishPond[d.id]||0;return '<div class="fish-row" style="--fish-color:'+MATERIAL_GRADES[d.grade][1]+'"><canvas width="48" height="36" data-fish-icon="'+d.id+'"></canvas><div><b>'+esc(d.name)+'</b><small>'+MATERIAL_GRADES[d.grade][0]+' · Satchel '+n+' · Pond '+p+'</small></div><div class="fish-row-actions"><button data-pond-place="'+d.id+'" '+(!n||displayed>=FISH_POND_CAPACITY?'disabled':'')+'>Place</button><button data-pond-return="'+d.id+'" '+(!p?'disabled':'')+'>Retrieve</button></div></div>'}).join(''):'<p class="muted">The water is empty. Catch fish in dungeon pools or the outdoor Hearth ponds, then return here.</p>';
  openPanel('fishpond',html+'<div class="foot"><button id="pondCook">Fish cookery</button></div>');closeButton();$('pondCook').onclick=fishCookingPanel;

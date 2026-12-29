@@ -6,11 +6,12 @@ function isFishingSpot(p){return !!p&&(p.type==='pool'||p.node==='pond')}
 function waterCastPosition(p){
  // Choose a submerged point near this pool/dock and within casting range.
  // Water is transparent to the line; intact masonry is not.
- const canCast=q=>{let d=dist(player,q),n=Math.ceil(d/8);if(d>112||d<12||tile(q.x,q.y)!==3)return false;for(let i=1;i<n;i++){let v=tile(player.x+(q.x-player.x)*i/n,player.y+(q.y-player.y)*i/n);if(v!==1&&v!==3)return false}return true};
+ const water=q=>scene.homestead?homesteadPondWet(scene,q.x,q.y):tile(q.x,q.y)===3;
+ const canCast=q=>{let d=dist(player,q),n=Math.ceil(d/8);if(d>112||d<12||!water(q))return false;for(let i=1;i<n;i++){let v=tile(player.x+(q.x-player.x)*i/n,player.y+(q.y-player.y)*i/n);if(v!==1&&v!==3)return false}return true};
  let best=null,score=Infinity;
  for(let dy=-80;dy<=80;dy+=8)for(let dx=-80;dx<=80;dx+=8){let q={x:p.x+dx,y:p.y+dy};if(!canCast(q))continue;
   // Prefer casting into open water, not at the edge of a shore tile.
-  let edge=[[-6,0],[6,0],[0,-6],[0,6]].filter(([a,b])=>tile(q.x+a,q.y+b)!==3).length;
+  let edge=[[-6,0],[6,0],[0,-6],[0,6]].filter(([a,b])=>!water({x:q.x+a,y:q.y+b})).length;
   let target=p.node==='pond'?{x:p.x,y:p.y+(p.id==='pond-west'?-53:53)}:p;
   let value=dist(q,target)+edge*22+dist(q,player)*.12;if(value<score){score=value;best=q}}
  return best
@@ -20,7 +21,7 @@ function fishingBiteWindow(){return 1.45+(Math.min(300,Math.max(1,skillLevel('fi
 function startFishing(p,now=Date.now()){
  if(fishing||!player||paused||!scene||!scene.props.includes(p)||!isFishingSpot(p)||p.used)return false;
  let outdoor=p.node==='pond';
- if(outdoor?(current!=='garden'||!scene.outdoors||dist(player,p)>60):(current!=='dungeon'||dist(player,p)>82))return false;
+ if(outdoor?(!atHearthGrounds()||dist(player,p)>60):(current!=='dungeon'||dist(player,p)>82))return false;
  if(!player.bait){notify('Fishing requires bait');return false}
  if(outdoor&&gardenNodeWait(p,now)>0){notify('Ready in '+formatWait(gardenNodeWait(p,now)));return false}
  if(!outdoor&&p.uses<=0){notify('This pool is depleted');return false}

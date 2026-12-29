@@ -91,7 +91,7 @@ function markScout(){
  if(!scouting)return;let target=scouting.observed[0];if(!target){notify('No visible enemy to mark');return}
  if(target.scoutMarked){target.scoutMarked=false;notify('Threat marker removed');return}
  let list=scene.enemies.filter(e=>!e.dead&&e.scoutMarked);if(list.length>=3){notify('Three threats marked • unmark one first');return}
- target.scoutMarked=true;notify('Threat marked: '+arenaEnemyDef(target).name);
+ target.scoutMarked=true;notify('Threat marked: '+(target.wardStone?'Protective stone':arenaEnemyDef(target).name));
 }
 function tickRestScout(dt,dx,dy,mag,st){
  if(!resting)return false;
@@ -124,7 +124,7 @@ function syncRestUI(){
  for(let id of ['meal','broth','bandage']){let b=$('rest-'+id);b.hidden=!resting||!!scouting||!save.home?.provisions?.[id];}
  $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player))+'/'+scoutingProfile()[0]:shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
  let e=scouting?.observed[0],trap=scouting&&scene.props.filter(p=>p.scouted&&!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<scoutingProfile()[1]&&scoutLOS(pet,p)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];
- let intel=e?arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e):scouting?'Explore to identify threats.':'';
+ let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Explore to identify threats.':'';
  if(trap)intel+=' • '+(trap.type==='guildTrap'?'Explosive trap':TACTICAL_TYPES[trap.kind].name);
  $('scoutInfo').textContent=intel;$('nearby').classList.toggle('scout-disabled',!!scouting);
  $('controls').classList.toggle('scouting',!!scouting);$('hearth').classList.toggle('scout-disabled',!!scouting);

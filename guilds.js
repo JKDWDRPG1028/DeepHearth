@@ -211,7 +211,7 @@ function breakGuildStealth(){if(guildStealth())buff.stealth=0}
 function pickPocket(){if(!expeditionAction())return;
  if(scene?.living){notify("No loot to pickpocket in this encounter");return false}
  if(!guildJoined("thief")||paused||current!=="dungeon"||!guildStealth()){notify("Enter Stealth to pickpocket");return false}
- let targets=scene.enemies.filter(e=>!e.dead&&dist(e,player)<43&&lineClear(player,e)).sort((a,b)=>dist(a,player)-dist(b,player)),e=targets.find(e=>!e.pocketed);if(!e){notify(targets.length?"Already searched nearby enemies":"Get closer to a living enemy");return false}
+ let targets=scene.enemies.filter(e=>!e.dead&&!e.wardStone&&dist(e,player)<43&&lineClear(player,e)).sort((a,b)=>dist(a,player)-dist(b,player)),e=targets.find(e=>!e.pocketed);if(!e){notify(targets.length?"Already searched nearby enemies":"Get closer to a living enemy");return false}
  if(!guildAvailable("pocket"))return false;cancelFishing("Fishing interrupted — bait lost");if(!spendAbility(8))return false;e.pocketed=true;delete player.guild.cooldowns.pocket;let tier=ENEMIES[e.type].tier;
  if(Math.random()<.18){breakGuildStealth();e.aggro=true;notify("Caught pickpocketing!");persist();return false}
  guildEvent("thief",e);let rarity=e.enemyRarity||0,coins=gainGold(Math.max(1,Math.round((2+e.level*.65)*(1+tier*.65+rarity*.25))));let chance=Math.min(.70,.08+tier*.095+Math.min(.18,e.level*.0025)+rarity*.055);

@@ -146,7 +146,7 @@ function outgoingMitigation(e,n,school,pen=0){
  let r=enemyResistance(e);return n*(1-Math.min(.48,r/(r+100+level*6)))
 }
 function heroHit(e,num,school='physical',color='#ddd0b1',forcedCrit=null){
- if(!e||e.dead)return 0;let s=stat(),lv=e.level||1,d=ENEMIES[e.type];
+ if(!e||e.dead)return 0;if(e.wardStone){hitWardStone(e,num,color,forcedCrit===true);return 0}if(wardHit(e))return 0;let s=stat(),lv=e.level||1,d=ENEMIES[e.type];
  let chance=school==='physical'?s.hit+(s.weaponSkill-(lv*5+d.tier*2))*.42:s.spellHit+(player.level-lv)*1.4-d.tier;
  chance=clamp(chance,58,99);if(Math.random()*100>=chance){addFloat(e.x,e.y-27,'Miss','#cfc3ab');return 0}
  let critical=forcedCrit===null?Math.random()*100<(school==='physical'?s.crit:s.spellCrit):forcedCrit;
@@ -194,9 +194,9 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,
  // Limit stacked reductions, so the survival button matters without making
  // permanent immunity possible. Dash retains its short deliberate invulnerability.
  let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();reduction*=buff.trialGuard>0?.70:1;v*=Math.max(.23,reduction);
- if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
+ if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;blockSparks();addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
- v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);if(blockable&&blocking()&&['melee','projectile','area'].includes(kind)){let prevented=v*.60;v*=.40;addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
+ v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);if(blockable&&blocking()&&['melee','projectile','area'].includes(kind)){let prevented=v*.60;v*=.40;blockSparks();addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
 function isBeacon(l){return !!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){

@@ -308,3 +308,10 @@ html, body, #game, #game * {
 .fish-locked{margin:12px 0;color:#cdbb9c}
 .fish-locked summary{cursor:pointer;padding:10px 0}
 @media(max-width:360px){.fish-row{gap:5px}.fish-row canvas{width:37px;height:30px}.fish-row-actions{max-width:88px}.fish-row-actions button{padding:5px 6px;font-size:10px}}
+
+/* Gameplay widgets never overlay a modal dialog, including mobile Safari. */
+#overlay{z-index:40}
+#game.modal-open #hearth,#game.modal-open #restDock,#game.modal-open #controls,#game.modal-open #encounter{visibility:hidden;pointer-events:none}
+#game:has(#overlay:not(.closed)) #hearth,#game:has(#overlay:not(.closed)) #restDock,#game:has(#overlay:not(.closed)) #controls,#game:has(#overlay:not(.closed)) #encounter{visibility:hidden;pointer-events:none}
+.deep-warning{font:bold 10px/1.4 system-ui;color:#f4d59e;text-align:center;padding:4px;background:#38241de8;border:1px solid #be945c;margin-top:3px}
+.deep-warning.gas-warning{color:#d0ea93;border-color:#8fae56;background:#2b3421e8}

@@ -56,8 +56,9 @@ function spendGardenPondCharge(p,now=Date.now()){
  return true
 }
 function plotState(p){return save.home.grounds.plots[p.id]||null}
+function atHearthGrounds(){return !!scene&&((current==='garden'&&scene.outdoors)||(current==='home'&&scene.homestead))}
 function gatherNode(p,now=Date.now()){
- if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||dist(player,p)>60||!p.node||p.node==='plot'||gardenNodeWait(p,now)>0)return false;
+ if(!atHearthGrounds()||!scene.props.includes(p)||dist(player,p)>60||!p.node||p.node==='plot'||gardenNodeWait(p,now)>0)return false;
  if(p.node==='pond')return startFishing(p,now);
  // Timers are wall-clock-based and shared across dwarves. Ore/herb nodes
  // recover one charge after 12 hours, including offline time.
@@ -69,11 +70,11 @@ function gatherNode(p,now=Date.now()){
  burst(p.x,p.y-6,MATERIAL_GRADES[grade][1],12);notify(msg,4);log(msg);persist();return true
 }
 function plantPlot(p,grade,now=Date.now()){
- if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||plotState(p)||!Number.isInteger(grade)||grade<0||grade>7||!useMat('seed',grade,1))return false;
+ if(!atHearthGrounds()||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||plotState(p)||!Number.isInteger(grade)||grade<0||grade>7||!useMat('seed',grade,1))return false;
  save.home.grounds.plots[p.id]={grade,ready:now+NODE_TIMERS.plot};persist();notify('Barley planted • '+formatWait(NODE_TIMERS.plot));return true
 }
 function harvestPlot(p,now=Date.now()){
- let plot=plotState(p);if(current!=='garden'||!scene.outdoors||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||!plot||plot.ready>now)return false;
+ let plot=plotState(p);if(!atHearthGrounds()||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||!plot||plot.ready>now)return false;
  addMat('grain',plot.grade);trainProf('farming',2);delete save.home.grounds.plots[p.id];persist();notify('Harvested '+matLabel('grain',plot.grade));burst(p.x,p.y-5,MATERIAL_GRADES[plot.grade][1],10);return true
 }
 function plotPanel(p){
@@ -91,7 +92,7 @@ function gardenPrompt(p){
 }
 function travelGrounds(enter){
  if(enter&&current!=='home'||!enter&&current!=='garden')return false;
- resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];current=enter?'garden':'home';scene=enter?designGrounds():buildHome();let p=enter?scene.start:GARDEN_RETURN;
+ resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];current=enter?'garden':'home';scene=enter?designGrounds():buildHome();let p=enter?scene.start:scene.homestead?HEARTH_GROUND_ENTRY:GARDEN_RETURN;
  player.x=p.x;player.y=p.y;player.dir=enter?2:0;pet.x=p.x-20;pet.y=p.y+10;near=null;persist();notify(enter?'The Hearth grounds':'Grand Mead Hall',2);return true
 }
 // Cached textured pixel tiles maintain a stable, grounded exterior palette.

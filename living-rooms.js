@@ -222,7 +222,13 @@ function drawLivingProp(c,p){
  if(p.hidden)return true;
  if(p.art==="counter"){innFixture(c,{x,y,type:"counterEmpty",w:82,variant:v},clock);return true}
  if(p.type==="livingExit"){
-  stoneArch(c,x,y,46,45,"#827965","#222029",false,0);for(let dx=-15;dx<=15;dx+=6){rect(c,x+dx,y-31,5,29,"#695039");rect(c,x+dx,y-30,1,27,"#b29161")}rect(c,x-17,y-12,34,2,"#d0ad6e");rect(c,x-2,y-21,4,5,"#f2d986");glow(c,x,y-12,35,"#e2bc6840");c.font="10px Georgia";c.textAlign="center";c.fillStyle="#eee0b3";c.fillText("Return to dungeon",x,y+15);return true
+  // South-facing exit is represented by the floor threshold, not a tall front-facing
+  // door sitting in the walkable passage. The dwarf is always drawn over the floor.
+  rect(c,x-22,y-9,44,22,"#2a292d");rect(c,x-20,y-7,40,18,"#6d665b");
+  for(let i=0;i<4;i++){rect(c,x-19,y-6+i*4,38,3,i%2?"#837762":"#9a8b70");rect(c,x-19,y-6+i*4,38,1,"#b4a382")}
+  for(let dx of [-21,16]){rect(c,x+dx,y-9,5,22,"#544d45");rect(c,x+dx+1,y-9,2,22,"#b2a282")}
+  poly(c,[[x-7,y-1],[x+7,y-1],[x,y+8]],"#f0d098");glow(c,x,y,27,"#e2bc6833");
+  c.font="9px Georgia";c.textAlign="center";c.fillStyle="#eee0b3";c.fillText("Return to dungeon",x,y+23);return true
  }
  if(p.type==="livingActor"){
   c.save();let spectral=g.living==="haunt"||g.living==="god"||g.living==="inn"&&g.livingVariant===2&&st.flags.reveal;if(spectral)c.globalAlpha=.65;

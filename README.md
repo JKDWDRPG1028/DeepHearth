@@ -1,9 +1,73 @@
-# Deephearth v1.34 — Rune-water Gallery
+# Deephearth v1.36 — Rune-water Hearthstead
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
-eight ingredient grades, 41 enemy types, 372 furnishings, 22-room longhouse,
-outdoor grounds, 96-slot pack and existing art. This fishing, Hearth and scouting update preserves existing content and saves.
+eight ingredient grades, 41 enemy types, 372 furnishings, 22 rooms,
+outdoor grounds, 96-slot pack and existing progression. This review build
+replaces the indoor stream with a connected woodland estate.
+
+## v1.36 — Rune-water Hearthstead
+
+- The 138 × 80 tile handcrafted Hearthstead brings the longhouse, eastern
+  guild halls, crafting quarter, garden, retreat, and outdoor profession
+  grounds into one connected landscape. The stream flows outside the old
+  grand hall, between buildings; it does not replace furnished floor space.
+- The original main hall dining layout and all 372 collectible furnishing
+  identities are retained. Furnishings appear only after discovery. The
+  visual preview has every furnishing unlocked for layout verification.
+- Three real bridges span curved banks, with unobstructed approaches and
+  traversable planked decks. Fish of all 30 species swim through the water
+  and can still be displayed or retrieved, up to the existing 60-fish limit.
+  Gather, fish, farm, and visit your halls without loading a separate map.
+- Both outdoor fishing ponds, five ore veins, twelve herb plants and six
+  crop plots retain their old IDs, seven-cast pond stocks and 12-hour timers.
+  Previously rescued crafters and guild recruiters remain available,
+  including the arena, bank and palace portal when unlocked. Other owned
+  companions can be seen around the companion grove.
+- New shaded pixel woodland textures, paths, irregular stones and trees
+  are original assets. Existing rooms remain rectangular dwarven interiors.
+- Save compatibility: existing old Hearth saves return to the arrival
+  vestibule; old garden saves start at the eastern grounds trail. New
+  Hearthstead saves restore the exact valid location. Character, furnishing,
+  guild, fish, profession and dungeon progression are retained.
+- Testing: all 22 furnished rooms and all services reachable, all three
+  bridge lanes and approaches clear, all 30 species stay within the stream;
+  old save migration, crop/ore timers and exact Hearthstead reload verified.
+  248 existing regression checks passed. Actual phone playtest is pending.
+- This cumulative update can be applied directly over v1.34 or v1.35.
+  The previous v1.35 combat, boss, atmosphere and interface changes are kept.
+  Back up your JSON before installing. This is a review build, not a push
+  to the live GitHub repository.
+
+## v1.35 — Stone & Stream (combat and atmosphere retained)
+
+- Newly generated ordinary dungeon floors have protective boss stones where
+  the guardian room can accommodate stones and two usable cover pillars.
+  Destroy the stone(s) to break the guardian's immunity. Floors 1–5 use one;
+  deeper floors can use two. Stones grant no experience, currency or loot.
+  The new guardian attack telegraphs for 3.6 seconds before a devastating
+  fire blast. Use the masonry pillars between you and the blast source, or
+  leave the room. The blast cannot be countered simply by holding Block.
+  First blast after about ten seconds of engagement with the vulnerable
+  guardian, then fourteen seconds between casts. Previous floors are not
+  regenerated. Already destroyed stones remain destroyed after saving.
+- Independent 8% chance per newly generated floor for one half-room poison
+  gas release. A 2.4-second warning precedes eight seconds of hazardous gas.
+  Move to the unclouded half or leave; exposure applies damage and lingering
+  poison. Poison resistance mitigates it. No changes to existing rare doors,
+  enemy rarity, loot odds, or guild rewards.
+- Heavy hits and criticals produce recoil, short camera shake and visible
+  block sparks. Recoil is visual, not an added knockback or stun. Subtle
+  animated water droplets and quiet water-drip ambience near dungeon pools.
+  Turn ambience on/off in the menu; audio starts after a user gesture.
+- The v1.35 indoor stream layout is superseded by the outdoor Hearthstead.
+- Inventory/modal panels take precedence over the floating Hearthstone and
+  combat controls. Mystery doors are rendered at their actual wall location,
+  behind actors on the walkable approach; southern living chamber exits use
+  a low threshold. Existing deity blessings and sparkles are unchanged.
+- Existing saves, fishing, scouting, living chambers and other progression
+  systems are preserved. Export a backup before replacing files. The update
+  archive contains only new or changed root files; extract over v1.34.
 
 ## v1.34 — Rune-water Gallery
 
