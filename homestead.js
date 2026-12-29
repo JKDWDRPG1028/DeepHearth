@@ -34,7 +34,7 @@ function homesteadTerrainPass(s,x,y,r=8){
  for(let [dx,dy] of [[0,0],[-r,0],[r,0],[0,-r],[0,r],[-r*.707,-r*.707],[r*.707,r*.707],[-r*.707,r*.707],[r*.707,-r*.707]]){
   let px=x+dx,py=y+dy,tx=Math.floor(px/32),ty=Math.floor(py/32);
   if(tx<1||ty<1||tx>=s.W-1||ty>=s.H-1||s.indoor[ty*s.W+tx]===2)return false;
-  if(s.river.bridges.some(b=>px>b.left&&px<b.right&&Math.abs(Math.abs(py-b.y)-(b.half-2))<2.8))return false;
+  if(s.river.bridges.some(b=>bridgeRails(b,px,py)))return false;
   if(streamWet(px,py)&&!bridgeDeck(s,px,py,-3)||homesteadPondWet(s,px,py)&&!homesteadDock(s,px,py))return false
  }return true
 }
@@ -75,16 +75,16 @@ function homesteadExterior(s){
  road([[59,27.5],[left(1)-1.8,27.5],[left(1),27.5],[right(1),27.5],[right(1)+1.9,27.5],[76.6,27.5],[78,27.5]],64);
  road([[60.1,27.5],[60.5,21],[61.4,16],[left(0)-1.5,13.5],[left(0),13.5],[right(0),13.5],[right(0)+2,13.5],[75.7,19],[76.1,27.5]],44);
  road([[60.1,27.5],[59.8,34],[60.7,41],[61.8,47],[left(2)-1.6,53.5],[left(2),53.5],[right(2),53.5],[right(2)+1.4,53.5],[77.2,55],[88.9,58.5]],55);
- road([[43,51.8],[43,56.1],[42.5,59.8]],66);
- road([[43,55.8],[51,55.5],[57.8,54.8],[left(2)-1.6,53.5]],46);
+ road([[43,51.8],[1366/32,54],[1366/32,58.6],[42.5,59.8]],66);
+ road([[43,58.9],[47,59],[51,58.9],[53,59.1]],37);
  road([[88.9,38],[88.9,42.8]],62);road([[81.5,43],[81.5,40.5],[88.9,40.1],[98.5,40.7],[98.5,43]],45);road([[88.9,55.9],[88.9,60.8]],60);
  road([[76.1,27.5],[75.9,36.5],[76.2,44],[77.1,52.4],[77.2,55]],45);
  road([[88.9,58.5],[99,58.7],[104.5,55],[110,53],[118.6,53],[130.1,53.8]],51);
  road([[116.9,36.8],[116.9,40.1],[117.4,45],[118.6,53],[118,62.1],[121.8,66],[120.3,72.4]],50);
  road([[131.2,13.5],[134.2,17],[134.3,28],[133.7,37],[131.5,43.8],[130.1,53.8]],43);
- road([[7.7,27.5],[4.9,28.8],[5.4,39],[6.7,49.4],[12,55],[20.5,56.5],[32,55.9],[43,56.1]],43);
- road([[20.5,56.5],[14.5,60],[12.6,66.5],[16.2,73.1],[23,74.4],[31,74.4],[38.5,72]],37);
- road([[57.8,54.8],[59,61],[60.8,69],[57.5,74],[45.5,75],[38.5,72]],39);
+ road([[7.7,27.5],[4.9,28.8],[5.4,39],[6.7,49.4],[12,55],[18.8,54.4],[19.4,56.9],[19.8,59.8],[20.5,60.6]],43);
+ road([[20.5,60.6],[14.5,60],[12.6,66.5],[16.2,73.1],[23,74.4],[31,74.4],[38.5,72]],37);
+ road([[59,61],[60.8,69],[57.5,74],[45.5,75],[38.5,72]],39);
  road([[104.5,55],[105.5,50.5],[108.7,49.2]],40);
  road([[121,65],[123.5,62.6],[126,61.2]],37);
  let home={...original,W,H,props,rooms,map,indoor:inside,floorStyle,vhTheme:theme,layoutVersion:HEARTH_LAYOUT,homestead:true,paths,river:{bridges:b},ponds:[],grove:{x:22*32,y:73.5*32},seed:316397};
@@ -106,7 +106,7 @@ function homesteadExterior(s){
  outdoor('gardenSign','groveSign',20.4,71.6,{text:'GROVE'});outdoor('gardenSign','eastSign',75.2,25.7,{text:'GUILDS'});
  outdoor('gardenSign','hallSign',59.6,25.5,{text:'HALL'});outdoor('gardenSign','craftSign',86.8,57.2,{text:'FORGES'});
  outdoor('gardenBench','groveBench',21,72.1,{fw:38,fd:12});
- outdoor('gardenBench','riverBench',61.3,24.5,{fw:38,fd:12});
+ outdoor('gardenBench','riverBench',60.3,25.1,{fw:38,fd:12});
  outdoor('gardenBench','riverBench2',73.8,48.1,{fw:38,fd:12});
  // Map data is a coarse minimap representation only. Actual movement uses
  // analytic banks, dock shape and real floor/wall/fixture collision.
@@ -114,9 +114,9 @@ function homesteadExterior(s){
  props.push({id:'indoor-fish-pond',type:'hearthPond',river:true,x:streamCenter(b[1].y),y:b[1].y,fw:0,fd:0,ground:true});
  addHomesteadWoodland(home,outdoor);
  // Clear only the vegetation and rocks displaced by the traced pools.
- for(let i=props.length-1;i>=baseCount;i--){let p=props[i];if(!['homesteadTree','homesteadFern','homesteadStone','homesteadFlowers'].includes(p.type))continue;let pad=(p.radius||p.size||8)*.75+15;if(!streamShoreClear(p.x,p.y,pad))props.splice(i,1)}
+ for(let i=props.length-1;i>=baseCount;i--){let p=props[i];if(!['homesteadTree','homesteadFern','homesteadStone','homesteadFlowers'].includes(p.type))continue;let pad=(p.radius||p.size||8)*.75+15;if(!streamShoreClear(p.x,p.y,pad)||home.river.bridges.some(b=>bridgeIn(b,p.x,p.y,pad+16)))props.splice(i,1)}
 
- for(let y=44;y<H*32-28;y+=23)for(let side of [-1,1]){let n=hash(y,side,716),x=streamBank(y,side)+side*(11+n*26);if(n<.37||home.river.bridges.some(b=>Math.abs(y-b.y)<b.half+65)||pathDistance(home,x,y)<10||!streamShoreClear(x,y,6))continue;
+ for(let y=44;y<H*32-28;y+=23)for(let side of [-1,1]){let n=hash(y,side,716),x=streamBank(y,side)+side*(11+n*26);if(n<.37||bridgeDeck(home,x,y,65)||pathDistance(home,x,y)<10||!streamShoreClear(x,y,6))continue;
   outdoor('homesteadBankPlant','bankPlant-'+y+'-'+side,x/32,y/32,{variant:n>.78?9:n>.62?10:7,size:17+n*20})
  }
 
@@ -128,7 +128,7 @@ function addHomesteadWoodland(s,add){
  // building entrances. Canopy silhouettes never hang over the bridges.
  const rand=rng(683674),w=s.W*32,h=s.H*32,trees=[];
  function clear(x,y,pad){
-  if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>x>b.left-pad-45&&x<b.right+pad+45&&Math.abs(y-b.y)<b.half+pad+42)||pathDistance(s,x,y)<pad+15||Math.abs(x-originalStreamCenter(y))<originalStreamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
+  if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>bridgeIn(b,x,y,pad+45))||pathDistance(s,x,y)<pad+15||Math.abs(x-originalStreamCenter(y))<originalStreamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
   if(Math.abs(x-s.grove.x)<142&&Math.abs(y-s.grove.y)<60)return false;
   for(let dy=-pad-28;dy<=pad+28;dy+=24)for(let dx=-pad-23;dx<=pad+23;dx+=24)if(homesteadIndoor(s,x+dx,y+dy))return false;
   return true
@@ -220,7 +220,8 @@ function buildHomesteadTerrain(s){
  for(let i=0;i<850;i++){let x=f.x-f.w/2+rand()*f.w,y=f.y-f.h/2+rand()*f.h;rect(c,x,y,2+rand()*4,1,'#3c432e49')}
  for(let p of s.props.filter(q=>q.type==='gardenOre')){c.save();c.beginPath();c.ellipse(p.x,p.y,47,32,0,0,Math.PI*2);c.clip();hearthTextureFill(c,2,.74,p.x-50,p.y-33,100,66);c.restore();for(let i=0;i<18;i++){let a=rand()*Math.PI*2,r=15+rand()*39;homesteadRock(c,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.65,3+rand()*5,i)}}
  // Reeds and wildflowers along the shoreline, except at the bridge landings.
- for(let y=22;y<H-20;y+=19){for(let side of [-1,1]){let n=hash(y,side,518),x=streamBank(y,side)+side*(12+n*8);if(n<.38||s.river.bridges.some(b=>Math.abs(b.y-y)<b.half+25))continue;for(let j=0;j<4;j++){let xx=x+(j-2)*3,yy=y+(j%2)*4;poly(c,[[xx,yy],[xx-2,yy-8-n*9],[xx+1,yy-6],[xx+2,yy]],'#435e3b');if(j%2===0)rect(c,xx-2,yy-8-n*9,3,4,'#92744a')}}}
+ for(let y=22;y<H-20;y+=19){for(let side of [-1,1]){let n=hash(y,side,518),x=streamBank(y,side)+side*(12+n*8);if(n<.38||bridgeDeck(s,x,y,25)||canalWet(x,y))continue;for(let j=0;j<4;j++){let xx=x+(j-2)*3,yy=y+(j%2)*4;poly(c,[[xx,yy],[xx-2,yy-8-n*9],[xx+1,yy-6],[xx+2,yy]],'#435e3b');if(j%2===0)rect(c,xx-2,yy-8-n*9,3,4,'#92744a')}}}
+ for(let x=CANAL_X0+12;x<CANAL_X1;x+=21)for(let side of [-1,1]){let n=hash(x,side,519),y=canalBank(x,side)+side*(9+n*7);if(n<.55||bridgeDeck(s,x,y,30)||mainWaterWet(x,y)||homesteadIndoor(s,x,y))continue;for(let j=0;j<4;j++){let xx=x+j*3,yy=y+(j%2)*3;poly(c,[[xx,yy],[xx-2,yy-7-n*7],[xx+2,yy-5],[xx+2,yy]],'#435e3b')}}
  return d
 }
 function drawHomesteadTerrain(c,s){if(!hearthGroundRaster||!hearthRasterHasTexture&&dhReady(hearthTerrainAtlas)){hearthGroundRaster=buildHomesteadTerrain(s);hearthRasterHasTexture=dhReady(hearthTerrainAtlas)}c.save();c.imageSmoothingEnabled=false;c.drawImage(hearthGroundRaster,0,0,s.W*32,s.H*32);c.restore()}

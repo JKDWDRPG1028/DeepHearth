@@ -1,10 +1,39 @@
-# Deephearth v1.37 — Rune-water Pools
+# Deephearth v1.38 — Rune-water Haven
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 22 rooms,
 outdoor grounds, 96-slot pack and existing progression. This review build
 replaces the indoor stream with a connected woodland estate.
+
+## v1.38 — Rune-water Haven
+
+- The two northern pools and westward canal follow the player's blue outlines.
+  The new north–south plank bridge follows the red markup. Existing halls,
+  furniture, services, and three original bridges are retained. The path
+  displaced by the westward canal is rerouted to clear bridge approaches.
+- The connected display pond now holds **100 fish**. Open Inventory >
+  Materials > Fish, select a fish stack, and send one or the available
+  quantity directly to the personal pond, even from a dungeon. The original
+  Silverfin (all eight grades) and all 30 named fish species are eligible.
+  A full pond does not consume fish. Interacting with the pond offers only
+  retrieval of chosen displayed fish (one or all of that species/grade).
+  Cooking and ordinary catch rates are unchanged.
+- Fish choose independently randomized destinations throughout the entire
+  water network and swim via connected water, including beneath bridges.
+  They vary speed and direction with no fixed loops. Swimming positions
+  initialize on arrival at the Hearth; fish ownership persists.
+- Checks: all 22 rooms, all services, and four bridge lanes/approaches
+  reachable with all furnishings unlocked. No furniture or trail-center
+  overlaps with water. One connected swimming network (7,835 nodes).
+  Simulated one hour with 100 fish and 180,100 sampled positions: all
+  stayed in water; 99 visited all five major sections, including the western
+  branch. 250 existing automated regression checks passed. A v1.37 save
+  at a newly flooded location relocates safely to the entrance; fish and
+  gold are retained. Exact new bridge position and 100 fish survived reload.
+  Physical iPhone testing has not been performed.
+- Cumulative update is safe to apply over v1.34, v1.35, v1.36 or v1.37.
+  Export your JSON backup first. No live GitHub changes have been made.
 
 ## v1.37 — Rune-water Pools
 

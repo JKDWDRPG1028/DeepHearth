@@ -315,3 +315,7 @@ html, body, #game, #game * {
 #game:has(#overlay:not(.closed)) #hearth,#game:has(#overlay:not(.closed)) #restDock,#game:has(#overlay:not(.closed)) #controls,#game:has(#overlay:not(.closed)) #encounter{visibility:hidden;pointer-events:none}
 .deep-warning{font:bold 10px/1.4 system-ui;color:#f4d59e;text-align:center;padding:4px;background:#38241de8;border:1px solid #be945c;margin-top:3px}
 .deep-warning.gas-warning{color:#d0ea93;border-color:#8fae56;background:#2b3421e8}
+
+/* Fish transfer controls are confined to the selected materials stack. */
+.material-inspect .pond-send-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.material-inspect .pond-send-actions button{flex:1;min-height:38px;grid-column:auto;grid-row:auto}

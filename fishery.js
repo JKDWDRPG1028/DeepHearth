@@ -35,7 +35,12 @@ const FISH_SPECIES=[
  ['yggdrasil_leviathan','Yggdrasil Leviathan',7,35,'pike','#a8a268','runes','Feast of the World Tree','balanced','bloom']
 ].map(([key,name,grade,size,shape,base,pattern,dish,kind,reagent],i)=>({id:'fish_'+key,key,name,grade,size,shape,base,pattern,dish,kind,reagent,index:i}));
 const FISH_BY_ID=new Map(FISH_SPECIES.map(d=>[d.id,d])), FISH_BY_GRADE=Array.from({length:8},(_,g)=>FISH_SPECIES.filter(d=>d.grade===g));
-const FISH_WEIGHTS=[44,29,15,7,3,1.2,.55,.25],FISH_POND_CAPACITY=60;
+// Silverfin is the original generic fish ingredient, also still caught by
+// both fishing systems. Each grade is visually distinct and safely reversible.
+const POND_FISH_SPECIES=[...FISH_SPECIES,...Array.from({length:8},(_,grade)=>({id:'pond_silverfin_'+grade,materialId:'fish',name:'Silverfin',grade,size:13+grade*2,shape:'trout',base:'#91b4bd',pattern:'scales',index:30+grade}))];
+const POND_FISH_BY_ID=new Map(POND_FISH_SPECIES.map(d=>[d.id,d]));
+function pondFishForMaterial(id,grade){const d=POND_FISH_BY_ID.get(id==='fish'?'pond_silverfin_'+grade:id);return d?.grade===grade?d:null}
+const FISH_WEIGHTS=[44,29,15,7,3,1.2,.55,.25],FISH_POND_CAPACITY=100;
 const FISH_POND_ROOM={x:16,y:54,w:12,h:11},FISH_POND_TILES={x:18,y:56,w:8,h:7};
 function fishMealPower(d){let g=d.grade;return {health:d.kind==='health'?.15+.022*g:d.kind==='balanced'?.09+.013*g:0,resource:d.kind==='resource'?.20+.027*g:d.kind==='balanced'?.13+.017*g:0}}
 for(let d of FISH_SPECIES){
@@ -49,7 +54,7 @@ function normalizeFishery(s){
 function validFisherySave(s){
  let h=s.home;if(!h)return false;
  if(h.fishRecipes!=null&&(!Array.isArray(h.fishRecipes)||new Set(h.fishRecipes).size!==h.fishRecipes.length||!h.fishRecipes.every(id=>FISH_BY_ID.has(id))))return false;
- if(h.fishPond!=null&&(!h.fishPond||typeof h.fishPond!=='object'||Array.isArray(h.fishPond)||Object.entries(h.fishPond).some(([id,n])=>!FISH_BY_ID.has(id)||!Number.isSafeInteger(n)||n<=0||n>FISH_POND_CAPACITY)||Object.values(h.fishPond).reduce((a,b)=>a+b,0)>FISH_POND_CAPACITY))return false;
+ if(h.fishPond!=null&&(!h.fishPond||typeof h.fishPond!=='object'||Array.isArray(h.fishPond)||Object.entries(h.fishPond).some(([id,n])=>!POND_FISH_BY_ID.has(id)||!Number.isSafeInteger(n)||n<=0||n>FISH_POND_CAPACITY)||Object.values(h.fishPond).reduce((a,b)=>a+b,0)>FISH_POND_CAPACITY))return false;
  for(let [key,n] of Object.entries(h.ingredients||{})){let [id,g]=key.split(':');if(FISH_BY_ID.has(id)&&(!validStockKey(key,INGREDIENTS)||!Number.isSafeInteger(n)||n<0))return false}
  for(let [key,n] of Object.entries(h.provisions||{})){if(key.startsWith('dish_')&&(!PROVISIONS[key]?.fishDish||!Number.isSafeInteger(n)||n<0))return false}
  return true
@@ -90,23 +95,28 @@ function pondBounds(p){return {left:p.x-p.w/2,top:p.y-p.h/2,right:p.x+p.w/2,bott
 function pondDistance(p,a){if(p.river)return riverDistance(p,a);let b=pondBounds(p);return Math.hypot(a.x-clamp(a.x,b.left,b.right),a.y-clamp(a.y,b.top,b.bottom))}
 function fishPondProp(){return current==='home'&&scene?.props.find(p=>p.type==='hearthPond')}
 function pondAccessible(){let p=fishPondProp();return !!p&&!!player&&pondDistance(p,player)<52}
-function placePondFish(id){
- let d=FISH_BY_ID.get(id);if(!d||!pondAccessible()||pondCount()>=FISH_POND_CAPACITY||matCount(id,d.grade)<1)return false;
- if(!useMat(id,d.grade,1))return false;save.home.fishPond[id]=(save.home.fishPond[id]||0)+1;persist();return true
+// The personal Hearth pond is shared across the player's dwarves just like
+// the material satchel. Sending from the satchel does not require travel.
+function placePondFish(id,amount=1){
+ let d=POND_FISH_BY_ID.get(id);
+ if(!player||loadWarning||frameFault||!d||!Number.isSafeInteger(amount)||amount<1||pondCount()+amount>FISH_POND_CAPACITY||matCount(d.materialId||id,d.grade)<amount)return false;
+ if(!useMat(d.materialId||id,d.grade,amount))return false;
+ save.home.fishPond[id]=(save.home.fishPond[id]||0)+amount;persist();return true
 }
-function returnPondFish(id){
- let d=FISH_BY_ID.get(id),n=save.home.fishPond[id]||0;
- if(!d||!pondAccessible()||n<1||matCount(id,d.grade)>=Number.MAX_SAFE_INTEGER)return false;
- if(!addMat(id,d.grade))return false;if(n===1)delete save.home.fishPond[id];else save.home.fishPond[id]=n-1;persist();return true
+function returnPondFish(id,amount=1){
+ let d=POND_FISH_BY_ID.get(id),n=save.home.fishPond[id]||0;
+ if(!d||!pondAccessible()||!Number.isSafeInteger(amount)||amount<1||n<amount||matCount(d.materialId||id,d.grade)>Number.MAX_SAFE_INTEGER-amount)return false;
+ if(!addMat(d.materialId||id,d.grade,amount))return false;
+ if(n===amount)delete save.home.fishPond[id];else save.home.fishPond[id]=n-amount;persist();return true
 }
 function fishPondPanel(){
- if(!pondAccessible()){notify('Walk up to the Rune-water stream');return}
- let displayed=pondCount(),species=Object.keys(save.home.fishPond).length,html=header('Rune-water Pools')+'<div class="profession-banner"><b>'+displayed+' / '+FISH_POND_CAPACITY+' fish · '+species+' / 30 species</b><small>Fish on display are safe from cooking and crafting. Return them to the satchel whenever you like. These connected pools are for display, not fishing. The two fishing ponds are in the eastern grounds.</small></div>';
- let list=FISH_SPECIES.filter(d=>matCount(d.id,d.grade)>0||save.home.fishPond[d.id]>0);
- html+=list.length?list.map(d=>{let n=matCount(d.id,d.grade),p=save.home.fishPond[d.id]||0;return '<div class="fish-row" style="--fish-color:'+MATERIAL_GRADES[d.grade][1]+'"><canvas width="48" height="36" data-fish-icon="'+d.id+'"></canvas><div><b>'+esc(d.name)+'</b><small>'+MATERIAL_GRADES[d.grade][0]+' · Satchel '+n+' · Pond '+p+'</small></div><div class="fish-row-actions"><button data-pond-place="'+d.id+'" '+(!n||displayed>=FISH_POND_CAPACITY?'disabled':'')+'>Place</button><button data-pond-return="'+d.id+'" '+(!p?'disabled':'')+'>Retrieve</button></div></div>'}).join(''):'<p class="muted">The water is empty. Catch fish in dungeon pools or the outdoor Hearth ponds, then return here.</p>';
- openPanel('fishpond',html+'<div class="foot"><button id="pondCook">Fish cookery</button></div>');closeButton();$('pondCook').onclick=fishCookingPanel;
- document.querySelectorAll('[data-pond-place]').forEach(b=>b.onclick=()=>{placePondFish(b.dataset.pondPlace);fishPondPanel()});
- document.querySelectorAll('[data-pond-return]').forEach(b=>b.onclick=()=>{returnPondFish(b.dataset.pondReturn);fishPondPanel()});paintFishIcons()
+ if(!pondAccessible()){notify('Walk up to the Rune-water');return}
+ let displayed=pondCount(),html=header('Rune-water Pond')+'<div class="profession-banner"><b>'+displayed+' / '+FISH_POND_CAPACITY+' fish</b><small>Retrieve any displayed fish. Send new fish from the Materials inventory, wherever you are.</small></div>';
+ let list=POND_FISH_SPECIES.filter(d=>save.home.fishPond[d.id]>0);
+ html+=list.length?list.map(d=>{let p=save.home.fishPond[d.id];return '<div class="fish-row" style="--fish-color:'+MATERIAL_GRADES[d.grade][1]+'"><canvas width="48" height="36" data-fish-icon="'+d.id+'"></canvas><div><b>'+esc(d.name)+'</b><small>'+MATERIAL_GRADES[d.grade][0]+' · Pond '+p+'</small></div><div class="fish-row-actions"><button data-pond-return="'+d.id+'">Retrieve</button>'+(p>1?'<button data-pond-return-all="'+d.id+'">All '+p+'</button>':'')+'</div></div>'}).join(''):'<p class="muted">No fish on display. Send fish from your Materials inventory.</p>';
+ openPanel('fishpond',html);closeButton();
+ document.querySelectorAll('[data-pond-return]').forEach(b=>b.onclick=()=>{if(!returnPondFish(b.dataset.pondReturn))notify('Could not retrieve fish');fishPondPanel()});
+ document.querySelectorAll('[data-pond-return-all]').forEach(b=>b.onclick=()=>{let id=b.dataset.pondReturnAll;if(!returnPondFish(id,save.home.fishPond[id]||0))notify('Could not retrieve fish');fishPondPanel()});paintFishIcons()
 }
 function fishCookingPanel(){
  let n=save.home.fishRecipes.length,html=header('Fish cookery')+'<div class="profession-banner"><b>'+n+' / 30 recipes discovered</b><small>Discover recipes by fishing or finding cooking scrolls in the depths. Each plate uses one specific fish plus a common ingredient and copper. Meals share the existing provision cooldown.</small></div>';
@@ -117,7 +127,7 @@ function fishCookingPanel(){
  document.querySelectorAll('[data-cook-fish]').forEach(b=>b.onclick=()=>{makeProvision(b.dataset.cookFish);fishCookingPanel()});
  document.querySelectorAll('[data-eat-fish]').forEach(b=>b.onclick=()=>{if(eatProvision(b.dataset.eatFish))closePanel();else{notify('Cannot eat this meal now');fishCookingPanel()}});paintFishIcons()
 }
-function paintFishIcons(){document.querySelectorAll('[data-fish-icon]').forEach(b=>{let d=FISH_BY_ID.get(b.dataset.fishIcon),c=b.getContext('2d');c.clearRect(0,0,48,36);drawSpeciesFish(c,d,24,18,0,1.2,0,true)})}
+function paintFishIcons(){document.querySelectorAll('[data-fish-icon]').forEach(b=>{let d=POND_FISH_BY_ID.get(b.dataset.fishIcon),c=b.getContext('2d');c.clearRect(0,0,48,36);drawSpeciesFish(c,d,24,18,0,1.2,0,true)})}
 function drawSpeciesFish(c,d,x,y,angle=0,scale=1,t=0,icon=false){
  if(!d)return;let len=d.size*scale,h=len*({eel:.17,ray:.49,carp:.36,perch:.35,angler:.37,catfish:.25,pike:.20,trout:.24,minnow:.21}[d.shape]||.25),col=MATERIAL_GRADES[d.grade][1],base=d.base,tail=Math.sin(t*8+d.index)*h*.47;
  c.save();c.translate(x,y);c.rotate(angle);let line='#18282e',hi=tone(base,52),low=tone(base,-35);
@@ -170,6 +180,6 @@ function drawHearthPond(c,p){
  // Submerged pebbles, short strips of aquatic vegetation and animated ripples.
  for(let i=0;i<48;i++){let a=x+15+hash(i,4,77)*(w-30),b=y+15+hash(i,7,99)*(h-30);ellipse(c,a,b,2+i%5,1+i%3,i%3?'#335356':'#3f6666')}
  for(let i=0;i<8;i++){let a=x+18+(i%4)*(w-36)/3,b=i<4?y+22:y+h-22;for(let j=0;j<4;j++){let sw=Math.sin(clock*1.5+i+j)*3;poly(c,[[a+j*3-5,b],[a+j*3-5+sw,b-9-j%2*5],[a+j*3-4,b]],'#52796b')}}
- for(let d of FISH_SPECIES)for(let i=0,n=save.home.fishPond[d.id]||0;i<n;i++){let q=fishSwim(d,i,p,clock);drawSpeciesFish(c,d,q.x,q.y,q.angle,1,clock,false)}
+ for(let d of POND_FISH_SPECIES)for(let i=0,n=save.home.fishPond[d.id]||0;i<n;i++){let q=fishSwim(d,i,p,clock);drawSpeciesFish(c,d,q.x,q.y,q.angle,1,clock,false)}
  c.globalAlpha=.30;for(let i=0;i<20;i++){let xx=x+16+((i*47+clock*(6+i%3))%(w-32)),yy=y+16+(i*31%(h-32));rect(c,xx,yy,7+i%8,1,'#a0d1ce');if(i%4===0)rect(c,xx+3,yy+2,5,1,'#82b7bd')}c.restore();
 }
