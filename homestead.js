@@ -35,7 +35,7 @@ function homesteadTerrainPass(s,x,y,r=8){
   let px=x+dx,py=y+dy,tx=Math.floor(px/32),ty=Math.floor(py/32);
   if(tx<1||ty<1||tx>=s.W-1||ty>=s.H-1||s.indoor[ty*s.W+tx]===2)return false;
   if(s.river.bridges.some(b=>bridgeRails(b,px,py)))return false;
-  if(streamWet(px,py)&&!bridgeDeck(s,px,py,-3)||homesteadPondWet(s,px,py)&&!homesteadDock(s,px,py))return false
+  if(streamWet(px,py)&&!bridgeDeck(s,px,py,-3)&&!rowDockDeck(s,px,py,-2)||homesteadPondWet(s,px,py)&&!homesteadDock(s,px,py))return false
  }return true
 }
 function homesteadPondWet(s,x,y){return s.ponds?.some(p=>pondNorm(p,x,y)<1)}
@@ -129,6 +129,11 @@ function homesteadExterior(s){
   outdoor('homesteadBankPlant','bankPlant-'+y+'-'+side,x/32,y/32,{variant:n>.78?9:n>.62?10:7,size:17+n*20})
  }
 
+ // Install the short dock spur after the original woodland RNG has run.
+ // The established landscape remains identical outside this small landing.
+ road([[60.1,37.8],[61.2,37.8],[rowDockSpec().x/32,ROW_DOCK_Y/32]],36);
+ home.pathBins=null;
+ for(let y=Math.floor(ROW_DOCK_Y/32)-2;y<=Math.floor(ROW_DOCK_Y/32)+2;y++)for(let x=58;x<=64;x++){let k=y*W+x;if(!inside[k]&&map[k]===1&&pathDistance(home,x*32+16,y*32+16)<0)floorStyle[k]=7}
  const {props:allProps,enemies,loot,seen,start,architecture,...fixed}=home;hearthLandscape={static:fixed,props:allProps.slice(baseCount).map(p=>({...p}))};
  return home
 }

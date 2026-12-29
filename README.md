@@ -1,4 +1,14 @@
-# Deephearth v1.39 — The Far-Seer’s Reward
+# Deephearth v1.41 — Rune-water Voyages
+
+## v1.41 — Rune-water Voyages
+- A permanent wooden dock extends from the woodland path on the west bank of the central Rune-water pool. Existing buildings, bridges, furnishings, fish swimming and the connected waterway are retained. No unlock or currency is required for the dock itself.
+- Thirty distinct lily pads (six each of Common, Uncommon, Rare, Epic and Legendary) can be discovered as physical dungeon finds. On each newly generated normal floor, there is a 22% roll for one, plus an independent 8% roll for a second. Available rarities are weighted 1 / 1 / 0.65 / 0.38 / 0.20 per remaining lily. Discovered lilies appear automatically at fixed wet positions distributed over all four pools and the branching canal; they are nonblocking, permanent shared Hearth decorations.
+- Five rowboats are independently discoverable per newly generated normal dungeon floor: The Reedskiff (Common, 4%); Copper Oar (Uncommon, 2.4%); Frostwake (Rare, 1.2%); Night of Runes (Epic, 0.65%); The Golden Swan (Legendary, 0.35%). These are separate rolls from all existing discoveries. Finds already owned are not rolled into the world again. Rare finds appear visibly in reachable non-start/non-boss dungeon rooms, not in barrels or containers.
+- Approach the dock and Interact, then select Board on any discovered boat. Steer freely using the movement pad or arrow keys/WASD. Each vessel has its own form, colored trim, small speed difference, animated oars and wake. The boat can navigate the connected pools and canal, pass under existing bridges, and cannot sail onto land or through the dock or other moored hulls. The pet waits ashore. Return to dock is always available; saving or reloading while boating safely places the character ashore. No combat or fishing from the boat; normal fishing and fish inventory are unchanged.
+- The Hearth panel displays collection counts. Existing save IDs, furniture placement, all 100 fish slots, gear and dice/reward rolls are preserved. The dock approach is protected from new furniture placement; existing objects in newly invalid placements recover to their original locations via the Architect's standard safeguards.
+- The cumulative update-only archive includes v1.34–1.41 changed files. Extract files and overwrite matching repository files, including architecture.js and waterfront.js, then refresh. Export your JSON backup before updating. Full archive is also supplied.
+- Validation: all five vessels board, move, respect banks, moor and reload safely; largest hull geometry has connected legal routes to four pools and side canal. All five boat types were collected from generated dungeon floors and their used states preserved. Existing architecture tests and 19 fishery regressions passed using the actual game scripts. No physical iPhone playtest performed.
+
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,

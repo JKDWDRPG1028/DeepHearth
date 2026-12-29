@@ -129,7 +129,7 @@ function secretScene(parent,gate){
  let s={W,H,map,props,rooms,enemies,loot,biome:kind==="hunter"?1:kind==="mage"?1:kind==="thief"?4:kind==="fighter"?3:0,start:small?point(7,9):shortcut?point(14,9):point(6,27),floor:parent.floor,seed,seen:new Set(side?.seen||[]),home:false,bossDead:false,secretKind:kind,gateId:gate.id};
  s.architecture=buildArchitecture(s);return s
 }
-function transitionTo(s,pos=s.start){resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];player.statuses={};scene=s;player.x=pos.x;player.y=pos.y;if(pet){pet.x=player.x-18;pet.y=player.y+10}near=null;lastHit=0;repairLoot();updateVisibility()}
+function transitionTo(s,pos=s.start){if(rowBoatMode)rowBoatReturn(true);resetCombat();buff={};cast=null;hazards=[];shots=[];particles=[];floating=[];player.statuses={};scene=s;player.x=pos.x;player.y=pos.y;if(pet){pet.x=player.x-18;pet.y=player.y+10}near=null;lastHit=0;repairLoot();updateVisibility()}
 function publicGate(kind){return kind==="wonder"||kind===PET_GATE||kind==="reroll"||kind==="market"||kind==="runeTrial"||isVault(kind)||isHiddenKind(kind)}
 function enterGuildGate(gate,restore=false){
  if(!gate||scene.secretKind||!scene.props.includes(gate)||!restore&&inCombat())return false;if(!publicGate(gate.kind)&&(guildFor(cl.id)!==gate.kind||player.guild.joined&&!restore&&!gate.side?.loot?.length))return false;
@@ -198,7 +198,7 @@ function guildPanel(p){
 function guildRewardDefs(){let k=guildFor(cl.id);return [{name:"Sworn guild seal",rep:100,cost:900,desc:"+1% maximum health permanently",key:"hp"},{name:"Guild supply chest",rep:350,cost:2800,desc:"6 crafting scrap and 3 Uncommon regional ingredients",materials:true},{name:k==="mage"?"Odin's royal relic":k==="thief"?"Loki's shadow mantle":k==="hunter"?"Baldur's hunter seal":"Tyr's oath ring",rep:750,cost:8500,desc:"Superior equipment at your character level",gear:true,slot:k==="mage"?"Relic":k==="thief"?"Cloak":"Ring I"},{name:"Chosen of the guild",rep:1500,cost:22000,desc:"+2% signature ability potency permanently",key:"power1",amount:2}]}
 function buyGuildReward(i,p){let q=guildRewardDefs()[i],g=player.guild;if(!q||!guildAccess(p)||!g.joined||g.rep<q.rep||g.rewards.includes(i)||player.gold<q.cost||q.gear&&player.bag.length>=PACK_SIZE)return false;player.gold-=q.cost;g.rewards.push(i);if(q.key)player.mods[q.key]=(player.mods[q.key]||0)+(q.amount||1);if(q.materials){save.home.materials+=6;addMat(REGIONS[regionIndex(player.floor)].mat,1,3)}if(q.gear){let it=makeItem(player.level,3,q.slot);it.name=q.name;player.bag.push(it)}persist();return true}
 function guildAvailable(key){return key==="thief"||key==="pocket"||(player.guild.cooldowns[key]||0)<=Date.now()}
-function guildAbility(){if(architectActive())return;if(!expeditionAction())return;if(blocking())return;
+function guildAbility(){if(architectActive()||rowBoatActive())return;if(!expeditionAction())return;if(blocking())return;
  if(scene?.living){notify("Guild abilities are not used in this encounter");return}
  if(!guildJoined()||paused||current!=="dungeon")return;let k=guildFor(cl.id),g=player.guild;if(k==="hunter")return;if(!guildAvailable(k)){notify("Guild ability recovering");return}if(!spendAbility(k==="mage"?30:20))return;
  cancelFishing("Fishing interrupted — bait lost");if(k==="thief"){buff.stealth=15;strike=null;shots=shots.filter(s=>s.enemy);for(let e of scene.enemies){e.aggro=false;interruptEnemy(e);e.charge=null}delete g.cooldowns[k];notify("Stealth · 15 seconds")}

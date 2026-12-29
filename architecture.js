@@ -75,7 +75,7 @@ function archValid(s,p,x,y,turn,opts={}){
  if(node&&ind!==0)return false;
  // Sample entire footprint plus margin. Do not put anything on water, railings, door openings, or walkways.
  for(let xx=a.l-4;xx<=a.r+5;xx+=Math.min(10,(a.r-a.l+8)/2))for(let yy=a.t-4;yy<=a.b+5;yy+=Math.min(10,(a.b-a.t+8)/2)){
-  if(!homesteadTerrainPass(s,xx,yy,7)||streamWet(xx,yy)||homesteadPondWet(s,xx,yy)||s.river.bridges.some(b=>bridgeIn(b,xx,yy,18))||homesteadIndoor(s,xx,yy)!==ind||!ind&&pathDistance(s,xx,yy)<5)return false
+  if(rowDockReserved(s,xx,yy,6)||!homesteadTerrainPass(s,xx,yy,7)||streamWet(xx,yy)||homesteadPondWet(s,xx,yy)||s.river.bridges.some(b=>bridgeIn(b,xx,yy,18))||homesteadIndoor(s,xx,yy)!==ind||!ind&&pathDistance(s,xx,yy)<5)return false
  }
  if(ind===1&&!s.rooms.some(r=>a.l>r.x*32+7&&a.r<(r.x+r.w)*32-7&&a.t>r.y*32+7&&a.b<(r.y+r.h)*32-7))return false;
  if(!opts.loading&&player&&p.fw&&archOverlap(a,{l:player.x-10,r:player.x+10,t:player.y-10,b:player.y+10},4))return false;
@@ -168,7 +168,7 @@ function drawArchitectObject(c,p){
  c.save();if(t){c.translate(p.x,p.y);c.scale((t>=2?-1:1)*(t%2?Math.max(.44,Math.min(1.25,(p.archD||18)/(p.archW||30))):1),1);c.translate(-p.x,-p.y)}
  let q={...p,y:p.archDrawY??p.y,fw:p.archW||p.fw,fd:p.archD||p.fd};if(q.outdoor)drawHomesteadProp(c,q);else if(q.type==='workstation')drawProfessionStation(c,q);else if(GUILD_PROP_TYPES.includes(q.type))drawGuildProp(c,q);else vhFixture(c,q,clock);c.restore()
 }
-function drawArchitectFind(c,p,d){if(d.archKind==='volume'){archBook(c,p.x-6,p.y,13,12,ARCH_COLORS[d.collection%8],d.book);return}let obj=archDecorProp(d,p.x,p.y);if(d.archKind==='shelf'){c.save();c.translate(p.x,p.y);c.scale(.64,.64);c.translate(-p.x,-p.y);archShelfArt(c,obj);c.restore()}else drawArchitectObject(c,obj)}
+function drawArchitectFind(c,p,d){if(drawWaterfrontFind(c,p,d))return;if(d.archKind==='volume'){archBook(c,p.x-6,p.y,13,12,ARCH_COLORS[d.collection%8],d.book);return}let obj=archDecorProp(d,p.x,p.y);if(d.archKind==='shelf'){c.save();c.translate(p.x,p.y);c.scale(.64,.64);c.translate(-p.x,-p.y);archShelfArt(c,obj);c.restore()}else drawArchitectObject(c,obj)}
 function drawArchitectCarry(c){
  if(!architectActive())return;let m=architectMode;if(!m.held){let p=architectNearest();if(!p)return;let r=archRect(p);c.save();c.strokeStyle='#f4d68d';c.lineWidth=1;c.setLineDash([3,3]);c.strokeRect(r.l-3,r.t-3,r.r-r.l+6,r.b-r.t+6);c.restore();return}
  let a=archCandidate(),p={...m.held,archDrawY:undefined,archSurface:undefined};archSet(p,a.x,a.y,m.turn);let r=archRect(p);c.save();c.strokeStyle=a.ok?'#c1e3a4':'#e27764';c.fillStyle=a.ok?'#9ac67b2a':'#b84b3c33';c.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);c.strokeRect(r.l,r.t,r.r-r.l,r.b-r.t);c.globalAlpha=.78;drawArchitectObject(c,{...p,y:p.y-12+Math.sin(clock*4)*3});c.restore()

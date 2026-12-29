@@ -326,3 +326,9 @@ html, body, #game, #game * {
 .architect-mode .actions,.architect-mode #guildAction,.architect-mode #pocketAction,.architect-mode #restDock{display:none!important}
 .architect-mode #nearby{display:none!important}
 .architect-mode .utility-dock{bottom:4px;right:15px;flex-direction:row}.architect-mode #hearth{display:none!important}
+
+/* Rune-water voyages: leave the walking pad usable, suppress combat controls. */
+#boatDockControls{position:absolute;z-index:12;left:12px;right:12px;bottom:calc(218px + env(safe-area-inset-bottom,0px));background:#14272dee;border:1px solid #b29a66;border-radius:10px;padding:9px;color:#f4e2b9;box-shadow:0 3px 12px #0007;pointer-events:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#boatDockControls strong,#boatDockControls small{display:block}#boatDockControls small{color:#c5d8d5;font-size:11px}#boatDockControls button{margin-left:auto;padding:7px 10px;min-height:42px}
+#boatDockControls[hidden],.modal-open #boatDockControls,.rowboat-mode .actions,.rowboat-mode #guildAction,.rowboat-mode #pocketAction,.rowboat-mode #restDock,.rowboat-mode #hearth,.rowboat-mode #interact,.rowboat-mode #nearby{display:none!important}
+.boat-row{display:flex;align-items:center;gap:9px}.boat-row canvas{image-rendering:pixelated;width:82px;height:48px;flex:0 0 82px;background:#1c3135;border:1px solid #746846;border-radius:5px}.boat-row div{flex:1;min-width:0}.boat-row strong,.boat-row small{display:block}.boat-row button{min-height:40px}

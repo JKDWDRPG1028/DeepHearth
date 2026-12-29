@@ -162,7 +162,7 @@ function survivalMove(){if(!survivalActive())return 1;return 1+(cl.id==='archer'
 function survivalEvasion(){if(!survivalActive())return 0;return (cl.id==='archer'?25:cl.id==='rogue'?42:0)*survivalPotency}
 function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquipped()?45*survivalPotency:0}
 function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.30}[cl.id]||0)*survivalPotency)}
-function survivalAbility(){if(architectActive())return;if(!expeditionAction())return;if(blocking())return;
+function survivalAbility(){if(architectActive()||rowBoatActive())return;if(!expeditionAction())return;if(blocking())return;
  if(livingBrawl()){notify("Fists only");return}
  if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;
  let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;cancelFishing('Fishing interrupted — bait lost');

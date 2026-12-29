@@ -78,7 +78,7 @@ function blockAvailable(){return !!player&&!!cl&&!!meleeTraining()&&current==='d
 function blocking(){return blockHeld&&blockAvailable()&&!paused&&!dash&&!cast}
 function syncBlockUI(){let b=document.getElementById('block');if(!b)return;b.classList.toggle('hidden',!blockAvailable());b.classList.toggle('block-active',blocking());b.setAttribute('aria-pressed',String(blocking()));}
 function releaseBlock(){blockHeld=false;syncBlockUI()}
-function startBlock(){if(architectActive())return;if(!expeditionAction())return;if(!blockAvailable()||paused||cast)return;cancelFishing('Fishing interrupted — bait lost');blockHeld=true;strike=null;attackFlash=0;syncBlockUI()}
+function startBlock(){if(architectActive()||rowBoatActive())return;if(!expeditionAction())return;if(!blockAvailable()||paused||cast)return;cancelFishing('Fishing interrupted — bait lost');blockHeld=true;strike=null;attackFlash=0;syncBlockUI()}
 function drawBlockGuard(c){if(!blocking())return;c.save();c.strokeStyle='#d9c89a';c.lineWidth=1.5;c.globalAlpha=.7;c.beginPath();c.ellipse(player.x,player.y-10,17,18,0,0,Math.PI*2);c.stroke();c.restore()}
 function basicPhase(e,d){return !livingBrawl()&&(e.basicLeft??2)>0}
 function basicReach(d){return d.attack==='ranged'?176:d.tier===3?64:49}

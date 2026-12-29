@@ -210,8 +210,9 @@ function drawHearthRiver(c,s,x0,y0,x1,y1){
   c.strokeStyle='#b0dedb66';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+4,y+5,x+clamp(streamCenter(y+12)-streamCenter(y),-5,5),y+12);c.stroke()}
  if(start<1950&&end>1600)for(let i=Math.floor(Math.max(CANAL_X0,x0*32-30)/35);i<=Math.ceil(Math.min(CANAL_X1,(x1+1)*32+30)/35);i++){let x=i*35+(clock*6%35),n=hash(i,27,62),y=canalBank(x,-1)+n*(canalBank(x,1)-canalBank(x,-1));c.strokeStyle='#b0dedb55';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+8,y-2,x+15,y);c.stroke()}
  for(let q of fish)if(q.x>=x0*32-35&&q.x<=(x1+1)*32+35&&q.y>=start-30&&q.y<=end+30)drawSpeciesFish(c,q.d,q.x,q.y,q.angle,1,clock,false)
- c.restore();
+ drawWaterfrontWater(c,s,x0,y0,x1,y1);c.restore();
  for(let b of s.river.bridges){if(b.vertical){if(b.bottom<start-35||b.top>end+35||b.x<x0*32-80||b.x>(x1+1)*32+80)continue;c.save();c.translate(b.x,b.y);c.rotate(Math.PI/2);drawWoodCrossing(c,{left:b.top-b.y,right:b.bottom-b.y,y:0,half:b.half});c.restore()}else{if(b.y<start-35||b.y>end+35)continue;drawWoodCrossing(c,b)}}
+ if(s.rowDock&&s.rowDock.y>=start-45&&s.rowDock.y<=end+45)drawRowDock(c,s)
 }
 function drawWoodCrossing(c,b){
  const x=Math.round(b.left),w=Math.round(b.right-b.left),y=b.y,h=b.half*2;
