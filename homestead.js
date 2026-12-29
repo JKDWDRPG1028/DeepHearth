@@ -113,7 +113,10 @@ function homesteadExterior(s){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k=y*W+x,px=x*32+16,py=y*32+16;if(inside[k]){map[k]=inside[k];continue}if(x===0||y===0||x===W-1||y===H-1)map[k]=0;else if(streamWet(px,py)&&!bridgeDeck(home,px,py)||homesteadPondWet(home,px,py))map[k]=3;else{map[k]=1;floorStyle[k]=pathDistance(home,px,py)<0?7:6}}
  props.push({id:'indoor-fish-pond',type:'hearthPond',river:true,x:streamCenter(b[1].y),y:b[1].y,fw:0,fd:0,ground:true});
  addHomesteadWoodland(home,outdoor);
- for(let y=44;y<H*32-28;y+=23)for(let side of [-1,1]){let n=hash(y,side,716),x=streamBank(y,side)+side*(11+n*26);if(n<.37||home.river.bridges.some(b=>Math.abs(y-b.y)<b.half+65)||pathDistance(home,x,y)<10)continue;
+ // Clear only the vegetation and rocks displaced by the traced pools.
+ for(let i=props.length-1;i>=baseCount;i--){let p=props[i];if(!['homesteadTree','homesteadFern','homesteadStone','homesteadFlowers'].includes(p.type))continue;let pad=(p.radius||p.size||8)*.75+15;if(!streamShoreClear(p.x,p.y,pad))props.splice(i,1)}
+
+ for(let y=44;y<H*32-28;y+=23)for(let side of [-1,1]){let n=hash(y,side,716),x=streamBank(y,side)+side*(11+n*26);if(n<.37||home.river.bridges.some(b=>Math.abs(y-b.y)<b.half+65)||pathDistance(home,x,y)<10||!streamShoreClear(x,y,6))continue;
   outdoor('homesteadBankPlant','bankPlant-'+y+'-'+side,x/32,y/32,{variant:n>.78?9:n>.62?10:7,size:17+n*20})
  }
 
@@ -125,7 +128,7 @@ function addHomesteadWoodland(s,add){
  // building entrances. Canopy silhouettes never hang over the bridges.
  const rand=rng(683674),w=s.W*32,h=s.H*32,trees=[];
  function clear(x,y,pad){
-  if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>x>b.left-pad-45&&x<b.right+pad+45&&Math.abs(y-b.y)<b.half+pad+42)||pathDistance(s,x,y)<pad+15||Math.abs(x-streamCenter(y))<streamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
+  if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>x>b.left-pad-45&&x<b.right+pad+45&&Math.abs(y-b.y)<b.half+pad+42)||pathDistance(s,x,y)<pad+15||Math.abs(x-originalStreamCenter(y))<originalStreamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
   if(Math.abs(x-s.grove.x)<142&&Math.abs(y-s.grove.y)<60)return false;
   for(let dy=-pad-28;dy<=pad+28;dy+=24)for(let dx=-pad-23;dx<=pad+23;dx+=24)if(homesteadIndoor(s,x+dx,y+dy))return false;
   return true

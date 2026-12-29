@@ -1,10 +1,36 @@
-# Deephearth v1.36 — Rune-water Hearthstead
+# Deephearth v1.37 — Rune-water Pools
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 22 rooms,
 outdoor grounds, 96-slot pack and existing progression. This review build
 replaces the indoor stream with a connected woodland estate.
+
+## v1.37 — Rune-water Pools
+
+- The two wider irregular basins on either side of the southern crossing
+  follow the player's annotated outline, registered to the actual v1.36 map.
+  The older narrow stream, other two bridges, all three bridge dimensions
+  and the existing paths/buildings are preserved. Only scenery displaced
+  by the new shoreline is cleared. The display-water area is 2.55× larger.
+- All displayed fish choose independent random two-dimensional destinations,
+  turn and vary speeds, and travel through the basins and connecting stream,
+  including beneath the bridges. There is no fixed loop or prescribed lane.
+  Swimming is visual; the 60-fish capacity, 30 species, rarity appearances,
+  cooking, fishing resources and existing fish collections remain unchanged.
+  Fish movement is initialized at random on entering the Hearth.
+- The expanded shores are real collision boundaries and can be interacted
+  with from any nearby dry bank or bridge. Saved positions that become
+  submerged relocate safely to the arrival vestibule; valid positions keep
+  their coordinates. Old v1.34/v1.35 saves retain the v1.36 migration rules.
+- Tested all 22 fully furnished rooms and services; all three unchanged
+  bridges and approaches pass, no shore overlaps an interior/trail center.
+  40 simulated minutes, 60 fish, 144,060 sampled positions: all fish stayed
+  in water and visited both pools and the northern and southern stream.
+  Existing 248 automated regression checks passed. Not a physical mobile
+  playtest. The animated preview is captured from the actual game engine.
+- Cumulative update installs directly over v1.34, v1.35 or v1.36. Export a
+  backup first. No live GitHub changes have been made.
 
 ## v1.36 — Rune-water Hearthstead
 
