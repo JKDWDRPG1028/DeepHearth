@@ -319,3 +319,10 @@ html, body, #game, #game * {
 /* Fish transfer controls are confined to the selected materials stack. */
 .material-inspect .pond-send-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .material-inspect .pond-send-actions button{flex:1;min-height:38px;grid-column:auto;grid-row:auto}
+
+#architectDock{position:absolute;z-index:12;left:12px;right:12px;bottom:calc(220px + env(safe-area-inset-bottom,0px));background:#171d1eea;border:1px solid #b8975c;border-radius:10px;padding:9px;color:#f3e2be;box-shadow:0 3px 12px #0007;pointer-events:auto}
+#architectDock[hidden],#architectDock button[hidden],.modal-open #architectDock{display:none!important}
+#architectDock strong,#architectDock small{display:block;margin-bottom:4px;line-height:1.2}#architectDock small{color:#c2b9a9}#architectDock div{display:flex;flex-wrap:wrap;gap:5px}#architectDock button{flex:1 1 auto;min-height:40px;padding:4px 8px}
+.architect-mode .actions,.architect-mode #guildAction,.architect-mode #pocketAction,.architect-mode #restDock{display:none!important}
+.architect-mode #nearby{display:none!important}
+.architect-mode .utility-dock{bottom:4px;right:15px;flex-direction:row}.architect-mode #hearth{display:none!important}

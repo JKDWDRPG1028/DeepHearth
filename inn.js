@@ -138,7 +138,7 @@ function designInn(){
  // one stable, context-appropriate slot, with no need to regenerate saves.
  for(const d of DECORS){if(!owned.has(d.id))continue;let a=slots[d.type]?.[d.variant];if(!a)continue;let {x,y,size,fw,fd,...extra}=a;add(d.type,x,y,size,fw,fd,{...extra,id:'f'+d.id,variant:d.variant,decor:d.id,homeDecor:true})}
  // Rescued craftspeople occupy accessible spaces at their own workstations.
- for(let i=0;i<CRAFTSMEN.length;i++){let a=CRAFTSMEN[i];if(save.home.craftsmen.includes(a.id)){if(i<3){add('craftsman',64.8+i*8,43.3,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true});let d=DECORS.find(q=>q.type==='table'&&q.variant===17+i);if(d&&!owned.has(d.id)){let a=slots.table[17+i],{x,y,size,fw,fd,...ex}=a;add('table',x,y,size,fw,fd,ex)}}else add('craftsman',i===3?37.2:52.2,59.5,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true})}}
+ for(let i=0;i<CRAFTSMEN.length;i++){let a=CRAFTSMEN[i];if(a.id==='architect')continue;if(save.home.craftsmen.includes(a.id)){if(i<3){add('craftsman',64.8+i*8,43.3,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true});let d=DECORS.find(q=>q.type==='table'&&q.variant===17+i);if(d&&!owned.has(d.id)){let a=slots.table[17+i],{x,y,size,fw,fd,...ex}=a;add('table',x,y,size,fw,fd,ex)}}else add('craftsman',i===3?37.2:52.2,59.5,40,0,0,{id:'npc'+a.id,craft:a.id,homeNPC:true})}}
  // Rescue unlocks working equipment as well as the station. These are
  // functional fixtures, not free rolls in the collectible furnishing system.
  if(save.home.craftsmen.includes('alchemy')){

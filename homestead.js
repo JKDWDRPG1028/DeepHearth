@@ -43,7 +43,7 @@ function homesteadDock(s,x,y){return s.ponds.some(p=>{let dir=p.id==='pond-west'
 function pondNorm(p,x,y){let dx=(x-p.x)/p.rx,dy=(y-p.y)/p.ry,a=Math.atan2(dy,dx);return Math.hypot(dx,dy)/(1+.10*Math.sin(a*3+p.seed)+.07*Math.sin(a*5+p.seed)+.02*Math.sin(a*13+p.seed))}
 function homesteadPath(c,points){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))}
 function homesteadExterior(s){
- const W=138,H=80,N=W*H,inside=new Uint8Array(N),map=new Uint8Array(N).fill(1),floorStyle=new Uint8Array(N),theme=new Uint8Array(N);
+ const W=138,H=102,N=W*H,inside=new Uint8Array(N),map=new Uint8Array(N).fill(1),floorStyle=new Uint8Array(N),theme=new Uint8Array(N);
  const original=s;
  // Cut the old continuous structure into several coherent wings. Move every
  // room and its original furnishings together, never individual dining sets.
@@ -51,17 +51,21 @@ function homesteadExterior(s){
   if(x>=original.W||y>=original.H)continue;let old=y*original.W+x,k=(y+b.dy)*W+x+b.dx,v=original.map[old];
   if(v===1||v===3){inside[k]=1;floorStyle[k]=original.floorStyle[old]||0;theme[k]=original.vhTheme[old]||0;if(v===3)floorStyle[k]=1}
  }
+ // A southern collection wing: the original compound is untouched.
+ for(let y=80;y<=99;y++)for(let x=14;x<=59;x++){if(x===34&&y<94||y===93&&x!==25&&x!==26&&x!==46&&x!==47)continue;let k=y*W+x;inside[k]=1;floorStyle[k]=0;theme[k]=0}
+ for(let y=85;y<=87;y++)inside[y*W+34]=1;
  // Walls follow the existing room divisions; country paths replace only
  // the connectors between independent compound buildings.
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!inside[y*W+x]){
   let k=y*W+x;for(let [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]])if(inside[(y+dy)*W+x+dx]===1){inside[k]=2;theme[k]=theme[(y+dy)*W+x+dx];break}
  }
- for(let [x,y,w,h] of HOMESTEAD_DOORS)for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)inside[yy*W+xx]=0;
+ for(let [x,y,w,h] of [...HOMESTEAD_DOORS,[25,79,3,1],[46,79,3,1]])for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)inside[yy*W+xx]=0;
  let props=[];for(let p of original.props){
   if(p.type==='hearthPond'||p.type==='gardenDoor')continue;let b=districtAt(p.x/32,p.y/32);if(!b)throw Error('Unassigned Hearth fixture: '+p.id);
   props.push({...p,x:p.x+b.dx*32,y:p.y+b.dy*32})
  }
  let rooms=original.rooms.map(r=>{let b=districtAt(r.x,r.y);if(!b)throw Error('Unassigned Hearth room '+r.name);return {...r,x:r.x+b.dx,y:r.y+b.dy,name:r.name==='Rune-water Gallery'?'Quiet Gallery':r.name}});
+ rooms.push({name:'The Twelvefold Library',wing:'library',x:14,y:80,w:20,h:13,stone:false},{name:'Curiosity Gallery',wing:'hall',x:35,y:80,w:25,h:13,stone:false},{name:'Furnishing Gallery',wing:'hall',x:14,y:94,w:46,h:6,stone:false});
  // Relic vault treasury, separate guild recruiter hall and training service.
  const move=(id,x,y)=>{let p=props.find(q=>q.id===id);if(p){p.x=x*32;p.y=y*32}};
  move('bank',54.4,49.4);move('trainer',120,16.4);let gi=0;
@@ -86,6 +90,7 @@ function homesteadExterior(s){
  road([[20.5,60.6],[14.5,60],[12.6,66.5],[16.2,73.1],[23,74.4],[31,74.4],[38.5,72]],37);
  road([[59,61],[60.8,69],[57.5,74],[45.5,75],[38.5,72]],39);
  road([[104.5,55],[105.5,50.5],[108.7,49.2]],40);
+ road([[31,74.4],[27,76.8],[26.5,79.7]],52);road([[38.5,72],[45,75.5],[47.5,79.7]],52);
  road([[121,65],[123.5,62.6],[126,61.2]],37);
  let home={...original,W,H,props,rooms,map,indoor:inside,floorStyle,vhTheme:theme,layoutVersion:HEARTH_LAYOUT,homestead:true,paths,river:{bridges:b},ponds:[],grove:{x:22*32,y:73.5*32},seed:316397};
  const outdoor=(type,id,x,y,ex={})=>{let p={type,id,x:x*32,y:y*32,fw:0,fd:0,outdoor:true,...ex};props.push(p);return p};
@@ -113,6 +118,10 @@ function homesteadExterior(s){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k=y*W+x,px=x*32+16,py=y*32+16;if(inside[k]){map[k]=inside[k];continue}if(x===0||y===0||x===W-1||y===H-1)map[k]=0;else if(streamWet(px,py)&&!bridgeDeck(home,px,py)||homesteadPondWet(home,px,py))map[k]=3;else{map[k]=1;floorStyle[k]=pathDistance(home,px,py)<0?7:6}}
  props.push({id:'indoor-fish-pond',type:'hearthPond',river:true,x:streamCenter(b[1].y),y:b[1].y,fw:0,fd:0,ground:true});
  addHomesteadWoodland(home,outdoor);
+ // Forest fringe south of the old map: avoid annex walls, paths and water.
+ for(let i=0;i<210;i++){let x=3+hash(i,1,140)*132,y=81+hash(i,2,140)*19;if(homesteadIndoor(home,x*32,y*32)||pathDistance(home,x*32,y*32)<45||streamWet(x*32,y*32)||x>=13&&x<=60)continue;
+  if(props.some(p=>p.type==='homesteadTree'&&dist(p,{x:x*32,y:y*32})<50))continue;outdoor('homesteadTree','south-tree-'+i,x,y,{fw:17,fd:13,radius:23+hash(i,3,140)*14,variant:i%8,treeSeed:i*131+1463})}
+
  // Clear only the vegetation and rocks displaced by the traced pools.
  for(let i=props.length-1;i>=baseCount;i--){let p=props[i];if(!['homesteadTree','homesteadFern','homesteadStone','homesteadFlowers'].includes(p.type))continue;let pad=(p.radius||p.size||8)*.75+15;if(!streamShoreClear(p.x,p.y,pad)||home.river.bridges.some(b=>bridgeIn(b,p.x,p.y,pad+16)))props.splice(i,1)}
 
@@ -126,7 +135,7 @@ function homesteadExterior(s){
 function addHomesteadWoodland(s,add){
  // Loose stands, clear sightlines along roads, bridges, fishing docks and
  // building entrances. Canopy silhouettes never hang over the bridges.
- const rand=rng(683674),w=s.W*32,h=s.H*32,trees=[];
+ const rand=rng(683674),w=s.W*32,h=80*32,trees=[];
  function clear(x,y,pad){
   if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>bridgeIn(b,x,y,pad+45))||pathDistance(s,x,y)<pad+15||Math.abs(x-originalStreamCenter(y))<originalStreamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
   if(Math.abs(x-s.grove.x)<142&&Math.abs(y-s.grove.y)<60)return false;
@@ -218,7 +227,7 @@ function buildHomesteadTerrain(s){
  // Farm loam and sparse ore scree lead to the pre-existing harvestable props.
  let f=s.farm;rect(c,f.x-f.w/2,f.y-f.h/2,f.w,f.h,'#6b6445');rect(c,f.x-f.w/2+5,f.y-f.h/2+5,f.w-10,f.h-10,'#76664c');hearthTextureFill(c,1,.84,f.x-f.w/2+5,f.y-f.h/2+5,f.w-10,f.h-10);
  for(let i=0;i<850;i++){let x=f.x-f.w/2+rand()*f.w,y=f.y-f.h/2+rand()*f.h;rect(c,x,y,2+rand()*4,1,'#3c432e49')}
- for(let p of s.props.filter(q=>q.type==='gardenOre')){c.save();c.beginPath();c.ellipse(p.x,p.y,47,32,0,0,Math.PI*2);c.clip();hearthTextureFill(c,2,.74,p.x-50,p.y-33,100,66);c.restore();for(let i=0;i<18;i++){let a=rand()*Math.PI*2,r=15+rand()*39;homesteadRock(c,p.x+Math.cos(a)*r,p.y+Math.sin(a)*r*.65,3+rand()*5,i)}}
+
  // Reeds and wildflowers along the shoreline, except at the bridge landings.
  for(let y=22;y<H-20;y+=19){for(let side of [-1,1]){let n=hash(y,side,518),x=streamBank(y,side)+side*(12+n*8);if(n<.38||bridgeDeck(s,x,y,25)||canalWet(x,y))continue;for(let j=0;j<4;j++){let xx=x+(j-2)*3,yy=y+(j%2)*4;poly(c,[[xx,yy],[xx-2,yy-8-n*9],[xx+1,yy-6],[xx+2,yy]],'#435e3b');if(j%2===0)rect(c,xx-2,yy-8-n*9,3,4,'#92744a')}}}
  for(let x=CANAL_X0+12;x<CANAL_X1;x+=21)for(let side of [-1,1]){let n=hash(x,side,519),y=canalBank(x,side)+side*(9+n*7);if(n<.55||bridgeDeck(s,x,y,30)||mainWaterWet(x,y)||homesteadIndoor(s,x,y))continue;for(let j=0;j<4;j++){let xx=x+j*3,yy=y+(j%2)*3;poly(c,[[xx,yy],[xx-2,yy-7-n*7],[xx+2,yy-5],[xx+2,yy]],'#435e3b')}}

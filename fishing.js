@@ -71,7 +71,7 @@ function reelFishing(){
   }else if(r<.7){gainGold(integer(6,16)*player.floor);notify('You caught a silver-scaled fish')}
   else if(r<.94){save.home.materials+=1;notify('Salvaged scrap recovered')}
   else{
-   let d=pick(DECORS.filter(d=>!save.home.decor.includes(d.id)));
+   let d=pick(DECORS.filter(d=>!d.archKind&&!save.home.decor.includes(d.id)));
    if(d){save.home.decor.push(d.id);notify('Hearth discovery: '+d.name,4)}else save.home.materials+=3
   }
  }

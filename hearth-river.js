@@ -139,7 +139,7 @@ function fishPlan(f,H){
  return []
 }
 function riverSwim(d,i,p,t,s=scene){
- const H=(s?.H||80)*32,key=d.id+':'+i,states=s.fishMotion??=(new Map());let f=states.get(key);
+ const H=Math.min(s?.H||80,80)*32,key=d.id+':'+i,states=s.fishMotion??=(new Map());let f=states.get(key);
  if(!f){
   let rand=rng(((s.fishSwimSeed??=(Math.random()*0x7fffffff)|0)^(d.index+1)*73856093^(i+1)*19349663)>>>0);
   f={rand,r:Math.min(FISH_NAV_R,d.size*.64+4),angle:rand()*Math.PI*2,speed:13+rand()*12+(35-d.size)*.14,path:[],last:t,pause:0};Object.assign(f,fishRandomPoint(f,H));states.set(key,f)

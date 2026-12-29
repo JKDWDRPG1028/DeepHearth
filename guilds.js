@@ -198,7 +198,7 @@ function guildPanel(p){
 function guildRewardDefs(){let k=guildFor(cl.id);return [{name:"Sworn guild seal",rep:100,cost:900,desc:"+1% maximum health permanently",key:"hp"},{name:"Guild supply chest",rep:350,cost:2800,desc:"6 crafting scrap and 3 Uncommon regional ingredients",materials:true},{name:k==="mage"?"Odin's royal relic":k==="thief"?"Loki's shadow mantle":k==="hunter"?"Baldur's hunter seal":"Tyr's oath ring",rep:750,cost:8500,desc:"Superior equipment at your character level",gear:true,slot:k==="mage"?"Relic":k==="thief"?"Cloak":"Ring I"},{name:"Chosen of the guild",rep:1500,cost:22000,desc:"+2% signature ability potency permanently",key:"power1",amount:2}]}
 function buyGuildReward(i,p){let q=guildRewardDefs()[i],g=player.guild;if(!q||!guildAccess(p)||!g.joined||g.rep<q.rep||g.rewards.includes(i)||player.gold<q.cost||q.gear&&player.bag.length>=PACK_SIZE)return false;player.gold-=q.cost;g.rewards.push(i);if(q.key)player.mods[q.key]=(player.mods[q.key]||0)+(q.amount||1);if(q.materials){save.home.materials+=6;addMat(REGIONS[regionIndex(player.floor)].mat,1,3)}if(q.gear){let it=makeItem(player.level,3,q.slot);it.name=q.name;player.bag.push(it)}persist();return true}
 function guildAvailable(key){return key==="thief"||key==="pocket"||(player.guild.cooldowns[key]||0)<=Date.now()}
-function guildAbility(){if(!expeditionAction())return;if(blocking())return;
+function guildAbility(){if(architectActive())return;if(!expeditionAction())return;if(blocking())return;
  if(scene?.living){notify("Guild abilities are not used in this encounter");return}
  if(!guildJoined()||paused||current!=="dungeon")return;let k=guildFor(cl.id),g=player.guild;if(k==="hunter")return;if(!guildAvailable(k)){notify("Guild ability recovering");return}if(!spendAbility(k==="mage"?30:20))return;
  cancelFishing("Fishing interrupted — bait lost");if(k==="thief"){buff.stealth=15;strike=null;shots=shots.filter(s=>s.enemy);for(let e of scene.enemies){e.aggro=false;interruptEnemy(e);e.charge=null}delete g.cooldowns[k];notify("Stealth · 15 seconds")}
@@ -251,7 +251,7 @@ function buildPalace(){
  for(let x of [15,32])for(let y of [15,19,24,28])add("column-"+x+"-"+y,"palaceColumn",x,y,{fw:22,fd:16});
  add("tree","palaceTree",24,5,{fw:38,fd:23});for(let x of [16,20,28,32])add("window-"+x,"palaceWindow",x,3);
  let serviceCoords=[[5,17],[5,23],[39,17],[39,23],[39,28]];
- for(let [i,c] of CRAFTSMEN.entries())if(save.home.craftsmen.includes(c.id))add("npc"+c.id,"craftsman",...serviceCoords[i],{craft:c.id,homeNPC:true,size:40});
+ for(let [i,c] of CRAFTSMEN.entries())if(c.id!=='architect'&&save.home.craftsmen.includes(c.id))add("npc"+c.id,"craftsman",...serviceCoords[i],{craft:c.id,homeNPC:true,size:40});
  for(let r of rooms){for(let x of [r.x+1,r.x+r.w-2])for(let y of [r.y+1,r.y+r.h-2])add("light-"+x+"-"+y,"torch",x,y)}
  // Wide, empty central aisle plus stable display positions along each wing.
  let spots=[];for(let r of rooms)for(let y=r.y+1;y<r.y+r.h-1;y+=2)for(let x=r.x+1;x<r.x+r.w-1;x+=2){if(r===rooms[0]&&y>=19&&y<=25)continue;if(serviceCoords.some(([a,b])=>Math.hypot(a-x,b-y)<1.7)||props.some(p=>Math.hypot(p.x/32-.5-x,p.y/32-.5-y)<1.15))continue;spots.push([x,y])}

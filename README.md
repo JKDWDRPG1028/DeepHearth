@@ -1301,3 +1301,34 @@ benchmark. The local browser binary was unavailable. Actual iPhone touch
 layout, long-session feel and long-term balance should be checked in Pages.
 The game is not a multiplayer MMO; new content is original and designed for
 the existing single-player format.
+
+## v1.40 — Stonewright’s Legacy
+- Eirik Stonewright, the Architect, has an independent 3% discovery roll on
+  each newly generated normal dungeon floor. All original rare doors, furniture
+  rolls, and other craftsman rescue rules are unchanged. Rescue him once;
+  approach his NPC near the Arrival Vestibule and select Activate architecture mode.
+- Use the normal movement pad, Interact (Grab/Place), Rotate (90-degree steps),
+  Next (cycle nearby objects), Cancel (return the carried object), and Done.
+  The floating preview marks a legal placement in green or an obstruction in red.
+  Small ornaments can be placed on clear ground or a free tabletop slot; moving
+  that table carries its attached objects. Existing tall-object rotations use
+  an upright foreshortened projection rather than new hand-painted four-view art.
+- Original furnishing IDs, gathering identities, the shared save, and cooldowns
+  are preserved. Furniture, decoration, crafting equipment, ore and herb nodes
+  are movable; nodes stay on dry outdoor ground. Architecture, doors, paths,
+  bridges, water, nonmovable service NPCs, and access routes are protected.
+  If a later discovery obstructs a saved placement, the item returns safely to
+  its display location and the Architect reports the recovery.
+- The southern collection wing adjoins the existing Companion Grove. Its twelve
+  bookcase bays represent 12 themes, 20 unique books each. Books are visible as
+  physical spines; until their case is discovered, the books form separate stacks.
+  The Curiosity Gallery stages 128 earned ornaments in 16 categories, eight
+  designs per category. New furnishing discoveries are independent: bookcase
+  10%, volume 65% plus an independent 12% second roll, ornament 85% plus an
+  independent 20% second roll. Available discoveries are selected without
+  duplicates on that floor; rare variants have lower selection weights.
+  Existing furnishings and 100-fish display remain at their original locations.
+- Source files are flat in both releases. The cumulative update-only archive
+  includes all files changed in v1.34–1.40. Extract and overwrite the matching
+  GitHub files, including the new architecture.js, and refresh. Existing browser
+  progress is compatible; export a JSON backup before updating.
