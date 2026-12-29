@@ -44,7 +44,7 @@ function normHeroSaga(p){p.quests ||= {};p.reputation ||= {};p.ranks ||= [0,0];p
 function validateSagaSave(s){
  const obj=q=>q&&typeof q==='object'&&!Array.isArray(q),num=q=>typeof q==='number'&&Number.isFinite(q),int=(q,a,b=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(q)&&q>=a&&q<=b,pt=q=>obj(q)&&num(q.x)&&num(q.y),classId=q=>CLASSES.some(c=>c.id===q),rar=q=>int(q,0,13);
  const item=(q,id,recipe=false)=>obj(q)&&typeof q.id==='string'&&typeof q.name==='string'&&q.classId===id&&classId(id)&&slots(CLASSES.find(c=>c.id===id)).includes(q.slot)&&rar(q.rarity)&&int(q.level,1,1000000)&&(recipe||obj(q.stats)&&Object.values(q.stats).every(num)&&num(q.value)&&q.value>=0);
- const propTypes=new Set(['torch','rune','pillar','debris','barrel','cache','chest','decor','craftsman','pool','dungeonOre','dungeonHerb','stairs','sagaNPC','trainer','oathstone','camp','secret',...GUILD_PROP_TYPES]);
+ const propTypes=new Set(['torch','rune','pillar','debris','barrel','cache','chest','decor','craftsman','pool','dungeonOre','dungeonHerb','stairs','sagaNPC','trainer','oathstone','camp','secret','tacticalTrap',...GUILD_PROP_TYPES]);
  if(!obj(s)||s.version!==1||!obj(s.chars)||!obj(s.home)||!obj(s.settings))return false;
  let h=s.home;if(!Array.isArray(h.decor)||!h.decor.every(v=>int(v,0,DECORS.length-1))||!Array.isArray(h.craftsmen)||!h.craftsmen.every(v=>CRAFTSMEN.some(c=>c.id===v))||!Array.isArray(h.recipes)||!h.recipes.every(q=>item(q,q?.classId,true))||!int(h.materials,0))return false;
  if(s.active!=null&&!classId(s.active))return false;

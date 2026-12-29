@@ -198,7 +198,7 @@ function guildPanel(p){
 function guildRewardDefs(){let k=guildFor(cl.id);return [{name:"Sworn guild seal",rep:100,cost:900,desc:"+1% maximum health permanently",key:"hp"},{name:"Guild supply chest",rep:350,cost:2800,desc:"6 crafting scrap and 3 Uncommon regional ingredients",materials:true},{name:k==="mage"?"Odin's royal relic":k==="thief"?"Loki's shadow mantle":k==="hunter"?"Baldur's hunter seal":"Tyr's oath ring",rep:750,cost:8500,desc:"Superior equipment at your character level",gear:true,slot:k==="mage"?"Relic":k==="thief"?"Cloak":"Ring I"},{name:"Chosen of the guild",rep:1500,cost:22000,desc:"+2% signature ability potency permanently",key:"power1",amount:2}]}
 function buyGuildReward(i,p){let q=guildRewardDefs()[i],g=player.guild;if(!q||!guildAccess(p)||!g.joined||g.rep<q.rep||g.rewards.includes(i)||player.gold<q.cost||q.gear&&player.bag.length>=PACK_SIZE)return false;player.gold-=q.cost;g.rewards.push(i);if(q.key)player.mods[q.key]=(player.mods[q.key]||0)+(q.amount||1);if(q.materials){save.home.materials+=6;addMat(REGIONS[regionIndex(player.floor)].mat,1,3)}if(q.gear){let it=makeItem(player.level,3,q.slot);it.name=q.name;player.bag.push(it)}persist();return true}
 function guildAvailable(key){return key==="thief"||key==="pocket"||(player.guild.cooldowns[key]||0)<=Date.now()}
-function guildAbility(){if(blocking())return;
+function guildAbility(){if(!expeditionAction())return;if(blocking())return;
  if(scene?.living){notify("Guild abilities are not used in this encounter");return}
  if(!guildJoined()||paused||current!=="dungeon")return;let k=guildFor(cl.id),g=player.guild;if(k==="hunter")return;if(!guildAvailable(k)){notify("Guild ability recovering");return}if(!spendAbility(k==="mage"?30:20))return;
  cancelFishing("Fishing interrupted — bait lost");if(k==="thief"){buff.stealth=15;strike=null;shots=shots.filter(s=>s.enemy);for(let e of scene.enemies){e.aggro=false;interruptEnemy(e);e.charge=null}delete g.cooldowns[k];notify("Stealth · 15 seconds")}
@@ -208,7 +208,7 @@ function guildAbility(){if(blocking())return;
 }
 function guildStealth(){return (buff.stealth||0)>0}
 function breakGuildStealth(){if(guildStealth())buff.stealth=0}
-function pickPocket(){
+function pickPocket(){if(!expeditionAction())return;
  if(scene?.living){notify("No loot to pickpocket in this encounter");return false}
  if(!guildJoined("thief")||paused||current!=="dungeon"||!guildStealth()){notify("Enter Stealth to pickpocket");return false}
  let targets=scene.enemies.filter(e=>!e.dead&&dist(e,player)<43&&lineClear(player,e)).sort((a,b)=>dist(a,player)-dist(b,player)),e=targets.find(e=>!e.pocketed);if(!e){notify(targets.length?"Already searched nearby enemies":"Get closer to a living enemy");return false}

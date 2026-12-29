@@ -281,3 +281,17 @@ html, body, #game, #game * {
 
 @media(max-width:750px) and (min-height:501px){#encounter{top:max(172px,calc(env(safe-area-inset-top) + 162px));width:min(220px,44vw)}}
 @media(max-height:500px) and (orientation:landscape){#encounter{top:80px;width:min(200px,30vw)}}
+
+/* Watchers of the Deep: unobtrusive utility cluster; the thumbstick remains live during recon. */
+#restDock{position:absolute;z-index:8;left:10px;top:max(182px,calc(env(safe-area-inset-top) + 168px));max-width:172px;pointer-events:auto;color:#e6d6b9;font-size:11px;text-shadow:0 1px 2px #000}
+#restDock.hidden,#restDock [hidden]{display:none!important}
+#restDock .rest-actions{display:flex;flex-wrap:wrap;gap:5px}
+#restDock button{border:1px solid #a98e62;background:linear-gradient(#3e342b,#201e24);color:#f4dfba;border-radius:7px;padding:7px 11px;min-height:32px;font-size:12px;touch-action:none}
+#restDock button:disabled{opacity:.42}
+#restStatus:not(:empty),#scoutInfo:not(:empty){padding:5px 7px;background:#171b22dc;border-left:2px solid #bb9b61;border-radius:3px;margin:4px 0}
+#restDock.is-scouting #restStatus{border-color:#8de8ff;color:#9ae4ef}
+#controls.scouting .actions,#controls.scouting .utility-dock,#hearth.scout-disabled{visibility:hidden;pointer-events:none}
+#restDock.is-scouting~#nearby{display:none}
+@media(max-width:750px) and (min-height:501px){#restDock{top:max(235px,calc(env(safe-area-inset-top) + 220px));max-width:166px}}
+@media(max-height:500px) and (orientation:landscape){#restDock{top:108px;max-width:148px}}
+#nearby.scout-disabled{visibility:hidden}

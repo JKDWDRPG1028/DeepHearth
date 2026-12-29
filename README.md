@@ -1,9 +1,38 @@
-# Deephearth v1.32 — Sacred Resolve
+# Deephearth v1.33 — Watchers of the Deep
 
 A single-player, original Norse-inspired dwarven dungeon RPG. This incremental
 release preserves the seven classes, thirteen companions, 14 gear rarities,
 eight ingredient grades, 41 enemy types, 372 furnishings, 21-room longhouse,
 outdoor grounds, 96-slot pack and existing art. This profession and storage update preserves the animated companions and existing content.
+
+## v1.33 — Watchers of the Deep
+
+- Out-of-combat Rest in ordinary dungeon floors restores health, energy and mana
+  gradually. Existing meal/broth/bandage provisions can be used from the rest
+  controls; the fed buff improves resting recovery. Moving, taking damage,
+  nearby enemy aggro, or using an action interrupts rest. No new loot economy.
+- While resting, control a Raven, Ember Drake, Storm Hawk, Cave Bat or Astral Owl
+  for 45 seconds with the same movement controls. No cooldown; recall manually
+  or automatically when time expires or rest is interrupted. Scout with reduced
+  opacity, separated camera, limited flight radius and wall collision, including
+  flight over water. The hero stays vulnerable in place. The scout cannot fight,
+  loot, interact or enter another region.
+- Scout observations uncover visible terrain on the minimap, mark observed traps,
+  identify nearby enemies (level, rarity, element), and show visible gathering
+  locations and caches. Use Mark to mark or unmark up to three threats. Hidden
+  entrances are not unlocked or marked by scouting. Floor observations persist.
+- Four independent tactical hazards are placed in distinct chambers, not at
+  entrances/stairs or on existing points of interest. Three rotating fire chains
+  (red), telegraphed venom darts (green, poison over time), a telegraphed shadow
+  pull (purple, four-second immobilization with a grace period), and a crushing
+  pillar (white, heavy slam then recovery). Existing explosive traps are white
+  when discovered. Traps remain avoidable and do not physically block corridors.
+- Mobile controls: Rest / Stand, Scout / Recall, Mark; the existing joystick
+  controls the active scout. Keyboard: R rest, F scout/recall, M mark. All other
+  class, item and progression rules remain intact.
+- Existing save schema remains compatible; trap additions are seeded separately
+  and generated once per floor. No changes to gear, rare door or pet drop rates.
+  Rest and scouting are canceled when panels or the app close.
 
 ## v1.32 — Sacred Resolve (Cleric balancing only)
 

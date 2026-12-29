@@ -169,5 +169,5 @@ function tickPetSupport(now=Date.now()){
 }
 function drawPetTrapSense(c){
  if(current!=="dungeon"||player?.pet!=="raven")return;
- for(let p of scene.props){if(p.type!=="guildTrap"||p.used||dist(p,player)>150||!lineClear(player,p))continue;c.save();c.strokeStyle="#eac785";c.lineWidth=1;c.setLineDash([3,3]);c.lineDashOffset=-clock*9;c.beginPath();c.ellipse(p.x,p.y-1,15,11,0,0,Math.PI*2);c.stroke();c.setLineDash([]);vhDiamond(c,p.x,p.y-20,3,4,"#f6d795");c.restore()}
+ for(let p of scene.props){if(p.type!=="guildTrap"||p.used||dist(p,player)>150||!lineClear(player,p))continue;c.save();c.strokeStyle="#ffffff";c.lineWidth=1;c.setLineDash([3,3]);c.lineDashOffset=-clock*9;c.beginPath();c.ellipse(p.x,p.y-1,15,11,0,0,Math.PI*2);c.stroke();c.setLineDash([]);vhDiamond(c,p.x,p.y-20,3,4,"#ffffff");c.restore()}
 }

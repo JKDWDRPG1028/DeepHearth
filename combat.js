@@ -25,7 +25,7 @@ function upgradeEnemy(e,seed=player?.seed||1){let d=ENEMIES[e.type];if(!d)return
  // Every loaded floor starts without stale, unrendered attack telegraphs.
  e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false;e.basicLeft=2;e.pressureWait=0
 }
-function resetCombat(){releaseBlock();heroVelocity={x:0,y:0};resetPetVisual();cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
+function resetCombat(){resetExpeditionMode();releaseBlock();heroVelocity={x:0,y:0};resetPetVisual();cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
 function impact(n){shake=Math.max(shake,n)}
 function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
 function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}
@@ -50,7 +50,7 @@ function resolveAttack(a){
  else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64)*(ENEMIES[e.type].tier===3?1+(meleeTraining()?.bossDamage||0):1);let holy=cl.id==='cleric',dealt=heroHit(e,damage,holy?'arcane':'physical',holy?'#fff0a5':'#ddd0b1',a.crit);if((i===0||holy)&&dealt>0&&!(e.livingFoe&&e.dead))meleeRecovery(dealt);if(dealt>0&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
  attackFlash=Math.max(attackFlash,.16)
 }
-function startDash(dx,dy,length,duration,followHit=null){if(length<1)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
+function startDash(dx,dy,length,duration,followHit=null){if(length<1||shadowHold>0||scouting)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
 function advanceDash(dt){let d=dash;if(!d)return;let elapsed=Math.min(dt,d.left),step=Math.min(d.remaining,d.length/d.duration*elapsed),ox=player.x,oy=player.y;dashTrail.push({x:ox,y:oy,dir:player.dir,until:clock+.16});dashTrail=dashTrail.filter(t=>t.until>clock).slice(-5);let n=Math.max(1,Math.ceil(step/3)),travel=0;
  for(let i=0;i<n;i++){let x=player.x,y=player.y;move(player,d.dx*step/n,d.dy*step/n,8);travel+=Math.hypot(player.x-x,player.y-y)}
  phase=motionPhase(phase,travel,dt);d.left-=elapsed;d.remaining-=step;if(d.left<=.0001||d.remaining<=.01||travel<step*.25){dash=null;phase=0;let f=d.followHit;if(f){let e=scene.enemies.find(e=>e.id===f.id&&!e.dead);if(e&&dist(e,player)<cl.range+15&&lineClear(player,e)){heroHit(e,f.dmg,'physical','#c3a2e8');attackFlash=.18}}}
@@ -78,7 +78,7 @@ function blockAvailable(){return !!player&&!!cl&&!!meleeTraining()&&current==='d
 function blocking(){return blockHeld&&blockAvailable()&&!paused&&!dash&&!cast}
 function syncBlockUI(){let b=document.getElementById('block');if(!b)return;b.classList.toggle('hidden',!blockAvailable());b.classList.toggle('block-active',blocking());b.setAttribute('aria-pressed',String(blocking()));}
 function releaseBlock(){blockHeld=false;syncBlockUI()}
-function startBlock(){if(!blockAvailable()||paused||cast)return;cancelFishing('Fishing interrupted — bait lost');blockHeld=true;strike=null;attackFlash=0;syncBlockUI()}
+function startBlock(){if(!expeditionAction())return;if(!blockAvailable()||paused||cast)return;cancelFishing('Fishing interrupted — bait lost');blockHeld=true;strike=null;attackFlash=0;syncBlockUI()}
 function drawBlockGuard(c){if(!blocking())return;c.save();c.strokeStyle='#d9c89a';c.lineWidth=1.5;c.globalAlpha=.7;c.beginPath();c.ellipse(player.x,player.y-10,17,18,0,0,Math.PI*2);c.stroke();c.restore()}
 function basicPhase(e,d){return !livingBrawl()&&(e.basicLeft??2)>0}
 function basicReach(d){return d.attack==='ranged'?176:d.tier===3?64:49}
@@ -124,7 +124,7 @@ function updateHazards(dt){let origin=scene;for(let h of hazards){if(paused||sce
  else if(!h.hit&&dist(h,player)<h.r){h.hit=true;damagePlayer(h.damage,h.school||'physical','area',h.level)}
  }if(scene===origin)hazards=hazards.filter(h=>h.life>0)}
 function updateCompanion(dt){
- if(!pet)return;let origin=scene;tickPetVisual(pet,dt);tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!scene?.living&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
+ if(!pet)return;if(resting){if(!scouting){tickPetVisual(pet,dt);pet.moving=false;if(petDefinition().fly)pet.phase=(pet.phase||0)+dt*5.8}return}let origin=scene;tickPetVisual(pet,dt);tickPetVenom(dt);if(scene!==origin||paused)return;let d=petDefinition(),st=stat();pet.cd-=dt;let foe=current==='dungeon'&&!scene?.living&&!guildStealth()?nearestEnemy(140,player):null,target=foe||{x:player.x-21,y:player.y+10};
  if(!d.fly&&!lineClear(pet,target))target=routeToHero(pet);let distance=dist(pet,target);pet.moving=false;
  if(distance>(foe?d.range*.70:9)){let dx=target.x-pet.x,dy=target.y-pet.y;faceMotion(pet,dx,dy);if(Math.abs(dx)>Math.abs(dy)*.35)pet.side=dx<0?-1:1;let step=d.speed*(1+Math.min(100,st.petSpeed)/100)*dt,ox=pet.x,oy=pet.y;if(d.fly){pet.x+=dx/distance*Math.min(step,distance);pet.y+=dy/distance*Math.min(step,distance)}else move(pet,dx/distance*step,dy/distance*step,4);let travel=Math.hypot(pet.x-ox,pet.y-oy);pet.moving=travel>.05;if(pet.moving)advancePetGait(pet,travel)}
  if(d.fly||pet.moving)pet.phase=(pet.phase||0)+dt*(d.fly?5.8:7.2);else pet.phase=0;
