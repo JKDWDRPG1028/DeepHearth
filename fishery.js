@@ -34,17 +34,29 @@ const FISH_SPECIES=[
  ['stormcrown_dragonfish','Stormcrown Dragonfish',6,32,'eel','#7b96af','runes','Stormcrown Dragonfish Stew','resource','bloom'],
  ['yggdrasil_leviathan','Yggdrasil Leviathan',7,35,'pike','#a8a268','runes','Feast of the World Tree','balanced','bloom']
 ].map(([key,name,grade,size,shape,base,pattern,dish,kind,reagent],i)=>({id:'fish_'+key,key,name,grade,size,shape,base,pattern,dish,kind,reagent,index:i}));
-const FISH_BY_ID=new Map(FISH_SPECIES.map(d=>[d.id,d])), FISH_BY_GRADE=Array.from({length:8},(_,g)=>FISH_SPECIES.filter(d=>d.grade===g));
+// One new lake-exclusive species in each of the eight established grades.
+const LAKE_FISH_SPECIES=[
+ ['lake_willow_dace','Willow Dace',0,12,'minnow','#91a883','stripe','Willow Dace Crisp','resource','grain'],
+ ['lake_amber_perch','Amberlake Perch',1,16,'perch','#b5a35c','bars','Amberlake Perch Roast','health','sage'],
+ ['lake_copper_pike','Coppercrest Pike',2,22,'pike','#a77754','spots','Coppercrest Pike Stew','balanced','root'],
+ ['lake_moon_trout','Moonveil Trout',3,23,'trout','#80acbe','scales','Moonveil Trout Roast','balanced','sage'],
+ ['lake_rune_eel','Gloamrune Eel',4,27,'eel','#7978ac','runes','Gloamrune Eel Broth','resource','bloom'],
+ ['lake_glimmer_ray','Glimmerwing Ray',5,29,'ray','#80c9bf','spots','Glimmerwing Ray Fillet','health','root'],
+ ['lake_sun_sturgeon','Crown of the Deep',6,32,'pike','#bc9c57','runes','Crown of the Deep Feast','health','grain'],
+ ['lake_norn_leviathan','Nornwater Leviathan',7,37,'eel','#a9b5cf','runes','Nornwater Banquet','balanced','bloom']
+].map(([key,name,grade,size,shape,base,pattern,dish,kind,reagent],i)=>({id:'fish_'+key,key,name,grade,size,shape,base,pattern,dish,kind,reagent,index:30+i,lakeOnly:true}));
+FISH_SPECIES.push(...LAKE_FISH_SPECIES);
+const FISH_BY_ID=new Map(FISH_SPECIES.map(d=>[d.id,d])), FISH_BY_GRADE=Array.from({length:8},(_,g)=>FISH_SPECIES.filter(d=>d.grade===g&&!d.lakeOnly));
 // Silverfin is the original generic fish ingredient, also still caught by
 // both fishing systems. Each grade is visually distinct and safely reversible.
-const POND_FISH_SPECIES=[...FISH_SPECIES,...Array.from({length:8},(_,grade)=>({id:'pond_silverfin_'+grade,materialId:'fish',name:'Silverfin',grade,size:13+grade*2,shape:'trout',base:'#91b4bd',pattern:'scales',index:30+grade}))];
+const POND_FISH_SPECIES=[...FISH_SPECIES,...Array.from({length:8},(_,grade)=>({id:'pond_silverfin_'+grade,materialId:'fish',name:'Silverfin',grade,size:13+grade*2,shape:'trout',base:'#91b4bd',pattern:'scales',index:38+grade}))];
 const POND_FISH_BY_ID=new Map(POND_FISH_SPECIES.map(d=>[d.id,d]));
 function pondFishForMaterial(id,grade){const d=POND_FISH_BY_ID.get(id==='fish'?'pond_silverfin_'+grade:id);return d?.grade===grade?d:null}
 const FISH_WEIGHTS=[44,29,15,7,3,1.2,.55,.25],FISH_POND_CAPACITY=100;
 const FISH_POND_ROOM={x:16,y:54,w:12,h:11},FISH_POND_TILES={x:18,y:56,w:8,h:7};
 function fishMealPower(d){let g=d.grade;return {health:d.kind==='health'?.15+.022*g:d.kind==='balanced'?.09+.013*g:0,resource:d.kind==='resource'?.20+.027*g:d.kind==='balanced'?.13+.017*g:0}}
 for(let d of FISH_SPECIES){
- INGREDIENTS[d.id]={name:d.name,source:'Caught with bait • live display at the Hearth pond or cook a learned recipe.',icon:'fish',fixedGrade:d.grade};
+ INGREDIENTS[d.id]={name:d.name,source:d.lakeOnly?'Exclusive to the Lake of the Forgotten • display or cook.':'Caught with bait • live display at the Hearth pond or cook a learned recipe.',icon:'fish',fixedGrade:d.grade};
  let p=fishMealPower(d),desc=[p.health?'Restores '+Math.round(p.health*100)+'% health':'',p.resource?'Restores '+Math.round(p.resource*100)+'% energy and mana':'','3 minutes of +10% regeneration'].filter(Boolean).join(' · ');
  PROVISIONS['dish_'+d.key]={name:d.dish,desc,items:[[d.id,d.grade,1],[d.reagent,0,1]],gold:30+15*d.grade+5*d.grade*d.grade,prof:'cooking',fishDish:d.id};
 }
@@ -65,7 +77,7 @@ function rollFish(depth=1,random=Math.random){
  for(let i=0;i<8;i++){v-=weights[i];if(v<0){g=i;break}}
  let pool=FISH_BY_GRADE[g];return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]
 }
-function unknownFishRecipes(){return FISH_SPECIES.filter(d=>!save.home.fishRecipes.includes(d.id))}
+function unknownFishRecipes(){return FISH_SPECIES.filter(d=>!d.lakeOnly&&!save.home.fishRecipes.includes(d.id))}
 function fishRecipeKnown(id){return save.home.fishRecipes.includes(id)}
 function learnFishRecipe(id,announce=true){
  let d=FISH_BY_ID.get(id);if(!d||fishRecipeKnown(id))return false;
@@ -73,7 +85,7 @@ function learnFishRecipe(id,announce=true){
 }
 function findFishRecipe(random=Math.random,preferred=null){
  let list=unknownFishRecipes();if(!list.length)return null;
- if(preferred&&!fishRecipeKnown(preferred.id)&&random()<.35)return preferred;
+ if(preferred&&!preferred.lakeOnly&&!fishRecipeKnown(preferred.id)&&random()<.35)return preferred;
  return list[Math.min(list.length-1,Math.floor(random()*list.length))]
 }
 function maybeDropFishRecipe(x,y,source,tier=0,random=Math.random){
@@ -119,7 +131,7 @@ function fishPondPanel(){
  document.querySelectorAll('[data-pond-return-all]').forEach(b=>b.onclick=()=>{let id=b.dataset.pondReturnAll;if(!returnPondFish(id,save.home.fishPond[id]||0))notify('Could not retrieve fish');fishPondPanel()});paintFishIcons()
 }
 function fishCookingPanel(){
- let n=save.home.fishRecipes.length,html=header('Fish cookery')+'<div class="profession-banner"><b>'+n+' / 30 recipes discovered</b><small>Discover recipes by fishing or finding cooking scrolls in the depths. Each plate uses one specific fish plus a common ingredient and copper. Meals share the existing provision cooldown.</small></div>';
+ let n=save.home.fishRecipes.length,html=header('Fish cookery')+'<div class="profession-banner"><b>'+n+' / '+FISH_SPECIES.length+' recipes discovered</b><small>Discover recipes by fishing or finding cooking scrolls in the depths. Each plate uses one specific fish plus a common ingredient and copper. Meals share the existing provision cooldown.</small></div>';
  let unlocked=FISH_SPECIES.filter(d=>fishRecipeKnown(d.id)),locked=FISH_SPECIES.filter(d=>!fishRecipeKnown(d.id));
  html+=unlocked.length?unlocked.map(d=>{let id='dish_'+d.key,p=PROVISIONS[id],owned=save.home.provisions[id]||0;return '<div class="recipe-card fish-recipe" style="--fish-color:'+MATERIAL_GRADES[d.grade][1]+'"><div class="fish-row"><canvas width="48" height="36" data-fish-icon="'+d.id+'"></canvas><div><b>'+esc(p.name)+'</b><small>'+MATERIAL_GRADES[d.grade][0]+' · Prepared ×'+owned+'</small></div></div><small>'+p.desc+'</small><small>'+p.items.map(([k,g,n])=>craftStockCount(k,g)+'/'+n+' '+esc(matLabel(k,g))).join(' · ')+' · '+coin(p.gold)+'</small><div class="foot"><button data-cook-fish="'+id+'" '+(!canMakeProvision(id)?'disabled':'')+'>Cook</button><button data-eat-fish="'+id+'" '+(!owned?'disabled':'')+'>Eat</button></div></div>'}).join(''):'<p class="muted">No fish recipes learned yet.</p>';
  if(locked.length)html+='<details class="fish-locked"><summary>Undiscovered recipes ('+locked.length+')</summary>'+locked.map(d=>'<div class="item"><span style="color:'+MATERIAL_GRADES[d.grade][1]+'">'+esc(d.dish)+'</span><small>'+esc(d.name)+'</small></div>').join('')+'</details>';

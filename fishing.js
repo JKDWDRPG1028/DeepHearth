@@ -2,11 +2,11 @@
 // One live cast at a time. Bait and the pool charge are committed at cast,
 // not at the catch, so leaving, reloading and cancelling cannot reroll them.
 let fishing=null,fishingFx=null;
-function isFishingSpot(p){return !!p&&(p.type==='pool'||p.node==='pond')}
+function isFishingSpot(p){return !!p&&(p.type==='pool'||p.node==='pond'||p.type==='lakeFish')}
 function waterCastPosition(p){
  // Choose a submerged point near this pool/dock and within casting range.
  // Water is transparent to the line; intact masonry is not.
- const water=q=>scene.homestead?homesteadPondWet(scene,q.x,q.y):tile(q.x,q.y)===3;
+ const water=q=>scene.lake?lakeWet(q.x,q.y):scene.homestead?homesteadPondWet(scene,q.x,q.y):tile(q.x,q.y)===3;
  const canCast=q=>{let d=dist(player,q),n=Math.ceil(d/8);if(d>112||d<12||!water(q))return false;for(let i=1;i<n;i++){let v=tile(player.x+(q.x-player.x)*i/n,player.y+(q.y-player.y)*i/n);if(v!==1&&v!==3)return false}return true};
  let best=null,score=Infinity;
  for(let dy=-80;dy<=80;dy+=8)for(let dx=-80;dx<=80;dx+=8){let q={x:p.x+dx,y:p.y+dy};if(!canCast(q))continue;
@@ -20,18 +20,19 @@ function fishingCatchChance(){let skill=Math.max(1,skillLevel('fishing'));return
 function fishingBiteWindow(){return 1.45+(Math.min(300,Math.max(1,skillLevel('fishing')))-1)/299*.45}
 function startFishing(p,now=Date.now()){
  if(fishing||!player||paused||!scene||!scene.props.includes(p)||!isFishingSpot(p)||p.used)return false;
- let outdoor=p.node==='pond';
- if(outdoor?(!atHearthGrounds()||dist(player,p)>60):(current!=='dungeon'||dist(player,p)>82))return false;
+ let outdoor=p.node==='pond',lake=p.type==='lakeFish';
+ if(lake?(!scene.lake||!rowBoatActive()||dist(player,p)>104):outdoor?(!atHearthGrounds()||dist(player,p)>60):(current!=='dungeon'||dist(player,p)>82))return false;
  if(!player.bait){notify('Fishing requires bait');return false}
  if(outdoor&&gardenNodeWait(p,now)>0){notify('Ready in '+formatWait(gardenNodeWait(p,now)));return false}
- if(!outdoor&&p.uses<=0){notify('This pool is depleted');return false}
+ if(lake&&lakeCharges(p,now)<=0){notify('Ready in '+formatWait(lakeWait(p,now)));return false}
+ if(!lake&&!outdoor&&p.uses<=0){notify('This pool is depleted');return false}
  if(dash||cast||strike||attackHeld||inCombat()){notify('Find a quiet moment to cast');return false}
  let bobber=waterCastPosition(p);if(!bobber){notify('Move closer to a clear stretch of water');return false}
  // Transactionally spend one bait and one attempt. No reward is generated yet.
- if(outdoor){if(!spendGardenPondCharge(p,now))return false}else p.uses--;
+ if(lake){if(!spendLakeCharge(p,now))return false}else if(outdoor){if(!spendGardenPondCharge(p,now))return false}else p.uses--;
  player.bait--;player.stats.fish=(player.stats.fish||0)+1;
  trainProf('fishing');fishingFx=null;
- fishing={owner:player,scene,spot:p,outdoor,bobber,anchor:{x:player.x,y:player.y},lastHit,stage:'casting',elapsed:0,castTime:.38,wait:2.6+Math.random()*5.2,hasBite:Math.random()<.86,biteWindow:fishingBiteWindow()};
+ fishing={owner:player,scene,spot:p,outdoor,lake,bobber,anchor:{x:player.x,y:player.y},lastHit,stage:'casting',elapsed:0,castTime:.38,wait:2.6+Math.random()*5.2,hasBite:Math.random()<.86,biteWindow:fishingBiteWindow()};
  face(player,bobber.x-player.x,bobber.y-player.y);persist();
  notify('Line cast — watch the bobber',2.2);updateFishingUI();return true
 }
@@ -56,8 +57,9 @@ function reelFishing(){
  if(f.elapsed>=f.biteWindow){cancelFishing('Too late — the fish escaped!');return false}
  fishing=null;fishingFx={owner:player,scene,x:f.bobber.x,y:f.bobber.y,at:clock,success:false};
  updateFishingUI();burst(f.bobber.x,f.bobber.y,'#c0eceb',9);
- if(Math.random()>=fishingCatchChance()){notify('The fish broke free!',2.8);return false}
+ if(Math.random()>=(f.lake?lakeCatchChance(fishingCatchChance()):fishingCatchChance())){notify('The fish broke free!',2.8);return false}
  fishingFx.success=true;
+ if(f.lake){let ok=landLakeFish(f);persist();return ok}
  if(f.outdoor){
   let grade=qualityGrade('fishing',player.maxFloor);
   addMat('fish',grade);let msg=matLabel('fish',grade);log(msg);notify('Catch landed: '+msg,3.4)
@@ -84,7 +86,7 @@ function updateFishingUI(){
  button.querySelector('span').textContent=active?'🎣':'✋';
  button.querySelector('small').textContent=active?'Reel':'Interact';button.setAttribute('aria-label',active?'Reel in fishing line':'Interact');
  if(active)prompt.textContent=bite?'BITE! Tap REEL now!':fishing.stage==='casting'?'Casting…':'Watch the bobber · wait for the splash';
- else if(prompt.textContent==='BITE! Tap REEL now!'||prompt.textContent==='Casting…'||prompt.textContent==='Watch the bobber · wait for the splash')prompt.textContent=''
+ else if(prompt.textContent==='BITE! Tap REEL now!'||prompt.textContent==='Casting…'||prompt.textContent==='Watch the bobber · wait for the splash')prompt.textContent='';if(scene?.lake&&rowBoatActive())lakeBoatPrompt()
 }
 function drawFishing(c){
  if(!player)return;let f=fishing,fx=fishingFx,point=null,bite=false,cast=false;

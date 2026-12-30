@@ -175,7 +175,7 @@ function trialDesc(d){
 let trialShield=0,trialDots=[];
 function trialAttackPower(st){return usesMana()?st.magicDamage:st.physicalDamage}
 function trialDamage(e,amount,school,color,st){
- if(!e||e.dead||current!=='dungeon')return 0;if(e.wardStone){hitWardStone(e,amount,color);return 0}if(wardHit(e))return 0;
+ if(!e||e.dead||!combatLocation())return 0;if(e.wardStone){hitWardStone(e,amount,color);return 0}if(wardHit(e))return 0;
  let n=outgoingMitigation(e,amount,school,st.armorPen),dealt=Math.min(e.hp,n);damageEnemy(e,n,color,false);return dealt
 }
 function trialTarget(d){return nearestEnemy(['archer','sorcerer','cleric'].includes(cl.id)?165:attackReach()+22)}
@@ -200,7 +200,7 @@ function applyTrialEffect(d,e,st,potency=1){
  return true
 }
 function trialProc(e,dealt,random=Math.random){
- if(!player||current!=='dungeon'||dealt<=0||scene.secretKind==='runeTrial')return false;
+ if(!player||!combatLocation()||dealt<=0||scene.secretKind==='runeTrial')return false;
  let now=Date.now(),passives=player.trialLearned.map(id=>TRIAL_BY_ID.get(id)).filter(d=>d?.passive&&d.classId===player.classId);
  if(!passives.length)return false;
  // All learned passives remain equipped simultaneously. Each available

@@ -37,7 +37,7 @@ const MELEE_TRAINING={
  cleric:{melee:.22,projectile:.12,reach:6,dash:64,dashCost:13,dashCD:2.45,bossDamage:.10,sustain:.10,label:'Sacred fortitude'}
 };
 function meleeTraining(c=cl){return MELEE_TRAINING[c.id]||null}
-function meleeRecovery(dealt){let t=meleeTraining();if(!t||dealt<=0||current!=='dungeon')return;let healed=healHero(cl.id==='cleric'?dealt*t.sustain:Math.min(dealt*t.sustain,stat().hp*t.sustainCap));if(healed>=1)addFloat(player.x,player.y-38,'+'+Math.round(healed),'#9ad0a3')}
+function meleeRecovery(dealt){let t=meleeTraining();if(!t||dealt<=0||!combatLocation())return;let healed=healHero(cl.id==='cleric'?dealt*t.sustain:Math.min(dealt*t.sustain,stat().hp*t.sustainCap));if(healed>=1)addFloat(player.x,player.y-38,'+'+Math.round(healed),'#9ad0a3')}
 function attackReach(c=cl){return c.range+8+(meleeTraining(c)?.reach||0)}
 function usesMana(c=cl){return MANA_CLASSES.has(c.id)}
 function shieldEquipped(){return cl.id==='templar'&&!!player.gear['Off-hand']}
@@ -164,7 +164,7 @@ function survivalBlock(){return survivalActive()&&cl.id==='templar'&&shieldEquip
 function survivalReduce(){if(!survivalActive())return 0;return Math.min(.62,({berserker:.32,archer:0,templar:.38,rogue:.25,sorcerer:0,knight:.35,cleric:.30}[cl.id]||0)*survivalPotency)}
 function survivalAbility(){if(architectActive()||rowBoatActive())return;if(!expeditionAction())return;if(blocking())return;
  if(livingBrawl()){notify("Fists only");return}
- if(!player||paused||current!=='dungeon'||cd[3]>0||cast)return;
+ if(!player||paused||!combatLocation()||cd[3]>0||cast)return;
  let s=SURVIVAL[cl.id],st=stat();if(!spendAbility(s.cost))return;cancelFishing('Fishing interrupted — bait lost');
  survivalPotency=survivalScale();buff.survival=s.duration;survivalBarrier=0;cd[3]=s.cd/(1+Math.min(150,st.cooldown+st.skillcd3)/100);
  if(cl.id==='berserker'){let gain=healHero(st.hp*.08*survivalPotency);if(gain>.1)addFloat(player.x,player.y-32,'+'+Math.round(gain),'#91e5a6')}
@@ -176,7 +176,7 @@ function survivalAbility(){if(architectActive()||rowBoatActive())return;if(!expe
 function tickSurvival(dt,st){if(!survivalActive()){survivalBarrier=0;return}if(cl.id==='cleric')player.hp=Math.min(st.hp,player.hp+(st.hp*.03+st.healPower*.15)*survivalPotency*dt)}
 function drawSurvivalAura(c){if(!survivalActive())return;let color=({berserker:'#ef925e',archer:'#92d6a6',templar:'#f4d889',rogue:'#c5a1e7',sorcerer:'#91dfff',knight:'#dec7a6',cleric:'#c9efa0'})[cl.id];c.save();c.globalAlpha=.70+.15*Math.sin(clock*8);c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(player.x,player.y-3,15,7,0,0,Math.PI*2);c.stroke();if(cl.id==='sorcerer'&&survivalBarrier>0){c.globalAlpha=.38;c.beginPath();c.ellipse(player.x,player.y-15,18,21,0,0,Math.PI*2);c.stroke()}c.restore()}
 function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,blockable=true){
- if(invul>0||current!=='dungeon'||!player)return 0;let st=stat(),direct=kind!=='area',physical=school==='physical',mixed=kind==='melee'&&ENEMY_ELEMENTS.includes(school),differ=st.defense-enemyLevel*5,v=n,block=false;
+ if(invul>0||!combatLocation()||!player)return 0;let st=stat(),direct=kind!=='area',physical=school==='physical',mixed=kind==='melee'&&ENEMY_ELEMENTS.includes(school),differ=st.defense-enemyLevel*5,v=n,block=false;
  if(direct){
   let miss=clamp(3+differ*.16,1,12);
   if(Math.random()*100<miss){addFloat(player.x,player.y-32,'Miss','#b8ccca');return 0}

@@ -85,7 +85,7 @@ function nearRowDock(){
  let d=scene.rowDock;return Math.abs(player.y-d.y)<38&&player.x>=d.x-34&&player.x<=d.right+12
 }
 let rowBoatMode=null;
-function rowBoatActive(){return !!(rowBoatMode&&rowBoatMode.scene===scene&&scene?.homestead&&current==='home'&&player)}
+function rowBoatActive(){return !!(rowBoatMode&&rowBoatMode.scene===scene&&(scene?.homestead&&current==='home'||scene?.lake&&current==='lake')&&player)}
 function boatDockPanel(){
  if(!nearRowDock()||architectActive())return;
  let n=WATER_BOATS.filter(d=>save.home.decor.includes(d.id)).length;
@@ -105,6 +105,7 @@ function boatFit(d,x,y,angle){
 }
 function boatHullSamples(d,x,y,a){let n=Math.max(0,d.length*.5-d.width*.5),dx=Math.cos(a)*n,dy=Math.sin(a)*n;return [[x,y],[x+dx,y+dy],[x-dx,y-dy]]}
 function boatTravelFit(d,x,y,a){
+ if(scene?.lake)return lakeBoatFit(d,x,y,a);
  if(!boatFit(d,x,y,a))return false;
  let pts=boatHullSamples(d,x,y,a),dock=scene?.rowDock;
  if(dock&&pts.some(([x,y])=>rowDockDeck(scene,x,y,d.width*.5+1)))return false;
@@ -124,6 +125,7 @@ function rowBoatBoard(i){
 function rowBoatSafePosition(){let d=scene.rowDock;return {x:d.x,y:d.y}}
 function rowBoatReturn(quiet=false){
  if(!rowBoatMode)return false;
+ if(scene?.lake){if(!quiet){lakeUseHearthstone();return true}rowBoatMode=null;return true}
  if(rowBoatActive()){
   let p=rowBoatSafePosition();player.x=p.x;player.y=p.y;player.dir=2;if(pet){pet.x=p.x-17;pet.y=p.y+10}phase=0;clearWalkPad();keys={};attackHeld=false;
  }
@@ -132,10 +134,10 @@ function rowBoatReturn(quiet=false){
 function rowBoatTick(dt,dx,dy,mag){
  if(!rowBoatActive())return false;
  let m=rowBoatMode,d=WATER_BOATS[m.boat];m.rowing=false;phase=0;
- if(mag<.08)return true;
+ if(mag<.08)return true;if(cast){cast=null;notify('Hearthstone cancelled')};
  let target=Math.atan2(dy,dx),angleDiff=Math.atan2(Math.sin(target-m.angle),Math.cos(target-m.angle)),turn=clamp(angleDiff,-dt*7,dt*7),a=m.angle+turn;
  if(boatTravelFit(d,player.x,player.y,a))m.angle=a;
- let step=d.speed*Math.min(1,mag)*Math.min(.05,dt),x=player.x,y=player.y,vx=dx/mag*step,vy=dy/mag*step;
+ let step=d.speed*(scene.lake?1.95*(d.variant===1?1.08:d.variant===4?1.12:1):1)*Math.min(1,mag)*Math.min(.05,dt),x=player.x,y=player.y,vx=dx/mag*step,vy=dy/mag*step;
  // Slide along a bank instead of catching on it; direction and position
  // remain legal even when the joystick points perpendicular into a shore.
  if(boatTravelFit(d,x+vx,y+vy,m.angle)){player.x+=vx;player.y+=vy}
@@ -145,8 +147,8 @@ function rowBoatTick(dt,dx,dy,mag){
 function syncWaterfrontUI(){
  let active=rowBoatActive(),root=$('game');if(!root)return;root.classList.toggle('rowboat-mode',active);
  let panel=$('boatDockControls');if(panel)panel.hidden=!active;
- if(active){$('boatName').textContent=WATER_BOATS[rowBoatMode.boat].name;$('interact').querySelector('small').textContent='Moor';$('nearby').textContent='Row with movement • Return to dock anytime';$('depth').textContent='Rune-water · '+RARITIES[WATER_BOATS[rowBoatMode.boat].rarity][0]+' vessel'}
- else if(nearRowDock()&&!architectActive())$('nearby').textContent='Interact • Rune-water dock';
+ if(active){$('boatName').textContent=WATER_BOATS[rowBoatMode.boat].name;$('interact').querySelector('small').textContent='Moor';$('nearby').textContent='Row with movement • Return to dock anytime';$('depth').textContent=scene.lake?lakeDepthLabel():'Rune-water · '+RARITIES[WATER_BOATS[rowBoatMode.boat].rarity][0]+' vessel'}
+ else if(nearRowDock()&&!architectActive())$('nearby').textContent='Interact • Rune-water dock';lakeBoatPrompt();
 }
 function waterfrontHearthSummary(){
  let n=WATER_LILIES.filter(d=>save.home.decor.includes(d.id)).length,b=WATER_BOATS.filter(d=>save.home.decor.includes(d.id)).length;
