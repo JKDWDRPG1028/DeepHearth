@@ -1,4 +1,10 @@
-# Deephearth v1.45.1 — Venom Strike
+# Deephearth v1.45.2 — Clear Scout
+
+## v1.45.2 — Clear Scout
+- Scouting controls (Stand, Recall, Mark) now occupy the unused bottom-right combat-control area above the navigation bar, with a compact countdown directly below. The rest-only controls remain in their original right-side location.
+- The large enemy/trap information panel and travel-distance readout are removed. Enemy names are omitted from scout marking and detection notices. On-floor colored traps, marking, wall-clipped vision cones, the 45-second timer, scout distance and recall behavior remain unchanged.
+- All ten focused scout checks and fourteen counterstrike/venom regression checks passed. No live iPhone rendering test was performed.
+- Export a JSON backup before installing the cumulative v1.34–1.45.2 update-only archive at the repository root; the complete build is also supplied.
 
 ## v1.45.1 — Venom Strike
 - Dash knife poison deals exactly 6% of the struck enemy’s maximum health each second for four seconds, for up to 24% of maximum health per full application (including elites and vulnerable bosses). The poison no longer scales with class damage or enemy resistance. Direct knife impact damage, valid targeting, protection from ward stones, projectile collision, separate pet venom, charge costs, and refresh-not-stack behavior are unchanged.

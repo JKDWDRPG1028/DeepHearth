@@ -288,8 +288,8 @@ html, body, #game, #game * {
 #restDock .rest-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
 #restDock button{border:1px solid #a98e62;background:linear-gradient(#3e342b,#201e24);color:#f4dfba;border-radius:7px;padding:7px 11px;min-height:32px;font-size:12px;touch-action:none}
 #restDock button:disabled{opacity:.42}
-#restStatus:not(:empty),#scoutInfo:not(:empty){padding:5px 7px;background:#171b22dc;border-right:2px solid #bb9b61;border-radius:3px;margin:4px 0}
-#restDock.is-scouting #restStatus{border-color:#8de8ff;color:#9ae4ef}
+#restStatus:not(:empty){padding:5px 7px;background:#171b22dc;border-right:2px solid #bb9b61;border-radius:3px;margin:4px 0}
+
 #controls.scouting .actions,#controls.scouting .utility-dock,#hearth.scout-disabled{visibility:hidden;pointer-events:none}
 #restDock.is-scouting~#nearby{display:none}
 @media(max-width:750px) and (min-height:501px){#restDock{top:max(235px,calc(env(safe-area-inset-top) + 220px));max-width:166px}}
@@ -373,3 +373,12 @@ html, body, #game, #game * {
  #controls.melee-layout .actions #survival{left:0;bottom:119px;width:48px;height:48px}
 }
 .actions #block.reaction-ready,.actions #dodge.reaction-ready{border-color:#fff0b8;box-shadow:0 0 0 2px #f6ca87,0 0 12px #ffd58da0,inset 0 0 0 2px #29241f}
+
+/* Clear scouting view: use the vacant attack-wheel area at bottom right.
+   The rest-only dock remains below the minimap; no overlay in the dungeon view. */
+#restDock.is-scouting{top:auto;left:auto;right:max(10px,env(safe-area-inset-right));bottom:calc(57px + env(safe-area-inset-bottom));width:min(187px,calc(100% - 136px));max-width:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#restDock.is-scouting .rest-actions{flex-wrap:wrap;justify-content:flex-end;gap:5px;pointer-events:auto}
+#restDock.is-scouting .rest-actions:last-child{display:none}
+#restDock.is-scouting button{min-height:36px;padding:7px 9px;white-space:nowrap}
+#restDock.is-scouting #restStatus{margin:0;padding:3px 8px;border:1px solid #607c8190;border-radius:4px;background:#121c23bb;color:#9ae4ef;font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+@media(max-height:500px) and (orientation:landscape){#restDock.is-scouting{bottom:calc(53px + env(safe-area-inset-bottom));right:max(13px,env(safe-area-inset-right));width:187px}}

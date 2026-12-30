@@ -131,7 +131,7 @@ function checkScoutDetection(){
  if(!scouting||!pet||scouting.scene!==scene)return false;
  let e=scene.enemies.find(e=>scoutConeHits(e,pet));
  if(!e)return false;
- recallScout('Spotted! '+arenaEnemyDef(e).name+' detected your companion.');return true
+ recallScout('Spotted! Companion recalled.');return true
 }
 function drawScoutCones(c,s){
  if(!scouting||!pet)return;
@@ -160,7 +160,7 @@ function scoutWalk(x,y){return [[0,0],[-4,0],[4,0],[0,4],[0,-4],[-3,-3],[3,3],[-
 function toggleScout(){
  if(scouting){recallScout();return}
  if(!resting||!expeditionMain()||paused||inCombatSafe()||!pet||!petDefinition().fly){notify('Rest with a flying companion to scout');return}
- scouting={left:SCOUT_DURATION,scene,scan:0,observed:[],gazes:new Map()};for(let e of scene.enemies)if(scoutConeCandidate(e))scoutGaze(e);resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('Scouting • Red detects · Amber signals a turn',2);syncRestUI();
+ scouting={left:SCOUT_DURATION,scene,scan:0,observed:[],gazes:new Map()};for(let e of scene.enemies)if(scoutConeCandidate(e))scoutGaze(e);resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('',0);syncRestUI();
 }
 function expeditionAction(){if(scouting)return false;if(resting)endRest();return true}
 function scoutingView(){return scouting&&pet?pet:player}
@@ -174,7 +174,7 @@ function markScout(){
  if(!scouting)return;let target=scouting.observed[0];if(!target){notify('No visible enemy to mark');return}
  if(target.scoutMarked){target.scoutMarked=false;notify('Threat marker removed');return}
  let list=scene.enemies.filter(e=>!e.dead&&e.scoutMarked);if(list.length>=3){notify('Three threats marked • unmark one first');return}
- target.scoutMarked=true;notify('Threat marked: '+(target.wardStone?'Protective stone':arenaEnemyDef(target).name));
+ target.scoutMarked=true;notify('Threat marked');
 }
 function tickRestScout(dt,dx,dy,mag,st){
  if(!resting)return false;
@@ -207,11 +207,11 @@ function syncRestUI(){
  $('scoutToggle').textContent=scouting?'Recall':'Scout';
  $('scoutMark').hidden=!scouting;
  for(let id of ['meal','broth','bandage']){let b=$('rest-'+id);b.hidden=!resting||!!scouting||!save.home?.provisions?.[id];}
- $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player)/32)+'/'+Math.round(scoutingProfile()[0]/32)+' tiles':shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
- let e=scouting?.observed[0],trap=scouting&&scene.props.filter(p=>p.scouted&&!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<scoutingProfile()[1]&&scoutLOS(pet,p)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];
- let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Red detects • amber predicts turns. Rooms are not mapped.':'';
- if(trap)intel+=' • '+(trap.type==='guildTrap'?'Explosive trap':TACTICAL_TYPES[trap.kind].name);
- $('scoutInfo').textContent=intel;$('nearby').classList.toggle('scout-disabled',!!scouting);
+ // Keep only the compact countdown visible while scouting. Observation data
+ // stays internal so trap colors, threat markers, and detection still work.
+ let status=scouting?'Scout · '+Math.ceil(scouting.left)+'s':shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering':'';
+ if($('restStatus').textContent!==status)$('restStatus').textContent=status;
+ $('nearby').classList.toggle('scout-disabled',!!scouting);
  $('controls').classList.toggle('scouting',!!scouting);$('hearth').classList.toggle('scout-disabled',!!scouting);
 }
 function inCombatSafe(){return !!player&&!!scene&&(inCombat()||(!guildStealth()&&scene.enemies.some(e=>!e.dead&&!(e.lakeElite&&scene.lake&&lakeEliteDockSafe())&&(e.aggro&&dist(e,player)<260||dist(e,player)<220&&lineClear(e,player)))))}
