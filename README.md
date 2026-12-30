@@ -1,4 +1,9 @@
-# Deephearth v1.45 — Counterstrike
+# Deephearth v1.45.1 — Venom Strike
+
+## v1.45.1 — Venom Strike
+- Dash knife poison deals exactly 6% of the struck enemy’s maximum health each second for four seconds, for up to 24% of maximum health per full application (including elites and vulnerable bosses). The poison no longer scales with class damage or enemy resistance. Direct knife impact damage, valid targeting, protection from ward stones, projectile collision, separate pet venom, charge costs, and refresh-not-stack behavior are unchanged.
+- The dash tooltip describes the new venom. No other balance or save schema changes. All 14 automated counterstrike/venom checks passed, including exact 6% ticks across classes, defenses and enemy tiers. No live iPhone play-test.
+- Export a JSON backup before installing the cumulative v1.34–1.45.1 update-only archive at the repository root; the complete build is also supplied.
 
 ## v1.45 — Counterstrike
 - Ordinary enemy attack recovery is 0.80x the pre-v1.43 baseline instead of 0.65x (about 23% longer recovery intervals); ordinary basic melee wind-up increases from 0.28 to 0.32 seconds. Normal damage, boss and special encounter pacing are unchanged.

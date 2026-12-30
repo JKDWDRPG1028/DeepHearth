@@ -61,14 +61,14 @@ function launchBolt(origin,aim,speed,range,damage,color,enemy=false,critical=fal
 // A single automatically aimed projectile per paid dodge. Wall collision uses
 // normal bolt physics. Poison is separate from pet venom, refreshes, never stacks.
 let dashVenom=new WeakMap();
-const DASH_KNIFE_RANGE=144,DASH_VENOM_DURATION=4;
+const DASH_KNIFE_RANGE=144,DASH_VENOM_DURATION=4,DASH_VENOM_FRACTION=.06;
 function throwDashKnife(){
  if(!combatLocation()||paused||livingBrawl()||scene.living||rowBoatActive()||guildStealth())return;
  const e=scene.enemies.filter(e=>!e.dead&&!e.wardStone&&!warded(e)&&dist(e,player)<=DASH_KNIFE_RANGE&&lineClear(player,e)).sort((a,b)=>Number(!!b.intent?.reaction)-Number(!!a.intent?.reaction)||dist(a,player)-dist(b,player))[0];
  if(!e)return;
  let st=stat(),power=st.damage,aim=aimAtEnemy(e,direction(player.dir));
  launchBolt(player,aim,365,DASH_KNIFE_RANGE+8,power*.12,'#b5dc75',false,false,'physical',player.level);
- let bolt=shots.at(-1);bolt.dashKnife=true;bolt.venom=power*.09;
+ let bolt=shots.at(-1);bolt.dashKnife=true;
 }
 function hitDashKnife(e,bolt){
  if(!e||e.dead)return;
@@ -76,8 +76,9 @@ function hitDashKnife(e,bolt){
  if(wardHit(e))return;
  damageEnemy(e,outgoingMitigation(e,bolt.dmg,'physical',stat().armorPen),'#cbdc94');
  if(e.dead)return;
- let damage=outgoingMitigation(e,bolt.venom,'poison',0),old=dashVenom.get(e);
- dashVenom.set(e,{left:DASH_VENOM_DURATION,tick:old?.tick??1,damage:Math.max(old?.damage||0,damage)});
+ // Venom is a fixed percentage of the target's maximum HP, not attack power or current HP.
+ let damage=e.max*DASH_VENOM_FRACTION,old=dashVenom.get(e);
+ dashVenom.set(e,{left:DASH_VENOM_DURATION,tick:old?.tick??1,damage});
  addFloat(e.x,e.y-40,'Poisoned','#a7de72')
 }
 function tickDashVenom(dt){
