@@ -218,19 +218,36 @@ function landLakeFish(f,random=Math.random){
  let d=lakeRollFish(f.spot,random);if(!d||!addMat(d.id,d.grade))return false;let recipe=null;if(random()<(f.spot.habitat==='ruins'?.12:.065)){let list=FISH_SPECIES.filter(q=>!fishRecipeKnown(q.id));if(d.lakeOnly&&!fishRecipeKnown(d.id)&&random()<.65)recipe=d;else if(list.length)recipe=list[Math.min(list.length-1,Math.floor(random()*list.length))];if(recipe)learnFishRecipe(recipe.id,false)}
  log('Caught '+matLabel(d.id,d.grade));notify('Caught '+matLabel(d.id,d.grade)+(recipe?'\nRecipe learned: '+recipe.dish:''),4);return true
 }
-function lakeBoatPrompt(){
- let action=$('lakeBoatAction'),tip=$('boatHint'),ret=$('boatReturn');if(!action)return;
- action.hidden=true;ret.textContent='Return to dock';tip.textContent='Steer with the movement pad';
- if(!rowBoatActive())return;
- if(scene.homestead){if(hearthLakeGateNear()){action.hidden=false;action.textContent='Enter lake';tip.textContent='Southern passage · Lake of the Forgotten'}else tip.textContent='Row south to discover the lake';return}
- if(!scene.lake)return;ret.textContent=cast?'Cancel Hearthstone':'Hearthstone';action.hidden=false;
- if(fishing){action.textContent=fishing.stage==='bite'?'REEL NOW!':'Reel';tip.textContent=fishing.stage==='bite'?'BITE! Tap REEL now!':fishing.stage==='casting'?'Casting…':'Watch the bobber and wait for the splash';action.classList.toggle('fishing-bite',fishing.stage==='bite');return}
- action.classList.remove('fishing-bite');
- if(lakeNorthGateNear()){action.textContent='Return to stream';tip.textContent='Northern passage to the Hearth';return}
- let d=lakeDockNearby();if(d){action.textContent='Dock & explore';tip.textContent=d.name;return}
- let p=lakeFishingNearby();if(p){action.textContent=lakeCharges(p)?'Cast line':'Depleted';tip.textContent=p.name+' · '+lakeCharges(p)+' casts · '+player.bait+' bait'+(lakeWait(p)?' · '+formatWait(lakeWait(p)):'');return}
- action.hidden=true;tip.textContent='Find a marked shoal or island dock';
+function setBoatButton(button,icon,label,description,visible=true,disabled=false){
+ button.hidden=!visible;button.disabled=disabled;
+ button.querySelector('span').textContent=icon;button.querySelector('small').textContent=label;
+ button.setAttribute('aria-label',description);button.title=description;
 }
+function lakeBoatPrompt(){
+ let action=$('lakeBoatAction'),tip=$('boatHint'),ret=$('boatReturn');if(!action||!tip||!ret)return;
+ let active=rowBoatActive(),bite=!!(active&&fishing?.stage==='bite');
+ tip.hidden=!active;tip.classList.toggle('fishing-bite',bite);action.classList.toggle('fishing-bite',bite);
+ let context={icon:'⇥',label:'Explore',description:'Explore',visible:false,disabled:false};
+ let returning={icon:'⚓',label:'Return',description:'Return to dock'};
+ let hint='';
+ if(active&&scene.homestead){
+  if(hearthLakeGateNear()){context={icon:'⇥',label:'Lake',description:'Enter the Lake of the Forgotten',visible:true};hint='Southern passage'}
+  else hint='Row south to reach the lake';
+ }else if(active&&scene.lake){
+  returning={icon:'ᛟ',label:cast?'Cancel':'Hearthstone',description:cast?'Cancel Hearthstone cast':'Cast Hearthstone'};
+  if(cast)hint='Hearthstone casting…';
+  else if(fishing){context={icon:'🎣',label:bite?'Reel!':'Reel',description:bite?'REEL NOW!':'Reel fishing line',visible:true};hint=bite?'BITE! Reel now!':fishing.stage==='casting'?'Casting…':'Watch the bobber'}
+  else if(lakeNorthGateNear()){context={icon:'⇤',label:'Stream',description:'Return to the Rune-water stream',visible:true};hint='Northern passage'}
+  else {let dock=lakeDockNearby(),p=lakeFishingNearby();
+   if(dock){context={icon:'⚓',label:'Land',description:'Dock and explore '+dock.name,visible:true};hint=dock.name}
+   else if(p){let n=lakeCharges(p);context={icon:'🎣',label:n?'Cast':'Empty',description:n?'Cast fishing line at '+p.name:p.name+' depleted',visible:true,disabled:!n};hint=p.name+' · '+n+' casts · '+player.bait+' bait'+(lakeWait(p)?' · '+formatWait(lakeWait(p)):'')}
+   else hint='Find a shoal or island dock';
+  }
+ }
+ setBoatButton(ret,returning.icon,returning.label,returning.description,active);
+ setBoatButton(action,context.icon,context.label,context.description,context.visible,!!context.disabled);tip.textContent=hint;
+}
+
 function lakePrompt(p){if(!p)return '';return p.type==='lakeDock'?(lakeRecord().dock===p.id?'Board your boat':'Boat is moored at another dock'):(lakeWait(p)?'Ready in '+formatWait(lakeWait(p)):p.type==='lakeOre'?'Mine lake ore':'Gather wild herbs')}
 function lakeOutline(c,inset=0){
  // Intersect the actual shifted shoreline curves; avoid mismatched corners.

@@ -147,7 +147,7 @@ function rowBoatTick(dt,dx,dy,mag){
 function syncWaterfrontUI(){
  let active=rowBoatActive(),root=$('game');if(!root)return;root.classList.toggle('rowboat-mode',active);
  let panel=$('boatDockControls');if(panel)panel.hidden=!active;
- if(active){$('boatName').textContent=WATER_BOATS[rowBoatMode.boat].name;$('interact').querySelector('small').textContent='Moor';$('nearby').textContent='Row with movement • Return to dock anytime';$('depth').textContent=scene.lake?lakeDepthLabel():'Rune-water · '+RARITIES[WATER_BOATS[rowBoatMode.boat].rarity][0]+' vessel'}
+ if(active){let d=WATER_BOATS[rowBoatMode.boat];$('depth').textContent=d.name+' · '+RARITIES[d.rarity][0];$('interact').querySelector('small').textContent='Moor';$('nearby').textContent=''}
  else if(nearRowDock()&&!architectActive())$('nearby').textContent='Interact • Rune-water dock';lakeBoatPrompt();
 }
 function waterfrontHearthSummary(){

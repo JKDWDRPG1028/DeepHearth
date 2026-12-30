@@ -1,4 +1,11 @@
-# Deephearth v1.44 — Watchers of the Deep
+# Deephearth v1.44.1 — Clear Water
+
+## v1.44.1 — Clear Water
+- Removed the wide floating boating banner. The vessel name and rarity now use the existing small minimap caption. Short context hints appear under the minimap instead of across the play area.
+- Compact circular Return/Hearthstone and context controls sit at the lower right, clear of the movement pad. The second button appears only near a passage, fishing shoal or dock, and while fishing. The Reel button and hint glow gold during a bite. Depleted shoals display a disabled action; the return control remains available. Controls are hidden on land and while a modal is open.
+- Portrait uses stacked buttons; short landscape screens use a side-by-side arrangement, with safe-area offsets. No game balance, save schema, fishing or boat navigation changes.
+- Nine automated state checks passed for the compact boat UI, including entering/exiting the lake, casting, reeling, depleted shoals, docking, and Hearthstone cancellation. Existing lake, afloat/docked save and on-foot combat checks passed. No live rendered iPhone browser check was available.
+- Export your JSON backup before updating. The cumulative update-only archive covers v1.34–1.44.1 and overwrites matching files at the repository root. The complete build is also supplied.
 
 ## v1.44 — Watchers of the Deep
 - Scouting now requires avoiding a visible, wall-clipped red 80-degree vision cone in front of every living enemy (224 world pixels, 250 for bosses). Any contact immediately recalls the pet to the still-resting hero, including moving into a cone or an enemy turning toward the pet. No cooldown or pet damage. The 45-second duration, flying-pet requirement, original distance, trap colors and threat marking remain.

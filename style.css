@@ -328,12 +328,22 @@ html, body, #game, #game * {
 .architect-mode .utility-dock{bottom:4px;right:15px;flex-direction:row}.architect-mode #hearth{display:none!important}
 
 /* Rune-water voyages: leave the walking pad usable, suppress combat controls. */
-#boatDockControls{position:absolute;z-index:12;left:12px;right:12px;bottom:calc(218px + env(safe-area-inset-bottom,0px));background:#14272dee;border:1px solid #b29a66;border-radius:10px;padding:9px;color:#f4e2b9;box-shadow:0 3px 12px #0007;pointer-events:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#boatDockControls strong,#boatDockControls small{display:block}#boatDockControls small{color:#c5d8d5;font-size:11px}#boatDockControls button{margin-left:auto;padding:7px 10px;min-height:42px}
-#boatDockControls[hidden],.modal-open #boatDockControls,.rowboat-mode .actions,.rowboat-mode #guildAction,.rowboat-mode #pocketAction,.rowboat-mode #restDock,.rowboat-mode #hearth,.rowboat-mode #interact,.rowboat-mode #nearby{display:none!important}
+/* Compact boating controls: no backdrop or banner across the game world. */
+#boatDockControls{position:absolute;z-index:12;right:max(12px,env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));display:grid;grid-template-columns:64px;grid-template-rows:56px 64px;gap:10px;justify-items:end;align-items:center;pointer-events:none}
+#boatDockControls .action{display:grid;align-content:center;justify-items:center;pointer-events:auto;margin:0;padding:2px;color:#f4e2b9}
+#boatDockControls .action small{max-width:none;overflow:visible;font:10px/1.05 system-ui;white-space:nowrap}
+#boatDockControls #boatReturn{grid-row:1;width:56px;height:56px;background:radial-gradient(circle at 35% 25%,#433b2ef0,#162028e5 80%)}
+#boatDockControls #boatReturn span{font-size:23px}
+#boatDockControls #boatReturn small{font-size:8.5px}
+#boatDockControls #lakeBoatAction{grid-row:2;width:64px;height:64px;background:radial-gradient(circle at 35% 25%,#3a6560ed,#182b33eb 80%);border-color:#b2b58c}
+#boatDockControls #lakeBoatAction.fishing-bite{background:radial-gradient(circle at 35% 25%,#b38a3b,#65421f);border-color:#fff4b4;box-shadow:0 0 15px #fce99cbb}
+#boatDockControls[hidden],#boatDockControls [hidden],#boatHint[hidden],.modal-open #boatDockControls,.modal-open #boatHint,.rowboat-mode .actions,.rowboat-mode #guildAction,.rowboat-mode #pocketAction,.rowboat-mode #restDock,.rowboat-mode #hearth,.rowboat-mode #interact,.rowboat-mode #nearby{display:none!important}
+#boatHint{max-width:159px;color:#dfd6b9;text-align:right;font:11px/1.28 system-ui;text-shadow:0 1px 3px #000,0 1px 5px #000;overflow-wrap:anywhere;white-space:normal}
+.rowboat-mode #depth{max-width:185px;text-align:right;line-height:1.2;color:#e4d6b6;text-shadow:0 1px 3px #000,0 1px 5px #000}
+.rowboat-mode #boatHint.fishing-bite{color:#ffe08b;font-weight:700}
+@media(max-width:550px){#boatDockControls{bottom:calc(55px + env(safe-area-inset-bottom));grid-template-columns:62px;grid-template-rows:54px 62px;gap:8px}#boatDockControls #boatReturn{width:54px;height:54px}#boatDockControls #lakeBoatAction{width:62px;height:62px}#boatHint{max-width:146px;font-size:10px}}
+@media(max-height:500px) and (orientation:landscape){#boatDockControls{bottom:calc(52px + env(safe-area-inset-bottom));grid-template-columns:54px 60px;grid-template-rows:60px;gap:9px}#boatDockControls #boatReturn{grid-row:1;grid-column:1;width:54px;height:54px}#boatDockControls #lakeBoatAction{grid-row:1;grid-column:2;width:60px;height:60px}#boatHint{max-width:135px;font-size:10px}}
 .boat-row{display:flex;align-items:center;gap:9px}.boat-row canvas{image-rendering:pixelated;width:82px;height:48px;flex:0 0 82px;background:#1c3135;border:1px solid #746846;border-radius:5px}.boat-row div{flex:1;min-width:0}.boat-row strong,.boat-row small{display:block}.boat-row button{min-height:40px}
-
-#boatDockControls #lakeBoatAction[hidden]{display:none}#boatDockControls #lakeBoatAction{background:#275b58;border-color:#9aba9a;color:#fff3cf;margin-left:auto}#boatDockControls #lakeBoatAction.fishing-bite{background:#a27226;border-color:#fff4b4;box-shadow:0 0 16px #fce99caa}#boatDockControls:has(#lakeBoatAction:not([hidden])) #boatReturn{margin-left:0}#boatDockControls #boatHint{flex:1;min-width:100px}#boatDockControls #boatName{flex-basis:100%}
 
 /* Fate's Table — compact, reachable mobile wager interface. */
 #restDock{text-align:right}
