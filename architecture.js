@@ -1,4 +1,16 @@
 "use strict";
+// Upgrade stale architecture markup before the game binds its action handlers.
+function ensureArchitectHUD(){
+ const old=document.getElementById('architectDock');
+ if(old){
+  if(!document.getElementById('architectToolbelt'))old.outerHTML="<aside id=\"architectToolbelt\" aria-label=\"Architecture controls\" hidden><button id=\"archCycle\" class=\"action\" aria-label=\"Next furnishing\" title=\"Next furnishing\" hidden><span aria-hidden=\"true\">\u21c4</span><small>Next</small></button><button id=\"archRotate\" class=\"action\" aria-label=\"Rotate furnishing\" title=\"Rotate furnishing\" hidden><span aria-hidden=\"true\">\u21bb</span><small>Rotate</small></button><button id=\"archSurface\" class=\"action\" aria-label=\"Place on floor\" title=\"Place on floor\" hidden><span aria-hidden=\"true\">\u25a4</span><small id=\"archSurfaceLabel\">Floor</small></button><button id=\"archCancel\" class=\"action\" aria-label=\"Cancel move\" title=\"Cancel move\" hidden><span aria-hidden=\"true\">\u00d7</span><small>Cancel</small></button><button id=\"archDone\" class=\"action\" aria-label=\"Exit architecture mode\" title=\"Exit architecture mode\"><span aria-hidden=\"true\">\u2713</span><small>Done</small></button></aside>";
+  else old.remove();
+ }
+ const map=document.getElementById('mapwrap');
+ if(map&&!document.getElementById('architectInfo'))map.insertAdjacentHTML('beforeend',"<div id=\"architectInfo\" hidden><strong id=\"architectStatus\"></strong><small id=\"architectHint\"></small></div>");
+}
+ensureArchitectHUD();
+
 // All identifiers append to the original catalogue; existing discoveries keep their IDs.
 const ARCHITECT={id:'architect',name:'Eirik Stonewright',job:'Architect',desc:'Reshape the Hearth with earned furnishings.'};
 CRAFTSMEN.push(ARCHITECT);
@@ -118,7 +130,7 @@ function archAccessOK(s,p){
  return targets.every(q=>!reached(before,q)||reached(after,q))
 }
 function syncArchitectUI(){
- let active=architectActive(),dock=$('architectDock'),info=$('architectInfo');if(!dock)return;dock.hidden=!active;info.hidden=!active;$('game').classList.toggle('architect-mode',active);let interact=$('interact'),label=active?(architectMode.held?'Place':'Grab'):'Interact';interact.querySelector('small').textContent=label;interact.setAttribute('aria-label',label);if(!active)return;
+ let active=architectActive(),dock=$('architectToolbelt'),info=$('architectInfo');if(!dock)return;dock.hidden=!active;if(info)info.hidden=!active;$('game').classList.toggle('architect-mode',active);let interact=$('interact'),label=active?(architectMode.held?'Place':'Grab'):'Interact';interact.querySelector('small').textContent=label;interact.setAttribute('aria-label',label);if(!active)return;
  let m=architectMode,list=m.held?[]:architectCandidates(),p=m.held||list.length&&list[(m.index||0)%list.length];
  $('architectStatus').textContent=p?(m.held?'Carrying: ':'Grab: ')+architectName(p):'Architecture';$('archRotate').hidden=!m.held;$('archCancel').hidden=!m.held;$('archCycle').hidden=!!m.held||list.length<2;$('archSurface').hidden=!m.held?.archSmall;
  $('archSurfaceLabel').textContent=m.floor?'Table':'Floor';$('archSurface').setAttribute('aria-label',m.floor?'Use tabletop':'Place on floor');$('archSurface').title=m.floor?'Use tabletop':'Place on floor';

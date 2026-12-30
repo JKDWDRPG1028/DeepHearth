@@ -1434,3 +1434,7 @@ the existing single-player format.
   includes all files changed in v1.34–1.40. Extract and overwrite the matching
   GitHub files, including the new architecture.js, and refresh. Existing browser
   progress is compatible; export a JSON backup before updating.
+
+
+### v1.47.3 — Architecture hotfix
+The old full-width architect dock is explicitly hidden, and its markup is migrated to the compact toolbelt if encountered. The pause menu reports the actual release. Upload all update files into the existing game directory; open play-v1473.html at the same origin if the previous page is cached. Export a JSON save first. The save key is unchanged. This release uses versioned URLs for the critical stylesheet and scripts; in future releases update both canonical and versioned files (or change the entry point references).
