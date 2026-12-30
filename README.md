@@ -1,4 +1,12 @@
-# Deephearth v1.43 — The Gilded Veil
+# Deephearth v1.44 — Watchers of the Deep
+
+## v1.44 — Watchers of the Deep
+- Scouting now requires avoiding a visible, wall-clipped red 80-degree vision cone in front of every living enemy (224 world pixels, 250 for bosses). Any contact immediately recalls the pet to the still-resting hero, including moving into a cone or an enemy turning toward the pet. No cooldown or pet damage. The 45-second duration, flying-pet requirement, original distance, trap colors and threat marking remain.
+- Pet exploration does not discover rooms on the minimap. Previously hero-discovered tiles remain; legacy scout-only map tiles are discarded. Trap and threat information can still be observed and marked in the scouting view.
+- Rune-water personal pond capacity increased from 100 to 200. All fish retain individual free-roaming motion, rarity colors, transfer and retrieval. Existing collections are unchanged.
+- Two or three powerful Legendary elite patrols roam a randomized selection of the five combat islands in each 12-hour rotation. The Lonely Isle remains peaceful. Each has a named, elemental form, a level 3–5 above the character, 2.45x health and 1.65x damage relative to its own tier-2 base at that level, a distinct gold label and a legal, multi-leg walking route. Modest extra XP/currency and 16% gear chance on defeat; 12-hour kill cooldown per island slot. No new dungeon guild or boss advancement. Re-enter the lake to see the current rotation; reloads cannot bypass a kill timer. Elites disengage near the hero's moored dock so they cannot indefinitely prevent leaving.
+- Every valid fishing cast that consumes bait and a fishing charge has an independent 2% chance to discover a Book of Skill. The bonus is learned automatically on that cast, independent of the normal fish result, and is permanently tracked in character statistics. Each gives +1% to a randomly selected applicable stat (+1 percentage point for chance/percentage stats); existing stat caps remain. Dungeon pools, Hearth garden ponds, and lake shoals use the same roll. Unpaid/invalid casts and reeling never roll again. The book does not occupy a pack square.
+- Export your JSON backup before updating. The update-only ZIP is cumulative from v1.33 (v1.34–1.44); extract at the root of the repository and overwrite matching files. The full ZIP is also provided. Automated script and canvas checks cover all new features and previous fishing, combat, scouting, lake, boat, and coin-room mechanics. No physical iPhone playtest.
 
 ## v1.43 — The Gilded Veil
 - Rest and flying-companion scouting controls are now on the right side of the screen, below the minimap. The existing scout distance and duration are unchanged.

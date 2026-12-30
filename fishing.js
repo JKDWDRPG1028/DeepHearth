@@ -2,6 +2,23 @@
 // One live cast at a time. Bait and the pool charge are committed at cast,
 // not at the catch, so leaving, reloading and cancelling cannot reroll them.
 let fishing=null,fishingFx=null;
+const FISHING_SKILL_BOOK_CHANCE=.02;
+// All valid, paid casts receive one independent roll. The bonus is learned
+// immediately, including on casts that later fail to hook a normal fish.
+function fishingSkillBook(p=player,random=Math.random){
+ if(!p||random()>=FISHING_SKILL_BOOK_CHANCE)return null;
+ let c=CLASSES.find(c=>c.id===p.classId);if(!c)return null;
+ let stats=statFor(c,p),caps={crit:65,spellCrit:65,hit:99,spellHit:99,dodgeChance:32,parry:30,blockChance:60,find:175,goldFind:300,fishFortune:100,petPower:250,petSpeed:100,cooldown:150,attack:150,resist:42,armorPen:75,lifeSteal:20,power3:75,speed:c.speed*1.48,dodge:112,...Object.fromEntries(RES_KEYS.map(k=>[k,60]))};
+ let pool=eligibleStats(c).filter(k=>!Object.hasOwn(caps,k)||stats[k]<caps[k]-.0001);
+ let key=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];if(!key)return null;
+ p.fishingSkills??={};p.fishingSkills[key]=(p.fishingSkills[key]||0)+1;
+ return key
+}
+function fishingBookLabel(key){return '+'+(PERCENT_STATS.has(key)?'1 pp':'1%')+' '+(STAT_NAMES[key]||key)}
+function fishingSkillHtml(p=player){
+ let entries=Object.entries(p.fishingSkills||{}),count=entries.reduce((n,[,v])=>n+v,0);
+ return '<section class="stat-group"><h3>Books of Skill · '+count+' learned</h3>'+(count?entries.map(([k,v])=>'<div class="stat-row"><span><strong>'+esc(STAT_NAMES[k]||k)+'</strong><small>Permanent fishing discovery</small></span><b>+'+v+(PERCENT_STATS.has(k)?' pp':'%')+'</b></div>').join(''):'<p>Every paid fishing cast has a 2% chance to uncover a permanent stat bonus.</p>')+'</section>'
+}
 function isFishingSpot(p){return !!p&&(p.type==='pool'||p.node==='pond'||p.type==='lakeFish')}
 function waterCastPosition(p){
  // Choose a submerged point near this pool/dock and within casting range.
@@ -33,8 +50,11 @@ function startFishing(p,now=Date.now()){
  player.bait--;player.stats.fish=(player.stats.fish||0)+1;
  trainProf('fishing');fishingFx=null;
  fishing={owner:player,scene,spot:p,outdoor,lake,bobber,anchor:{x:player.x,y:player.y},lastHit,stage:'casting',elapsed:0,castTime:.38,wait:2.6+Math.random()*5.2,hasBite:Math.random()<.86,biteWindow:fishingBiteWindow()};
+ let book=fishingSkillBook();
  face(player,bobber.x-player.x,bobber.y-player.y);persist();
- notify('Line cast — watch the bobber',2.2);updateFishingUI();return true
+ if(book){let msg='BOOK OF SKILL FOUND! '+fishingBookLabel(book);log(msg);burst(player.x,player.y-12,'#eed08c',16);notify(msg,4)}
+ else notify('Line cast — watch the bobber',2.2);
+ updateFishingUI();return true
 }
 function cancelFishing(message='The line was lost. Bait consumed.'){
  if(!fishing)return false;fishing=null;updateFishingUI();if(message)notify(message,2.4);return true

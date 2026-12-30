@@ -1,8 +1,9 @@
 "use strict";
 // Rest and reconnaissance are deliberately transient. Only actually observed
-// terrain, threat markers and trap discoveries persist with a dungeon floor.
+// threat markers and trap discoveries persist with a dungeon floor; only the hero maps terrain.
 // 48–56 tiles from the resting hero, versus 12–16 in earlier builds.
 // Even the slowest flyer can reach two chamber centers on the deepest maps.
+const SCOUT_CONE_RANGE=224, SCOUT_CONE_BOSS_RANGE=250, SCOUT_CONE_HALF=Math.PI*40/180;
 const SCOUT_DURATION=45, SCOUT_SPEED_FACTOR=1.28, SCOUT_PROFILES={raven:[1664,304],drake:[1536,256],hawk:[1792,288],bat:[1600,320],owl:[1664,336]};
 const TACTICAL_TYPES={
  fire:{name:'Firechain Sentinel',color:'#ff6952',sense:94,radius:66},
@@ -12,7 +13,7 @@ const TACTICAL_TYPES={
 };
 let resting=false,scouting=null,tacticalScene=null,tacticalStates=new Map(),trapDarts=[],shadowHold=0,shadowGrace=0;
 function addTacticalTraps(s,packed){
- s.scoutSeen=new Set((packed?.scoutSeen||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<s.W*s.H));
+ s.scoutSeen=new Set(); // Legacy scout-only tiles are deliberately not carried forward.
  s.tacticalGenerated=true;
  if(packed?.tacticalGenerated||s.props.some(p=>p.type==='tacticalTrap'))return;
  let random=rng((s.seed^0x684b9abc^s.floor*719)>>>0),choices=[];
@@ -71,21 +72,48 @@ function scoutLOS(a,b){
  for(let i=0;i<=n;i++){let t=tile(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n);if(t!==1&&t!==3)return false}
  return true;
 }
+// Detection uses the same cardinal direction rendered by the enemy sprite.
+// Rays terminate at rock; wall occlusion is identical for detection and graphics.
+function scoutConeRange(e){return ENEMIES[e.type]?.tier===3?SCOUT_CONE_BOSS_RANGE:SCOUT_CONE_RANGE}
+function scoutConeCandidate(e){return !e.dead&&!e.wardStone&&e.hp>0}
+function scoutConeHits(e,p){
+ if(!scoutConeCandidate(e))return false;
+ let dx=p.x-e.x,dy=p.y-e.y,r=Math.hypot(dx,dy);
+ if(r>scoutConeRange(e))return false;
+ let d=direction(e.dir);
+ return (r<.001||dx*d.x+dy*d.y>=r*Math.cos(SCOUT_CONE_HALF)-1e-8)&&scoutLOS(e,p);
+}
+function checkScoutDetection(){
+ if(!scouting||!pet||scouting.scene!==scene)return false;
+ let e=scene.enemies.find(e=>scoutConeHits(e,pet));
+ if(!e)return false;
+ recallScout('Spotted! '+arenaEnemyDef(e).name+' detected your companion.');return true
+}
+function drawScoutCones(c,s){
+ if(!scouting||!pet)return;
+ let vision=scoutingProfile()[1];
+ for(let e of s.enemies){
+  if(!scoutConeCandidate(e)||dist(e,pet)>vision||!scoutLOS(pet,e))continue;
+  let d=direction(e.dir),angle=Math.atan2(d.y,d.x),length=scoutConeRange(e);
+  c.save();c.beginPath();c.moveTo(e.x,e.y);
+  for(let i=0;i<=40;i++){let a=angle-SCOUT_CONE_HALF+2*SCOUT_CONE_HALF*i/40,dx=Math.cos(a),dy=Math.sin(a),r=0;
+   for(let l=3;l<=length;l+=3){let t=tile(e.x+dx*l,e.y+dy*l);if(t!==1&&t!==3)break;r=l}
+   c.lineTo(e.x+dx*r,e.y+dy*r)
+  }
+  c.closePath();c.fillStyle='rgba(228,78,62,.21)';c.fill();c.strokeStyle='rgba(255,132,105,.72)';c.lineWidth=.85;c.stroke();c.restore()
+ }
+}
 function scoutWalk(x,y){return [[0,0],[-4,0],[4,0],[0,4],[0,-4],[-3,-3],[3,3],[-3,3],[3,-3]].every(([dx,dy])=>[1,3].includes(tile(x+dx,y+dy)))}
 function toggleScout(){
  if(scouting){recallScout();return}
  if(!resting||!expeditionMain()||paused||inCombatSafe()||!pet||!petDefinition().fly){notify('Rest with a flying companion to scout');return}
- scouting={left:SCOUT_DURATION,scene,scan:0,observed:[]};resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;scanScout();notify('Scouting • 45 seconds',2);syncRestUI();
+ scouting={left:SCOUT_DURATION,scene,scan:0,observed:[]};resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('Scouting • 45 seconds · Avoid enemy vision',2);syncRestUI();
 }
 function expeditionAction(){if(scouting)return false;if(resting)endRest();return true}
 function scoutingView(){return scouting&&pet?pet:player}
 function scanScout(){
  if(!scouting||!pet||scouting.scene!==scene)return;
- let [range,vision]=scoutingProfile(),s=scene,tx=Math.floor(pet.x/32),ty=Math.floor(pet.y/32),r=Math.ceil(vision/32);s.scoutSeen??=new Set();
- for(let y=Math.max(1,ty-r);y<Math.min(s.H-1,ty+r+1);y++)for(let x=Math.max(1,tx-r);x<Math.min(s.W-1,tx+r+1);x++){
-  let i=y*s.W+x,p={x:x*32+16,y:y*32+16};if(![1,3].includes(s.map[i])||dist(p,pet)>vision||!scoutLOS(pet,p))continue;s.scoutSeen.add(i);
-  for(let d of [-1,1,-s.W,s.W])if(s.map[i+d]===2)s.scoutSeen.add(i+d);
- }
+ let [,vision]=scoutingProfile(),s=scene;
  for(let p of s.props)if(!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<=vision&&scoutLOS(pet,p))p.scouted=true;
  scouting.observed=s.enemies.filter(e=>!e.dead&&dist(e,pet)<vision&&scoutLOS(pet,e)).sort((a,b)=>dist(a,pet)-dist(b,pet));
 }
@@ -104,10 +132,12 @@ function tickRestScout(dt,dx,dy,mag,st){
  player.energy=Math.min(st.maxEnergy,player.energy+st.maxEnergy*.035*fed*dt);
  player.mana=Math.min(st.mana,(player.mana||0)+st.mana*.025*fed*dt);
  if(!scouting)return true;
+ if(checkScoutDetection())return true;
  scouting.left-=dt;if(scouting.left<=.000001){recallScout('Scouting complete');return true}
  let [range]=scoutingProfile();
  if(mag>.08){let step=petDefinition().speed*SCOUT_SPEED_FACTOR*Math.min(1,mag)*dt,x=dx/mag*step,y=dy/mag*step,oldX=pet.x,oldY=pet.y;
-  for(let [mx,my] of [[x,0],[0,y]]){let nx=pet.x+mx,ny=pet.y+my;if(scoutWalk(nx,ny)&&Math.hypot(nx-player.x,ny-player.y)<=range){pet.x=nx;pet.y=ny}}
+  let n=Math.max(1,Math.ceil(Math.hypot(x,y)/3));
+  for(let i=0;i<n;i++)for(let [mx,my] of [[x/n,0],[0,y/n]]){let nx=pet.x+mx,ny=pet.y+my;if(scoutWalk(nx,ny)&&Math.hypot(nx-player.x,ny-player.y)<=range){pet.x=nx;pet.y=ny;if(checkScoutDetection())return true}}
   faceMotion(pet,dx,dy);if(Math.abs(dx)>.1)pet.side=dx<0?-1:1;pet.moving=dist(pet,{x:oldX,y:oldY})>.01;
  }else pet.moving=false;
  tickPetVisual(pet,dt);pet.phase=(pet.phase||0)+dt*5.8;
@@ -126,12 +156,12 @@ function syncRestUI(){
  for(let id of ['meal','broth','bandage']){let b=$('rest-'+id);b.hidden=!resting||!!scouting||!save.home?.provisions?.[id];}
  $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player)/32)+'/'+Math.round(scoutingProfile()[0]/32)+' tiles':shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
  let e=scouting?.observed[0],trap=scouting&&scene.props.filter(p=>p.scouted&&!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<scoutingProfile()[1]&&scoutLOS(pet,p)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];
- let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Explore to identify threats.':'';
+ let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Avoid the red vision cones. Rooms are not mapped.':'';
  if(trap)intel+=' • '+(trap.type==='guildTrap'?'Explosive trap':TACTICAL_TYPES[trap.kind].name);
  $('scoutInfo').textContent=intel;$('nearby').classList.toggle('scout-disabled',!!scouting);
  $('controls').classList.toggle('scouting',!!scouting);$('hearth').classList.toggle('scout-disabled',!!scouting);
 }
-function inCombatSafe(){return !!player&&!!scene&&(inCombat()||(!guildStealth()&&scene.enemies.some(e=>!e.dead&&(e.aggro&&dist(e,player)<260||dist(e,player)<220&&lineClear(e,player)))))}
+function inCombatSafe(){return !!player&&!!scene&&(inCombat()||(!guildStealth()&&scene.enemies.some(e=>!e.dead&&!(e.lakeElite&&scene.lake&&lakeEliteDockSafe())&&(e.aggro&&dist(e,player)<260||dist(e,player)<220&&lineClear(e,player)))))}
 function useRestProvision(id){if(resting&&!scouting){if(!eatProvision(id))notify('Provision unavailable or not needed');syncRestUI()}}
 function trapState(p){let t=tacticalStates.get(p.id);if(!t){t={phase:'idle',left:0,angle:0,hit:0};tacticalStates.set(p.id,t)}return t}
 function trapDamage(fraction,flat,school){
@@ -197,16 +227,17 @@ function drawTacticalTrap(c,p){
 }
 function drawExpeditionSignals(c,s){
  let v=scoutingView();if(!v)return;
- drawTrapDetection(c,s);
+ drawScoutCones(c,s);drawTrapDetection(c,s);
  for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&dist(e,v)<(scouting?scoutingProfile()[1]:225)&&scoutLOS(v,e)){poly(c,[[e.x,e.y-49],[e.x+5,e.y-54],[e.x,e.y-59],[e.x-5,e.y-54]],'#f5d080')}
  for(let q of trapDarts){c.save();c.strokeStyle='#a9fa79';c.lineWidth=2;c.beginPath();c.moveTo(q.x-q.vx*.034,q.y-q.vy*.034);c.lineTo(q.x,q.y);c.stroke();c.restore()}
  if(shadowHold>0&&player){c.save();c.strokeStyle='#b980ff';c.lineWidth=2;for(let j=0;j<3;j++){c.beginPath();c.ellipse(player.x,player.y-2-j*4,13-j*2,6,0,0,Math.PI*2);c.stroke()}c.restore()}
 }
 function drawExpeditionMap(s,ox,oy,scale){
  let dot=(p,col,size=3)=>{mini.fillStyle=col;mini.fillRect(ox+p.x/32*scale-size/2,oy+p.y/32*scale-size/2,size,size)};
- for(let p of s.props){if(p.used)continue;if(trapDetected(p,true))dot(p,trapColor(p),3);else if(['chest','cache','dungeonOre','dungeonHerb','pool'].includes(p.type)&&s.scoutSeen?.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32)))dot(p,{chest:'#cfa76b',cache:'#cfa76b',dungeonOre:'#c2c2d1',dungeonHerb:'#83c46c',pool:'#61c8e2'}[p.type],2)}
- for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&(scouting?scouting.observed.includes(e):dist(e,player)<225&&lineClear(player,e)))dot(e,'#f5d080');
- if(scouting&&pet)dot(pet,'#8de8ff',4);
+ const known=p=>s.home||s.seen.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32));
+ for(let p of s.props){if(!p.used&&known(p)&&trapDetected(p,true))dot(p,trapColor(p),3)}
+ for(let e of s.enemies)if(!e.dead&&e.scoutMarked&&known(e)&&(scouting?scouting.observed.includes(e):dist(e,player)<225&&lineClear(player,e)))dot(e,'#f5d080');
+ if(scouting&&pet&&known(pet))dot(pet,'#8de8ff',4);
 }
 
 function drawRestingHero(c,dir=2){

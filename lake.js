@@ -93,16 +93,76 @@ function lakeGeo(){
  let rand=rng(529980);for(let n=0;n<720;n++){let x=40+rand()*(LAKE_WIDTH-80),y=40+rand()*(LAKE_HEIGHT-80);if(x>lakeWest(y)-25&&x<lakeEast(y)+25&&y<lakeSouth(x)+25&&y>lakeNorth(x)-25)continue;if(lakeLandDist(x,y)>-16)continue;let radius=20+rand()*13;props.push({x,y,id:'shore-tree-'+n,type:'homesteadTree',radius,variant:Math.floor(rand()*8),treeSeed:Math.floor(rand()*1000000),outdoor:true})}
  return lakeGeography={map,floorStyle,paths,props,foes}
 }
-function lakeEnemy(spec,now=Date.now()){let level=Math.max(1,Math.min(player.level+spec.offset,Math.max(2,player.maxFloor+3))),e=makeEnemy(ENEMIES[spec.type],spec,level,spec.id);
- e.island=spec.island;e.lakeSpec=spec;e.dead=(lakeRecord().kills[spec.id]||0)>now;if(e.dead)e.hp=0;return e}
-function buildLake(){let g=lakeGeo();return {W:LAKE_W,H:LAKE_H,map:g.map,floorStyle:g.floorStyle,paths:g.paths,props:g.props.map(p=>({...p})),enemies:g.foes.map(e=>lakeEnemy(e)),loot:[],architecture:[],rooms:[],lake:true,outdoors:true,home:false,seed:529980,biome:1,start:{...LAKE_GATE},floor:Math.max(1,player?.maxFloor||1),seen:new Set(g.map.keys()),bossDead:false,solidProps:g.props.filter(p=>p.solid)}}
+// A rotating set of elite patrols, drawn independently of ordinary island
+// inhabitants and resource positions. Stable for the character's 12-hour window.
+const LAKE_ELITE_ROSTER={
+ ironstone:[['Granite Ravager',21,'nature'],['Ironbound Sentinel',19,'lightning']],
+ verdant:[['Thornhide Colossus',21,'nature'],['Venomfang Alpha',20,'poison']],
+ frostfang:[['Frostfang Behemoth',23,'frost'],['Wintermaw',20,'frost']],
+ forgotten:[['Barrow High Warden',19,'shadow'],['Grave Oracle',22,'arcane']],
+ thornwood:[['Briar Ravager',20,'poison'],['Ashen Colossus',21,'fire']]
+};
+function lakePatrolPoint(g,island,d,x,y){
+ return lakeIslandDist(island,x,y)<-24&&Math.hypot(x-d.x,y-d.y)>150&&
+  !g.solids.some(p=>Math.abs(x-p.x)<p.solid*.9+12&&Math.abs(y-p.y+(p.depth||0)*.3)<p.solid*.65+12)
+}
+function lakePatrolSegment(g,island,d,a,b){
+ let steps=Math.ceil(dist(a,b)/5);for(let j=0;j<=steps;j++){let t=j/Math.max(1,steps);if(!lakePatrolPoint(g,island,d,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t))return false}return true
+}
+function lakePatrolSpecs(g,now=Date.now(),p=player){
+ let epoch=Math.floor(now/LAKE_ENEMY_CD),cls=CLASSES.findIndex(c=>c.id===p.classId),random=rng((epoch*7919+cls*9677+0x65a7fd)>>>0);
+ let candidates=LAKE_ISLANDS.filter(i=>LAKE_ELITE_ROSTER[i.id]),count=2+(random()<.4?1:0),specs=[],geo={solids:g.props.filter(q=>q.solid)};
+ while(candidates.length&&specs.length<count){
+  let i=candidates.splice(Math.floor(random()*candidates.length),1)[0],d=LAKE_DOCKS.find(d=>d.island===i.id),valid=(x,y)=>lakePatrolPoint(geo,i,d,x,y),points=[];
+  for(let n=0;n<220;n++){let a=random()*Math.PI*2,r=Math.sqrt(random())*.82,x=i.x+i.rx*r*Math.cos(a),y=i.y+i.ry*r*Math.sin(a);
+   if(valid(x,y))points.push({x,y})
+  }
+  // A connected circular network of long, clear legs. At each visit the
+  // patrol walks the loop in real time rather than teleporting between points.
+  let route=null;
+  for(let start of points){if(g.foes.some(e=>dist(e,start)<55))continue;let q=[start],at=start;
+   for(let k=0;k<5;k++){let next=points.find(p=>dist(p,at)>85&&dist(p,at)<205&&q.every(v=>dist(v,p)>50)&&lakePatrolSegment(geo,i,d,at,p)&&lakePatrolSegment(geo,i,d,p,start));if(!next)break;q.push(next);at=next}
+   if(q.length>=3&&q.reduce((sum,o,k)=>sum+dist(o,q[(k+1)%q.length]),0)>285){route=q;break}
+  }
+  if(!route)continue;
+  let roster=LAKE_ELITE_ROSTER[i.id],[name,type,element]=roster[Math.floor(random()*roster.length)];
+  specs.push({...route[0],id:'lake-foe-'+i.id+'-900',type,name,element,island:i.id,offset:3+Math.floor(random()*3),elite:true,route})
+ }
+ return specs
+}
+function lakeEnemy(spec,now=Date.now()){
+ let level=spec.elite?Math.max(1,player.level+spec.offset):Math.max(1,Math.min(player.level+spec.offset,Math.max(2,player.maxFloor+3))),e=makeEnemy(ENEMIES[spec.type],spec,level,spec.id);
+ e.island=spec.island;e.lakeSpec=spec;
+ if(spec.elite){e.lakeElite=true;e.lakeName=spec.name;e.element=spec.element;e.enemyRarity=4;e.hp=e.max=Math.round(e.max*2.45);e.damage*=1.65;e.armor*=1.2;e.magicResist*=1.2;e.patrolIndex=1;e.dir=2;faceMotion(e,spec.route[1].x-e.x,spec.route[1].y-e.y)}
+ e.dead=(lakeRecord().kills[spec.id]||0)>now;if(e.dead)e.hp=0;return e
+}
+function lakeEliteDockSafe(){let d=lakeDockAt(lakeRecord().dock);return !!d&&dist(player,d)<78}
+function lakeEliteRetreat(e){
+ if(!e.lakeElite||!lakeEliteDockSafe())return false;
+ if(e.aggro){e.aggro=false;e.hp=e.max;e.x=e.originX;e.y=e.originY;e.patrolIndex=1;interruptEnemy(e);e.charge=null;e.cd=1.1;e.basicLeft=2;e.pressureWait=0;hazards=hazards.filter(h=>h.caster!==e.id);shots=shots.filter(q=>q.caster!==e.id)}
+ return true
+}
+function tickLakePatrol(e,dt){
+ let route=e.lakeSpec?.route;if(!route?.length)return;
+ let n=e.patrolIndex??1,p=route[n%route.length],dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);
+ if(d<3){e.patrolIndex=(n+1)%route.length;return}
+ let step=Math.min(d,42*dt),ox=e.x,oy=e.y;faceMotion(e,dx,dy);move(e,dx/d*step,dy/d*step,7);
+ if(dist(e,{x:ox,y:oy})>.02)e.phase+=dt*5.6;
+ else{e.patrolBlocked=(e.patrolBlocked||0)+dt;if(e.patrolBlocked>1.25){e.patrolBlocked=0;e.patrolIndex=(n+1)%route.length}}
+}
+function buildLake(){let g=lakeGeo(),now=Date.now(),eliteSpecs=lakePatrolSpecs(g,now);return {W:LAKE_W,H:LAKE_H,map:g.map,floorStyle:g.floorStyle,paths:g.paths,props:g.props.map(p=>({...p})),enemies:[...g.foes,...eliteSpecs].map(e=>lakeEnemy(e,now)),loot:[],architecture:[],rooms:[],lake:true,outdoors:true,home:false,seed:529980,biome:1,start:{...LAKE_GATE},floor:Math.max(1,player?.maxFloor||1),seen:new Set(g.map.keys()),bossDead:false,solidProps:g.props.filter(p=>p.solid),eliteEpoch:Math.floor(now/LAKE_ENEMY_CD)}}
 function lakeKill(e){if(e.dead)return;let l=lakeRecord(),d=ENEMIES[e.type];e.dead=true;e.hp=0;l.kills[e.id]=Date.now()+LAKE_ENEMY_CD;player.stats.kills++;player.stats.bestiary[e.type]=(player.stats.bestiary[e.type]||0)+1;
- burst(e.x,e.y-9,d.color,11);gainGold(Math.max(2,Math.round((3+e.level*.8)*(d.tier===2?2:1)*(.6+Math.random()*.6))));
- let earned=Math.max(1,Math.round((4+e.level*1.1)*(d.tier===2?1.6:1)*Math.max(.12,1-Math.max(0,player.level-e.level-3)*.065)));xp(earned);
- if(Math.random()<.20)player.bait++;if(Math.random()<.09){let item=makeItem(e.level,rollGearRarity(stat().find,-.3),pick(slots(cl)));if(player.bag.length<96)takeLoot({type:'gear',item});else{save.home.materials++;log('Pack full — recovered scrap instead')}}if(Math.random()<.04){let id=Math.random()<.5?'ore':'sage';addMat(id,qualityGrade(id==='ore'?'mining':'herbalism',player.maxFloor))}
+ burst(e.x,e.y-9,d.color,11);gainGold(Math.max(2,Math.round((3+e.level*.8)*(d.tier===2?2:1)*(.6+Math.random()*.6)*(e.lakeElite?1.8:1))));
+ let earned=Math.max(1,Math.round((4+e.level*1.1)*(d.tier===2?1.6:1)*Math.max(.12,1-Math.max(0,player.level-e.level-3)*.065)*(e.lakeElite?1.6:1)));xp(earned);
+ if(e.lakeElite)log(e.lakeName+' defeated');
+ if(Math.random()<.20)player.bait++;if(Math.random()<(e.lakeElite?.16:.09)){let item=makeItem(e.level,rollGearRarity(stat().find,-.3),pick(slots(cl)));if(player.bag.length<96)takeLoot({type:'gear',item});else{save.home.materials++;log('Pack full — recovered scrap instead')}}if(Math.random()<.04){let id=Math.random()<.5?'ore':'sage';addMat(id,qualityGrade(id==='ore'?'mining':'herbalism',player.maxFloor))}
  persist()
 }
-function lakeRespawn(dt){if(!scene?.lake)return;lakeFoePulse-=dt;if(lakeFoePulse>0)return;lakeFoePulse=5;let now=Date.now();for(let [i,e] of scene.enemies.entries())if(e.dead&&(lakeRecord().kills[e.id]||0)<=now&&dist(e,player)>260)scene.enemies[i]=lakeEnemy(e.lakeSpec,now)}
+function lakeRespawn(dt){if(!scene?.lake)return;lakeFoePulse-=dt;if(lakeFoePulse>0)return;lakeFoePulse=5;let now=Date.now();
+ for(let [i,e] of scene.enemies.entries())if(e.dead&&(lakeRecord().kills[e.id]||0)<=now&&dist(e,player)>260)scene.enemies[i]=lakeEnemy(e.lakeSpec,now);
+ // A live visit does not suddenly replace enemies in sight. The next entry
+ // into the lake picks the current rotation; kills use stable island IDs.
+}
 function lakeSavePosition(){let l=lakeRecord();l.aboard=rowBoatActive();l.x=player.x;l.y=player.y;if(l.aboard){l.boat=rowBoatMode.boat;l.angle=rowBoatMode.angle;l.dock=null}return {x:player.x,y:player.y}}
 function lakeResetControls(){releaseBlock();cancelFishing('');endRest();resetCombat();hazards=[];shots=[];particles=[];floating=[];cast=null;buff={};player.statuses={};keys={};clearWalkPad();attackHeld=false;near=null;lastHit=0;phase=0}
 function lakeChooseOwned(i){return WATER_BOATS[i]&&save.home.decor.includes(WATER_BOATS[i].id)?i:WATER_BOATS.find(d=>save.home.decor.includes(d.id))?.variant}
@@ -263,4 +323,4 @@ function lakeMapMarks(s,ox,oy,scale){
  mini.fillStyle='#f0e0a6';mini.fillRect(ox+LAKE_GATE.x/32*scale-1,oy+LAKE_GATE.y/32*scale-1,3,3)
 }
 function lakeLabel(){let i=lakeCurrentIsland();return rowBoatActive()?'Lake of the Forgotten':i?.name||'Lake of the Forgotten'}
-function lakeDepthLabel(){return rowBoatActive()?'Explore · fish · dock':lakeCurrentIsland()?.name||'Wilderness'}
+function lakeDepthLabel(){return rowBoatActive()?'Explore · fish · dock':scene.enemies.some(e=>e.lakeElite&&!e.dead&&e.island===lakeCurrentIsland()?.id)?'Elite patrol on island':lakeCurrentIsland()?.name||'Wilderness'}

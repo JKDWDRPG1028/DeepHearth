@@ -52,7 +52,7 @@ const FISH_BY_ID=new Map(FISH_SPECIES.map(d=>[d.id,d])), FISH_BY_GRADE=Array.fro
 const POND_FISH_SPECIES=[...FISH_SPECIES,...Array.from({length:8},(_,grade)=>({id:'pond_silverfin_'+grade,materialId:'fish',name:'Silverfin',grade,size:13+grade*2,shape:'trout',base:'#91b4bd',pattern:'scales',index:38+grade}))];
 const POND_FISH_BY_ID=new Map(POND_FISH_SPECIES.map(d=>[d.id,d]));
 function pondFishForMaterial(id,grade){const d=POND_FISH_BY_ID.get(id==='fish'?'pond_silverfin_'+grade:id);return d?.grade===grade?d:null}
-const FISH_WEIGHTS=[44,29,15,7,3,1.2,.55,.25],FISH_POND_CAPACITY=100;
+const FISH_WEIGHTS=[44,29,15,7,3,1.2,.55,.25],FISH_POND_CAPACITY=200;
 const FISH_POND_ROOM={x:16,y:54,w:12,h:11},FISH_POND_TILES={x:18,y:56,w:8,h:7};
 function fishMealPower(d){let g=d.grade;return {health:d.kind==='health'?.15+.022*g:d.kind==='balanced'?.09+.013*g:0,resource:d.kind==='resource'?.20+.027*g:d.kind==='balanced'?.13+.017*g:0}}
 for(let d of FISH_SPECIES){
@@ -67,6 +67,10 @@ function validFisherySave(s){
  let h=s.home;if(!h)return false;
  if(h.fishRecipes!=null&&(!Array.isArray(h.fishRecipes)||new Set(h.fishRecipes).size!==h.fishRecipes.length||!h.fishRecipes.every(id=>FISH_BY_ID.has(id))))return false;
  if(h.fishPond!=null&&(!h.fishPond||typeof h.fishPond!=='object'||Array.isArray(h.fishPond)||Object.entries(h.fishPond).some(([id,n])=>!POND_FISH_BY_ID.has(id)||!Number.isSafeInteger(n)||n<=0||n>FISH_POND_CAPACITY)||Object.values(h.fishPond).reduce((a,b)=>a+b,0)>FISH_POND_CAPACITY))return false;
+ for(let p of Object.values(s.chars||{})){let b=p.fishingSkills;if(b==null)continue;
+  let c=CLASSES.find(q=>q.id===p.classId);
+  if(!c||!b||typeof b!=='object'||Array.isArray(b)||Object.entries(b).some(([k,v])=>!eligibleStats(c).includes(k)||!Number.isSafeInteger(v)||v<1)||Object.values(b).reduce((n,v)=>n+v,0)>(p.stats?.fish||0))return false
+ }
  for(let [key,n] of Object.entries(h.ingredients||{})){let [id,g]=key.split(':');if(FISH_BY_ID.has(id)&&(!validStockKey(key,INGREDIENTS)||!Number.isSafeInteger(n)||n<0))return false}
  for(let [key,n] of Object.entries(h.provisions||{})){if(key.startsWith('dish_')&&(!PROVISIONS[key]?.fishDish||!Number.isSafeInteger(n)||n<0))return false}
  return true
