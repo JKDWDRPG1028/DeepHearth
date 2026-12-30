@@ -1,4 +1,10 @@
-# Deephearth v1.47 — Chaos of the Depths
+# Deephearth v1.47.1 — Chaos Safeguard
+
+## v1.47.1 — Chaos Safeguard
+- On the third death associated with an active Chaos dungeon floor, all orb enemy stat/element, recovery/movement, trap and reward modifiers are stripped and all orb-added traps disappear. The per-floor death count persists across saves and Hearth returns. Keep defeated foes, map exploration, opened entrances, spent containers and earned loot. Normal death penalties still apply; the consumed orb is not refunded. Floor resets do not regenerate or reroll the map. Previously active v1.47 floors use their original normal enemy-generation formulas to restore stats.
+- Chaos Orbs are individually displayed in Material satchel > All or Chaos Orbs, with exact difficulty/reward modifiers. The original carried orbs migrate unchanged. Carry up to 96 unique orbs, deposit and withdraw in the shared bank's Materials & supplies grid (tap or drag), rearrange bank cells, and share across classes. Banked orbs cannot be consumed at the stairs until withdrawn. Select a carried orb to salvage for 2, 4, 8, 16, 32 or 64 crafting scrap by tier, or destroy it without recompense; both actions require confirmation.
+- The bottom-left log now colors loot messages by the item's actual rarity, including all 14 gear/appearance rarities, materials, orbs and gear/fish recipes. Ordinary status messages keep their neutral color. Multi-item gathering reports use separate color-coded entries.
+- The cumulative update-only archive contains all files changed from v1.34 through v1.47.1; extract at the repository root and overwrite matching files. Export a JSON backup first. Automated gameplay, save and grid tests run; physical iPhone play-testing not performed.
 
 ## v1.47 — Chaos of the Depths
 - Rogue guild Stealth retains its 15-second duration, 20 energy cost and no cooldown, but now uses the same 112-world-unit, wall-blocked, smoothly turning patrol detection cones as pet scouting. Visibility is extended to Raven-like scouting sight, and nearby tactical traps display their correct scouting colors even with a non-flying companion. Walking speed is 70% of normal. Entering a cone immediately reveals the Rogue and alerts the detecting foe; attacking, dashing, or resting also breaks Stealth. Walking still discovers the map normally.

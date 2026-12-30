@@ -82,10 +82,10 @@ function reelFishing(){
  if(f.lake){let ok=landLakeFish(f);persist();return ok}
  if(f.outdoor){
   let grade=qualityGrade('fishing',player.maxFloor);
-  addMat('fish',grade);let msg=matLabel('fish',grade);log(msg);notify('Catch landed: '+msg,3.4)
+  addMat('fish',grade);let msg=matLabel('fish',grade);log(msg,MATERIAL_GRADES[grade][1]);notify('Catch landed: '+msg,3.4)
  }else{
   // Same rewards and conditional loot mix as the old successful pool catch.
-  if(Math.random()<.55){let grade=qualityGrade("fishing",scene.floor);addMat("fish",grade);log("Additional catch: "+matLabel("fish",grade))}let fst=stat(),r=Math.random(),chance=.36+Math.min(.25,fst.fishFortune/200);
+  if(Math.random()<.55){let grade=qualityGrade("fishing",scene.floor);addMat("fish",grade);log("Additional catch: "+matLabel("fish",grade),MATERIAL_GRADES[grade][1])}let fst=stat(),r=Math.random(),chance=.36+Math.min(.25,fst.fishFortune/200);
   if(r<chance){
    let item=makeItem(player.floor,rollGearRarity(fst.find+Math.min(100,fst.fishFortune),.12),pick(slots(cl))),l={id:uid(),x:player.x,y:player.y,type:'gear',item};
    if(takeLoot(l))notify('Catch landed: '+item.name,3);

@@ -78,7 +78,7 @@ function appearanceDiscovery(d){
  el.style.setProperty('--discovery-color',RARITIES[d.rarity][1]);
  el.innerHTML='<strong>YOU FOUND SOMETHING!</strong><span>'+esc(RARITIES[d.rarity][0]+' '+skinClassName(d)+' appearance')+'</span><b>'+esc(d.name)+'</b>';
  el.hidden=false;cosmeticAlertUntil=clock+7;
- log('Appearance dropped: '+d.name);
+ log('Appearance dropped: '+d.name,RARITIES[d.rarity][1]);
 }
 function tickAppearanceAlert(){if(cosmeticAlertUntil&&clock>=cosmeticAlertUntil){$('appearanceAlert').hidden=true;cosmeticAlertUntil=0}}
 function clearAppearanceAlert(){if($('appearanceAlert'))$('appearanceAlert').hidden=true;cosmeticAlertUntil=0}
@@ -91,7 +91,7 @@ function maybeDropCosmetic(x,y,source,frontierBoss=false){
 function takeCosmetic(l){if(player.cosmeticBag.length>=COSMETIC_PACK_SIZE){if(clock-(l.warn||0)>3){log('Appearance pouch full — appearance left on the ground');l.warn=clock}return false}
  // Remove the ground reference before saving to prevent duplicate items.
  if(scene.loot.includes(l))scene.loot=scene.loot.filter(q=>q!==l);
- player.cosmeticBag.push(l.item);player.stats.cosmetics=(player.stats.cosmetics||0)+1;log(RARITIES[l.item.rarity][0]+' appearance: '+l.item.name);notify(skinClassName(l.item)+' appearance • '+l.item.name,4);persist();return true
+ player.cosmeticBag.push(l.item);player.stats.cosmetics=(player.stats.cosmetics||0)+1;log(RARITIES[l.item.rarity][0]+' appearance: '+l.item.name,RARITIES[l.item.rarity][1]);notify(skinClassName(l.item)+' appearance • '+l.item.name,4);persist();return true
 }
 function equipSkin(id,slotOverride=null){let i=player.cosmeticBag.findIndex(q=>q.id===id);if(i<0)return false;let it=player.cosmeticBag[i],slot=slotOverride||it.slot;if(!isCosmetic(it)||it.classId!==cl.id||it.slot!==slot||!SKIN_SLOTS.includes(slot)){notify(isCosmetic(it)?'Only '+skinClassName(it)+' can wear this appearance':'Select a cosmetic skin');return false}
  normalizeCosmeticBag();player.skins ||= {};let old=player.skins[slot],cell=it.cell;player.cosmeticBag.splice(i,1);delete it.cell;player.skins[slot]=it;if(old){old.cell=cell;player.cosmeticBag.push(old)}return true

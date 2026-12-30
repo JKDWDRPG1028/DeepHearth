@@ -219,7 +219,7 @@ function pickPocket(){if(!expeditionAction())return;
  if(checkStealthDetection()||!guildAvailable("pocket"))return false;cancelFishing("Fishing interrupted — bait lost");if(!spendAbility(8))return false;e.pocketed=true;delete player.guild.cooldowns.pocket;let tier=ENEMIES[e.type].tier;
  if(Math.random()<.18){breakGuildStealth();e.aggro=true;notify("Caught pickpocketing!");persist();return false}
  guildEvent("thief",e);let rarity=e.enemyRarity||0,coins=gainGold(Math.max(1,Math.round((2+e.level*.65)*(1+tier*.65+rarity*.25))));let chance=Math.min(.70,.08+tier*.095+Math.min(.18,e.level*.0025)+rarity*.055);
- if(Math.random()<chance){let r=rollGearRarity(stat().find,tier*.35+Math.min(1.15,e.level*.012)+rarity*.16,false,chaosReward("rarity"));let it=makeItem(e.level,r,pick(slots(cl)));if(player.bag.length<PACK_SIZE){player.bag.push(it);player.stats.finds++;notify("Lifted "+it.name);log(RARITIES[r][0]+" pickpocket")}else{drop(player.x,player.y,"gear",{item:it});notify("Pack full — stolen item on ground")}}
+ if(Math.random()<chance){let r=rollGearRarity(stat().find,tier*.35+Math.min(1.15,e.level*.012)+rarity*.16,false,chaosReward("rarity"));let it=makeItem(e.level,r,pick(slots(cl)));if(player.bag.length<PACK_SIZE){player.bag.push(it);player.stats.finds++;notify("Lifted "+it.name);log(RARITIES[r][0]+" pickpocket: "+it.name,RARITIES[r][1])}else{drop(player.x,player.y,"gear",{item:it});notify("Pack full — stolen item on ground")}}
  else notify("Lifted "+coin(coins)+" — no equipment");persist();return true
 }
 function guildTick(dt){

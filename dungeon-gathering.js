@@ -38,7 +38,7 @@ function gatherDungeonNode(p){
  trainProf(profession);let grade=qualityGrade(profession,scene.floor),id=ore?'ore':p.ingredient;
  addMat(id,grade);let msg=matLabel(id,grade);
  if(Math.random()<(ore?.18:.13)){let g=qualityGrade(profession,scene.floor),extra=ore?'gem':'seed';addMat(extra,g);msg+=' + '+matLabel(extra,g)}
- if(ore){let stones=rawStoneDrops(Math.random,p.variant,scene.floor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
+ if(ore){let stones=rawStoneDrops(Math.random,p.variant,scene.floor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);logMaterialBundle(msg);notify('Gathered '+msg,4);persist();return true
 }
 function drawDungeonGathering(c,p){
  if(p.type==='dungeonOre'){rockArt(c,p.x,p.y,p.variant,true,true)}

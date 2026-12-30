@@ -45,7 +45,7 @@ function stockInfo(key){
 }
 function stockRows(){
  let keys=[...materialStacks().map(q=>q.id==="scrap"?"scrap":"mat:"+q.key),...Object.keys(save.home.tonics).map(k=>"tonic:"+k),...Object.keys(save.home.provisions).map(k=>"food:"+k),...VAULTS.map((_,i)=>"vault:"+i),"bait","gold"];
- return [...new Set(keys)].filter(key=>stockCount(key)>0).map(key=>({key,count:stockCount(key)}))
+ return [...chaosStockRows(),...[...new Set(keys)].filter(key=>stockCount(key)>0).map(key=>({key,count:stockCount(key)}))]
 }
 function vaultItemValid(it){
  let c=CLASSES.find(c=>c.id===it?.classId);
@@ -54,7 +54,7 @@ function vaultItemValid(it){
 function validJewelBankSave(s){
  let h=s.home,gears=h.gearBank??[],stocks=h.stockBank??[],skins=h.skinBank??[];
  if(!Array.isArray(gears)||gears.length+Object.values(s.chars).reduce((n,p)=>n+(p.bank||[]).length,0)>SHARED_GEAR_SIZE||!gears.every(vaultItemValid))return false;
- if(!Array.isArray(stocks)||stocks.length>SHARED_SUPPLY_SIZE||!stocks.every(q=>q&&stockValidKey(q.key)&&Number.isSafeInteger(q.count)&&q.count>0))return false;
+ if(!Array.isArray(stocks)||stocks.length>SHARED_SUPPLY_SIZE||!stocks.every(q=>q&&(q.orb?validChaosBankRow(q):stockValidKey(q.key)&&Number.isSafeInteger(q.count)&&q.count>0)))return false;
  function cellsValid(a,cap){let seen=new Set();return a.every(q=>q.cell==null||Number.isInteger(q.cell)&&q.cell>=0&&q.cell<cap&&!seen.has(q.cell)&&!!seen.add(q.cell))}
  if(!cellsValid(gears,SHARED_GEAR_SIZE)||!cellsValid(stocks,SHARED_SUPPLY_SIZE)||!cellsValid(skins,SKIN_BANK_SIZE))return false;
  let bankIds=new Set();for(let it of gears){if(bankIds.has(it.id))return false;bankIds.add(it.id)}
@@ -70,7 +70,7 @@ function vaultPackCap(t){return t==="gear"?PACK_SIZE:t==="skin"?COSMETIC_PACK_SI
 function vaultFree(items,limit){let set=new Set(items.map(i=>i.cell));for(let i=0;i<limit;i++)if(!set.has(i))return i;return -1}
 function vaultGet(t,side,key){
  if(side==="vault")return vaultItems(t).find(q=>q.cell===+key);
- if(t==="stock"){let n=stockCount(key);return n?{key,count:n}:undefined}
+ if(t==="stock"){if(typeof key==="string"&&key.startsWith("chaos:"))return chaosStockFind(key);let n=stockCount(key);return n?{key,count:n}:undefined}
  return vaultPack(t).find(q=>q.cell===+key)
 }
 function goodCell(key,cap){return key!==""&&key!=null&&Number.isInteger(Number(key))&&+key>=0&&+key<cap}
@@ -81,6 +81,7 @@ function vaultMove(t,from,to,quantity=null){
  normalizeCells(store,cap);
  if(t==="stock"){
   let a=vaultGet(t,from.side,from.key);if(!a||from.side==="pack"&&to.side==="pack")return false;
+  if(a.orb)return moveChaosStock(from,to,a,quantity);
   let qty=quantity==null?a.count:Number(quantity);if(!Number.isSafeInteger(qty)||qty<1||qty>a.count)return false;
   if(to.side==="pack"){if(!stockChange(a.key,qty))return false;a.count-=qty;if(!a.count)store.splice(store.indexOf(a),1)}
   else{
@@ -120,9 +121,9 @@ function sharedEquipmentTransfer(ids,deposit){
  return n
 }
 let vaultTab="gear",vaultPages={pack:0,vault:0},vaultSelection=null,vaultDrag=null,vaultSuppress=0;
-function vaultDescribe(t,it){if(t==="stock")return stockInfo(it.key);return {name:it.name,color:RARITIES[it.rarity][1],desc:(CLASSES.find(c=>c.id===it.classId)?.name||it.classId)+" · "+it.slot+(t==="gear"?" · Lv "+it.level+" · "+statsText(it):" · Appearance only")}}
+function vaultDescribe(t,it){if(t==="stock"&&it.orb)return {name:chaosOrbTitle(it.orb),color:CHAOS_TIERS[it.orb.tier][1],desc:"Unique Chaos material · one use"};if(t==="stock")return stockInfo(it.key);return {name:it.name,color:RARITIES[it.rarity][1],desc:(CLASSES.find(c=>c.id===it.classId)?.name||it.classId)+" · "+it.slot+(t==="gear"?" · Lv "+it.level+" · "+statsText(it):" · Appearance only")}}
 function vaultIcon(c,t,it){
- if(!it)return;if(t!=="stock"){pixelGear(c,it);return}
+ if(!it)return;if(t==="stock"&&it.orb){c.clearRect(0,0,32,32);drawChaosOrb(c,{x:16,y:24,orb:it.orb});return}if(t!=="stock"){pixelGear(c,it);return}
  let info=stockInfo(it.key);if(info.icon==="gold"){c.clearRect(0,0,32,32);for(let [x,y] of [[10,20],[21,20],[16,11]]){ellipse(c,x,y,8,5,"#75502e");ellipse(c,x,y-2,8,5,"#c79644");ellipse(c,x,y-3,5,3,"#ecc67a");rect(c,x-1,y-4,2,3,"#946535")}return}if(["tonic","food","bait","key"].includes(info.icon)){
   c.clearRect(0,0,32,32);
   if(info.icon==="tonic"){poly(c,[[12,3],[20,3],[20,10],[26,16],[27,24],[21,29],[11,29],[5,24],[6,16],[12,10]],"#39444d");poly(c,[[8,19],[24,19],[23,26],[10,26]],"#c86e79");rect(c,13,3,6,6,"#af926b");rect(c,10,14,2,5,"#d2dddf")}
@@ -158,7 +159,7 @@ function sharedBankPanel(tab=vaultTab,keep=false){
  function detail(){
   let a=vaultSelection&&vaultGet(t,vaultSelection.side,vaultSelection.key),d=$("vaultDetail");
   if(!a){vaultSelection=null;d.innerHTML='<small class="muted">Select an item to inspect, deposit or withdraw.</small>';return}
-  let info=vaultDescribe(t,a),from=vaultSelection,deposit=from.side==="pack";d.innerHTML='<strong style="color:'+info.color+'">'+esc(info.name)+(t==="stock"?' ×'+a.count:'')+'</strong><small>'+esc(info.desc)+'</small>'+(t==="stock"?'<label>Amount <input id="vaultQty" type="number" min="1" max="'+a.count+'" value="'+a.count+'"></label>':'')+'<div class="columns"><button id="vaultQuick" class="primary" '+(!deposit&&!vaultCanWithdraw(t,a)?'disabled':'')+'>'+(deposit?"Deposit":"Withdraw")+'</button><button id="vaultClear">Clear selection</button></div>';
+  let info=vaultDescribe(t,a),from=vaultSelection,deposit=from.side==="pack";d.innerHTML='<strong style="color:'+info.color+'">'+esc(info.name)+(t==="stock"?' ×'+a.count:'')+'</strong><small>'+esc(info.desc)+'</small>'+(a.orb?chaosCard(a.orb):'')+(t==="stock"&&!a.orb?'<label>Amount <input id="vaultQty" type="number" min="1" max="'+a.count+'" value="'+a.count+'"></label>':'')+'<div class="columns"><button id="vaultQuick" class="primary" '+(!deposit&&!vaultCanWithdraw(t,a)?'disabled':'')+'>'+(deposit?"Deposit":"Withdraw")+'</button><button id="vaultClear">Clear selection</button></div>';
   $("vaultClear").onclick=()=>selection(null);$("vaultQuick").onclick=()=>{if(vaultQuick(t,from,amount())){vaultSelection=null;sharedBankPanel(t,true)}else notify("No space, wrong class, or insufficient stock")}
  }
  document.querySelectorAll(".vault-cell").forEach(b=>{

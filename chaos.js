@@ -47,11 +47,14 @@ function validChaosLoot(l){return l?.type==='chaosOrb'&&validChaosOrb(l.orb)}
 function normChaosHero(p){p.chaosOrbs||=[];p.cosmeticDryBosses=Math.max(0,Math.min(19,Math.floor(Number(p.cosmeticDryBosses)||0)));return p}
 function validChaosSave(s){
  let ids=new Set(),add=o=>validChaosOrb(o)&&!ids.has(o.id)&&(ids.add(o.id),true);
+ for(let row of s.home.stockBank||[])if(row.orb&&(!validChaosBankRow(row)||!add(row.orb)))return false;
  for(let p of Object.values(s.chars||{})){
   if(p.cosmeticDryBosses!=null&&(!Number.isInteger(p.cosmeticDryBosses)||p.cosmeticDryBosses<0||p.cosmeticDryBosses>19))return false;
   if(p.chaosOrbs!=null&&(!Array.isArray(p.chaosOrbs)||p.chaosOrbs.length>CHAOS_POUCH||!p.chaosOrbs.every(add)))return false;
   for(let r of [p.run,p.frontier?.run].filter(Boolean)){
    if(r.chaos!=null&&!add(r.chaos))return false;
+   if(r.chaosDeaths!=null&&(!r.chaos||!Number.isInteger(r.chaosDeaths)||r.chaosDeaths<0||r.chaosDeaths>=3))return false;
+   if(r.enemies.some(e=>e.chaosBase!=null&&(!r.chaos||!validChaosBase(e.chaosBase))))return false;
    for(let l of [...r.loot,...r.props.flatMap(q=>q.side?.loot||[])])if(l.type==='chaosOrb'&&!add(l.orb))return false;
    if(r.props.some(q=>q.chaosTrap===true&&(!r.chaos||q.type!=='guildTrap'||!r.chaos.difficulties.some(d=>d.key==='traps'))))return false;
   }
@@ -67,7 +70,7 @@ function chaosTrapFactor(s=scene){return chaosDifficulty('traps',s)?1.15:1}
 function applyChaosFloor(s,packed){
  if(!s.chaos||packed)return;
  const hp=1+chaosDifficulty('endurance',s)/100,attack=1+chaosDifficulty('brutality',s)/100,armor=1+chaosDifficulty('armor',s)/100,elems=s.chaos.difficulties.filter(q=>CHAOS_ELEMENTS.includes(q.key));
- for(let e of s.enemies){if(e.wardStone||e.dead)continue;let ratio=e.hp/e.max;e.max=Math.round(e.max*hp);e.hp=Math.max(1,Math.round(e.max*ratio));e.damage*=attack;e.armor*=armor;e.magicResist*=armor;
+ for(let e of s.enemies){if(e.wardStone||e.dead)continue;e.chaosBase={max:e.max,damage:e.damage,armor:e.armor,magicResist:e.magicResist,element:e.element};let ratio=e.hp/e.max;e.max=Math.round(e.max*hp);e.hp=Math.max(1,Math.round(e.max*ratio));e.damage*=attack;e.armor*=armor;e.magicResist*=armor;
   if(elems.length){let q=elems[Math.floor(hash(Math.floor(e.originX),Math.floor(e.originY),s.seed^0x81f44adb)*elems.length)];e.element=q.key;e.damage*=1+q.value/100}
  }
  let count=chaosDifficulty('traps',s);if(count){let random=rng(s.seed^0x4a541fef),usedRooms=new Set(),reachable=dungeonReachable(s),boss=guardianRoom(s),rooms=s.rooms.filter((r,i)=>i!==0&&r!==boss&&i!==15);
@@ -86,9 +89,9 @@ function maybeDropChaosOrb(p,random=Math.random){
 }
 function takeChaosOrb(l){
  if(!validChaosLoot(l))return false;
- normChaosHero(player);if(player.chaosOrbs.length>=CHAOS_POUCH){if(clock-(l.warn||0)>3){log('Chaos pouch full — orb left on ground');l.warn=clock}return false}
+ normChaosHero(player);if(player.chaosOrbs.length>=CHAOS_POUCH){if(clock-(l.warn||0)>3){log('Material satchel full (96 orbs) — orb left on ground');l.warn=clock}return false}
  if(player.chaosOrbs.some(o=>o.id===l.orb.id))return true;
- player.chaosOrbs.push(l.orb);log(CHAOS_TIERS[l.orb.tier][0]+' Chaos Orb collected');return true
+ player.chaosOrbs.push(l.orb);log(CHAOS_TIERS[l.orb.tier][0]+' Chaos Orb collected',CHAOS_TIERS[l.orb.tier][1]);return true
 }
 function chaosOrbTitle(o){return CHAOS_TIERS[o.tier][0]+' Chaos Orb'}
 function drawChaosOrb(c,l){let x=l.x,y=l.y,col=CHAOS_TIERS[l.orb.tier][1];shadow(c,x,y,9);glow(c,x,y-8,21,col+'50');poly(c,[[x,y-18],[x+8,y-14],[x+10,y-6],[x+5,y],[x-5,y],[x-10,y-6],[x-8,y-14]],'#1b1825');poly(c,[[x,y-16],[x+6,y-13],[x+8,y-7],[x+4,y-2],[x-4,y-2],[x-8,y-7],[x-6,y-13]],col);poly(c,[[x,y-14],[x+3,y-9],[x,y-4],[x-3,y-9]],'#333045');rect(c,x-1,y-13,2,4,'#f0e8dc');rect(c,x-5,y-11,2,2,'#ffedd2')}
@@ -101,19 +104,19 @@ function chaosPanel(preparing=false,selected=null){
  normChaosHero(player);preparing=!!preparing&&chaosStairsReady();let active=scene?.chaos||(!combatLocation()&&dungeonState?.chaos);
  let items=player.chaosOrbs.slice().sort((a,b)=>b.tier-a.tier),pick=items.find(o=>o.id===selected);
  let html=header(preparing?'Prepare floor '+(player.floor+1):'Chaos Orbs')+'<p class="muted">'+(preparing?'Choose one orb to consume on the next floor, or descend normally. Modifiers last for the entire floor.':'Orbs are found only in breakable pots. Apply one at the stairs after defeating a boss.')+'</p>';
- if(active)html+='<h3>Current floor modifiers</h3>'+chaosCard(active);
+ if(active){let floor=scene?.chaos?scene:dungeonState;html+='<h3>Current floor modifiers</h3>'+chaosCard(active)+'<p class="muted">Deaths on this Chaos floor: '+(floor.chaosDeaths||0)+' / 3. At three deaths the floor returns to normal.</p>'}
  html+='<div class="inv-summary"><span>'+items.length+' / '+CHAOS_POUCH+' orbs</span><span>Cosmetic odds never modified</span></div>';
  if(pick){html+=chaosCard(pick)+(preparing?'<button id="chaosCommit" class="primary">Consume orb & descend</button>':'')+'<button id="chaosAll">Back to all orbs</button>'}
  else if(items.length){html+='<div class="chaos-grid">'+items.map(o=>'<button class="chaos-tile" data-chaos-id="'+esc(o.id)+'" style="--orb:'+CHAOS_TIERS[o.tier][1]+'"><canvas width="32" height="32"></canvas><b>'+CHAOS_TIERS[o.tier][0]+'</b><small>'+o.difficulties.length+' / '+o.rewards.length+'</small></button>').join('')+'</div><p class="muted">Select an orb to inspect all its modifiers.</p>'}
  else html+='<p>No Chaos Orbs collected yet.</p>';
  if(preparing)html+='<button id="chaosNormal">Descend without an orb</button>';
- else html+='<button id="chaosInventory">Return to inventory</button>';
+ else html+='<button id="chaosInventory">Return to materials</button>';
  openPanel('chaos',html);closeButton();
  document.querySelectorAll('[data-chaos-id]').forEach(b=>{let o=items.find(q=>q.id===b.dataset.chaosId);if(!o)return;let c=b.querySelector('canvas')?.getContext('2d');if(c)drawChaosOrb(c,{x:16,y:24,orb:o});b.onclick=()=>chaosPanel(preparing,o.id)});
  if($('chaosAll'))$('chaosAll').onclick=()=>chaosPanel(preparing);
  if($('chaosCommit'))$('chaosCommit').onclick=()=>{if(chaosStairsReady()&&player.chaosOrbs.some(o=>o.id===pick.id)){closePanel();descend(pick.id)}};
  if($('chaosNormal'))$('chaosNormal').onclick=()=>{if(chaosStairsReady()){closePanel();descend()}};
- if($('chaosInventory'))$('chaosInventory').onclick=()=>gearPanel();
+ if($('chaosInventory'))$('chaosInventory').onclick=()=>materialsPanel();
 }
 function prepareDescent(){if(player.frontier||!player.chaosOrbs?.length){descend();return}if(chaosStairsReady())chaosPanel(true)}
 // Only dungeon ingredient rolls use this table. Fishing, crafting, vendor
@@ -125,4 +128,54 @@ function rollChaosMatGrade(boost=0,random=Math.random){
  // Preserve positive weights even at the largest existing material boost.
  if(w[0]<0)w[0]=0;
  let v=random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){v-=w[i];if(v<=0)return i}return 7
+}
+
+// Preserve already-earned loot, slain enemies, opened secrets and map progress.
+// Save exact normal attributes before applying any difficulty bonuses.
+function validChaosBase(b){return !!b&&Number.isFinite(b.max)&&b.max>0&&['damage','armor','magicResist'].every(k=>Number.isFinite(b[k])&&b[k]>=0)&&ENEMY_ELEMENTS.includes(b.element)}
+function legacyChaosBase(e,s){
+ let d=ENEMIES[e.type],st=enemyStats(d,e.level||s.floor),rr=enemyRarity(e);
+ let element=e.id.startsWith('wandering-legend-')?LEGENDS[e.type-LEGEND_FIRST]?.element:ENEMY_ELEMENTS[Math.floor(hash(Math.floor(e.originX||e.x),Math.floor(e.originY||e.y),s.seed^0x5f37c221)*ENEMY_ELEMENTS.length)];
+ return {max:Math.round(st.hp*rr[2]),damage:st.damage*rr[3],armor:st.armor,magicResist:st.magicResist,element:element||e.element};
+}
+function recordChaosDeath(s){
+ if(!s?.chaos||s.home||s.secretKind)return '';
+ s.chaosDeaths=(s.chaosDeaths||0)+1;
+ if(s.chaosDeaths<3)return 'Chaos floor defeat '+s.chaosDeaths+' of 3. On the third defeat, its modifiers will be removed.';
+ for(let e of s.enemies){if(e.wardStone)continue;let b=validChaosBase(e.chaosBase)?e.chaosBase:legacyChaosBase(e,s);Object.assign(e,b);e.hp=e.dead?0:e.max;delete e.chaosBase}
+ s.props=s.props.filter(p=>!p.chaosTrap);s.chaos=null;delete s.chaosDeaths;
+ log('Chaos dispelled — floor returned to normal');
+ return 'Chaos dispelled after three defeats. Enemy stats, traps and future rewards are back to normal. Your earned loot and discoveries remain; the consumed orb is not returned.';
+}
+// Chaos orbs are unique, non-stackable crafting materials. Retain the legacy
+// per-character array to migrate v1.47 saves without rewriting their identities.
+const chaosStockKey=o=>'chaos:'+o.id;
+function validChaosBankRow(row){return !!row&&row.count===1&&validChaosOrb(row.orb)&&row.key===chaosStockKey(row.orb)}
+function chaosMaterialRows(){return (player.chaosOrbs||[]).map(o=>({key:chaosStockKey(o),id:'chaosOrb',count:1,grade:o.tier,name:chaosOrbTitle(o),color:CHAOS_TIERS[o.tier][1],source:'Dungeon pots',orb:o}))}
+function chaosStockRows(){return (player.chaosOrbs||[]).map(o=>({key:chaosStockKey(o),count:1,orb:o}))}
+function chaosStockFind(key){return chaosStockRows().find(o=>o.key===key)}
+function chaosScrapValue(o){return 2**(o.tier+1)}
+function removeChaosMaterial(id,scrap=false){
+ let i=player.chaosOrbs.findIndex(o=>o.id===id);if(i<0)return false;let o=player.chaosOrbs[i],n=chaosScrapValue(o);
+ if(scrap&&!Number.isSafeInteger(save.home.materials+n))return false;
+ player.chaosOrbs.splice(i,1);if(scrap)save.home.materials+=n;log(scrap?'Salvaged '+chaosOrbTitle(o)+' · +'+n+' scrap':'Destroyed '+chaosOrbTitle(o),CHAOS_TIERS[o.tier][1]);persist();return true
+}
+function chaosMaterialInspect(o,d){
+ d.innerHTML=chaosCard(o)+'<p class="muted">Single-use material · found in breakable pots</p><div class="columns"><button id="orbScrap">Salvage · +'+chaosScrapValue(o)+' scrap</button><button id="orbDestroy">Destroy</button></div>'+(bankNear()?'<button id="orbDeposit">Deposit in shared bank</button>':'')+'<button id="matClose">Close</button>';
+ $('matClose').onclick=()=>{d.hidden=true};
+ for(let [id,scrap] of [['orbScrap',true],['orbDestroy',false]])$(id).onclick=()=>{if(!confirm((scrap?'Salvage':'Permanently destroy')+' this '+chaosOrbTitle(o)+'?'))return;if(removeChaosMaterial(o.id,scrap))materialsPanel()};
+ if($('orbDeposit'))$('orbDeposit').onclick=()=>{if(vaultQuick('stock',{side:'pack',key:chaosStockKey(o)}))materialsPanel();else notify('No space in the bank')};
+}
+function moveChaosStock(from,to,a,quantity){
+ if(!validChaosBankRow(a)||quantity!=null&&Number(quantity)!==1||!bankNear())return false;
+ let store=vaultItems('stock'),pack=player.chaosOrbs;
+ if(from.side==='vault'&&to.side==='pack'){
+  if(pack.length>=CHAOS_POUCH||pack.some(o=>o.id===a.orb.id))return false;
+  store.splice(store.indexOf(a),1);pack.push(a.orb);
+ }else if(to.side==='vault'){
+  if(!goodCell(to.key,SHARED_SUPPLY_SIZE))return false;let b=vaultGet('stock','vault',to.key);
+  if(from.side==='vault'){let old=a.cell;a.cell=+to.key;if(b)b.cell=old}
+  else{if(b)return false;let i=pack.findIndex(o=>o.id===a.orb.id);if(i<0)return false;store.push({cell:+to.key,key:a.key,count:1,orb:pack.splice(i,1)[0]})}
+ }else return false;
+ persist();return true
 }

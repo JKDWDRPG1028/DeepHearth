@@ -85,7 +85,7 @@ function unknownFishRecipes(){return FISH_SPECIES.filter(d=>!d.lakeOnly&&!save.h
 function fishRecipeKnown(id){return save.home.fishRecipes.includes(id)}
 function learnFishRecipe(id,announce=true){
  let d=FISH_BY_ID.get(id);if(!d||fishRecipeKnown(id))return false;
- save.home.fishRecipes.push(id);let msg='Cooking recipe learned: '+d.dish;log(msg);if(announce)notify(msg,4);return true
+ save.home.fishRecipes.push(id);let msg='Cooking recipe learned: '+d.dish;log(msg,MATERIAL_GRADES[d.grade][1]);if(announce)notify(msg,4);return true
 }
 function findFishRecipe(random=Math.random,preferred=null){
  let list=unknownFishRecipes();if(!list.length)return null;
@@ -101,7 +101,7 @@ function maybeDropFishRecipe(x,y,source,tier=0,random=Math.random){
 function landFishSpecies(f,random=Math.random){
  let d=rollFish(f.outdoor?player.maxFloor:scene.floor,random);
  if(!addMat(d.id,d.grade))return null;
- let msg=matLabel(d.id,d.grade);log('Caught '+msg);let recipe=null;
+ let msg=matLabel(d.id,d.grade);log('Caught '+msg,MATERIAL_GRADES[d.grade][1]);let recipe=null;
  if(random()<.065){recipe=findFishRecipe(random,d);if(recipe)learnFishRecipe(recipe.id,false)}
  let prior=$('notice').textContent||'';notify('Caught '+msg+(recipe?'\nRecipe learned: '+recipe.dish:'')+(prior?'\n'+prior:''),4);
  return d

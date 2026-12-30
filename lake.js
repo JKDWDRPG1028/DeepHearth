@@ -59,7 +59,7 @@ function lakeGather(p,now=Date.now()){
  if(!addMat(id,grade))return false;lakeStock()[p.id]={until:now+LAKE_NODE_CD};trainProf(job);let msg=matLabel(id,grade);
  if(Math.random()<(ore?.18:.13)){let g=qualityGrade(job,player.maxFloor),extra=ore?'gem':'seed';if(addMat(extra,g))msg+=' + '+matLabel(extra,g)}
  if(ore){let stones=rawStoneDrops(Math.random,p.variant,player.maxFloor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}
- burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);log(msg);notify('Gathered '+msg,4);persist();return true
+ burst(p.x,p.y-7,MATERIAL_GRADES[grade][1],12);logMaterialBundle(msg);notify('Gathered '+msg,4);persist();return true
 }
 function validLakeSave(s){
  const obj=q=>q&&typeof q==='object'&&!Array.isArray(q),finite=Number.isFinite;
@@ -216,7 +216,7 @@ function lakeRollFish(p,random=Math.random){
 }
 function landLakeFish(f,random=Math.random){
  let d=lakeRollFish(f.spot,random);if(!d||!addMat(d.id,d.grade))return false;let recipe=null;if(random()<(f.spot.habitat==='ruins'?.12:.065)){let list=FISH_SPECIES.filter(q=>!fishRecipeKnown(q.id));if(d.lakeOnly&&!fishRecipeKnown(d.id)&&random()<.65)recipe=d;else if(list.length)recipe=list[Math.min(list.length-1,Math.floor(random()*list.length))];if(recipe)learnFishRecipe(recipe.id,false)}
- log('Caught '+matLabel(d.id,d.grade));notify('Caught '+matLabel(d.id,d.grade)+(recipe?'\nRecipe learned: '+recipe.dish:''),4);return true
+ log('Caught '+matLabel(d.id,d.grade),MATERIAL_GRADES[d.grade][1]);notify('Caught '+matLabel(d.id,d.grade)+(recipe?'\nRecipe learned: '+recipe.dish:''),4);return true
 }
 function setBoatButton(button,icon,label,description,visible=true,disabled=false){
  button.hidden=!visible;button.disabled=disabled;

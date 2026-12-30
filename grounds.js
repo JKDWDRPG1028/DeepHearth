@@ -67,7 +67,7 @@ function gatherNode(p,now=Date.now()){
  addMat(id,grade);let msg=matLabel(id,grade);
  if(p.node==='ore'&&Math.random()<.18){let r=qualityGrade('mining',player.maxFloor);addMat('gem',r);msg+=' + '+matLabel('gem',r)}
  if(p.node==='ore'){let stones=rawStoneDrops(Math.random,p.variant,player.maxFloor);if(stones.length)msg+=' + '+stones.join(' + ');let bonus=petMiningBonus();if(bonus)msg+=' + '+bonus}if(p.node==='herb'&&Math.random()<.13){let r=rollMatGrade();addMat('seed',r);msg+=' + '+matLabel('seed',r)}
- burst(p.x,p.y-6,MATERIAL_GRADES[grade][1],12);notify(msg,4);log(msg);persist();return true
+ burst(p.x,p.y-6,MATERIAL_GRADES[grade][1],12);notify(msg,4);logMaterialBundle(msg);persist();return true
 }
 function plantPlot(p,grade,now=Date.now()){
  if(!atHearthGrounds()||!scene.props.includes(p)||p.node!=='plot'||dist(player,p)>60||plotState(p)||!Number.isInteger(grade)||grade<0||grade>7||!useMat('seed',grade,1))return false;
