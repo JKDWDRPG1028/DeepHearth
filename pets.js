@@ -57,7 +57,7 @@ function companionPanel(){
 function addPetSanctuaryFloor(s,packed){
  if(s.home||s.secretKind)return;
  if(!packed&&!player?.frontier){let candidates=RARE_PETS.filter(p=>!petOwned(p.id)),r=rng(s.seed^0x38d761bf);
-  if(candidates.length&&r()<PET_SANCTUARY_RATE){let p=guaranteedGuildGate(s,PET_GATE,rng(s.seed^0x74bc910d)),d=candidates[Math.floor(r()*candidates.length)];s.props.push({...p,id:"wild-sanctuary",type:"guildGate",kind:PET_GATE,companionId:d.id,petBonded:false})}
+  if(candidates.length&&r()<chaosHiddenRate(s,PET_SANCTUARY_RATE)){let p=guaranteedGuildGate(s,PET_GATE,rng(s.seed^0x74bc910d)),d=candidates[Math.floor(r()*candidates.length)];s.props.push({...p,id:"wild-sanctuary",type:"guildGate",kind:PET_GATE,companionId:d.id,petBonded:false})}
  }
  // All saved entrances remain at their original position, even across
  // other character discoveries. Reuse the existing door facade.

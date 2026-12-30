@@ -90,7 +90,7 @@ function addHiddenRealmsFloor(s,packed){
  if(packed||player?.frontier||s.home||s.secretKind)return;
  let random=rng(s.seed^0x5e670b91),placement=rng(s.seed^0x30a3cdef);
  for(let [k,rate] of [["runecarver",RUNE_SHOP_RATE],["kaldhavn",SETTLEMENT_RATE]]){
-  if(random()>=rate)continue;
+  if(random()>=chaosHiddenRate(s,rate))continue;
   let p=guaranteedGuildGate(s,k,placement);
   s.props.push({...p,id:"hidden-"+k,type:"guildGate",kind:k,hiddenVisited:false});
   if(!s.architecture.some(a=>a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})

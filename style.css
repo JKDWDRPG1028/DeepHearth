@@ -382,3 +382,11 @@ html, body, #game, #game * {
 #restDock.is-scouting button{min-height:36px;padding:7px 9px;white-space:nowrap}
 #restDock.is-scouting #restStatus{margin:0;padding:3px 8px;border:1px solid #607c8190;border-radius:4px;background:#121c23bb;color:#9ae4ef;font:600 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){#restDock.is-scouting{bottom:calc(53px + env(safe-area-inset-bottom));right:max(13px,env(safe-area-inset-right));width:187px}}
+
+/* Chaos pouch and preparation: compact on narrow viewports, full stat text. */
+.chaos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px;margin:9px 0}
+.chaos-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:79px;border:1px solid var(--orb);background:linear-gradient(150deg,#292632,#151922);border-radius:6px;padding:4px;box-shadow:inset 0 0 9px #0d1018}
+.chaos-tile canvas{width:32px;height:32px;image-rendering:pixelated}.chaos-tile b{color:var(--orb);font-size:11px}.chaos-tile small{font-size:10px;color:#a6a5ac}
+.chaos-card{border:1px solid var(--orb);background:linear-gradient(130deg,#25242a,#171c22);padding:10px;border-radius:7px;margin:10px 0}
+.chaos-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:9px}
+.chaos-columns>div{min-width:0}.chaos-columns strong{display:block;color:#dfbaa0;margin-bottom:6px}.chaos-columns>div+div strong{color:#b3d9af}.chaos-columns small{display:block;margin:5px 0;color:#e4dacb;line-height:1.3;overflow-wrap:anywhere;font-size:12px}

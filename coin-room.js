@@ -6,7 +6,7 @@ GUILD_PROP_TYPES.push("coinSeat","coinDecor");
 
 function coinFloorRoll(seed,floor){return rng((seed^Math.imul(floor+17,0x735a8b21)^0xa121d5ff)>>>0)()}
 function addCoinRoom(s,packed){
- if(packed||s.home||s.secretKind||s.arena||coinFloorRoll(s.seed,s.floor)>=COIN_ROOM_RATE)return;
+ if(packed||s.home||s.secretKind||s.arena||coinFloorRoll(s.seed,s.floor)>=chaosHiddenRate(s,COIN_ROOM_RATE))return;
  const rand=rng((s.seed^0xba43ef29)>>>0),reachable=dungeonReachable(s),boss=guardianRoom(s);
  const legal=p=>reachable.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32))&&dist(p,s.start)>120&&!pointInRoom(p,boss)&&s.props.every(q=>q.used||dist(q,p)>(q.type==="guildGate"?72:q.type==="stairs"?65:35))&&s.enemies.every(e=>e.dead||dist(e,p)>36);
  let spots=s.architecture.filter(a=>["door","niche"].includes(a.type)).map(a=>({x:a.x,y:a.y+17,ax:a.x,ay:a.y,arch:a.type,added:false})).filter(legal);

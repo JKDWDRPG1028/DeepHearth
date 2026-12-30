@@ -64,6 +64,7 @@ function resetExpeditionMode(){endRest();tacticalScene=null;tacticalStates.clear
 function toggleRest(){
  if(resting){endRest('You stand up');return}
  if(!expeditionMain()||paused)return;
+ if(guildStealth()){breakGuildStealth();notify("Stealth ended to rest")}
  if(inCombatSafe()||cast||dash||strike||fishing||blocking()||shadowHold>0||Object.values(player.statuses||{}).some(a=>a.left>0)){notify('Find a safe moment to rest');return}
  resting=true;keys={};clearWalkPad();attackHeld=false;phase=0;player.dir=2;
  if(pet){let p=lootSpot(player.x-15,player.y+10,player);pet.x=p.x;pet.y=p.y;pet.moving=false;pet.gait=0}
@@ -82,18 +83,18 @@ function scoutDesiredHeading(e){let d=direction(e.dir);return Math.atan2(d.y,d.x
 function scoutAngleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
 function scoutGaze(e){
  let desired=scoutDesiredHeading(e);
- if(!scouting)return {angle:desired,target:desired,tell:0};
- scouting.gazes??=new Map();
- let g=scouting.gazes.get(e);
- if(!g){g={angle:desired,target:desired,tell:0};scouting.gazes.set(e,g)}
+ let state=reconState();if(!state)return {angle:desired,target:desired,tell:0};
+ state.gazes??=new Map();
+ let g=state.gazes.get(e);
+ if(!g){g={angle:desired,target:desired,tell:0};state.gazes.set(e,g)}
  return g
 }
 function scoutEnemyDir(e){
- if(!scouting)return e.dir;
+ if(!reconState())return e.dir;
  return ((Math.round(scoutGaze(e).angle/(Math.PI/2))+1)%4+4)%4
 }
 function tickScoutCones(dt){
- if(!scouting||scouting.scene!==scene)return;
+ let state=reconState();if(!state||state.scene!==scene)return;
  for(let e of scene.enemies){
   if(!scoutConeCandidate(e))continue;
   let g=scoutGaze(e),desired=scoutDesiredHeading(e),delta=scoutAngleDelta(g.angle,g.target);
@@ -134,11 +135,11 @@ function checkScoutDetection(){
  recallScout('Spotted! Companion recalled.');return true
 }
 function drawScoutCones(c,s){
- if(!scouting||!pet)return;
- let vision=scoutingProfile()[1];
+ let observer=reconObserver();if(!observer)return;
+ let vision=reconVision();
  for(let e of s.enemies){
   if(!scoutConeCandidate(e))continue;
-  let distance=dist(e,pet),bear=Math.atan2(pet.y-e.y,pet.x-e.x);
+  let distance=dist(e,observer),bear=Math.atan2(observer.y-e.y,observer.x-e.x);
   if(distance>vision||scoutConeRay(e,bear,distance)<distance-1e-8)continue;
   let g=scoutGaze(e),angle=g.angle,length=scoutConeRange();
   c.save();c.beginPath();c.moveTo(e.x,e.y);
@@ -218,7 +219,7 @@ function inCombatSafe(){return !!player&&!!scene&&(inCombat()||(!guildStealth()&
 function useRestProvision(id){if(resting&&!scouting){if(!eatProvision(id))notify('Provision unavailable or not needed');syncRestUI()}}
 function trapState(p){let t=tacticalStates.get(p.id);if(!t){t={phase:'idle',left:0,angle:0,hit:0};tacticalStates.set(p.id,t)}return t}
 function trapDamage(fraction,flat,school){
- let origin=scene,raw=Math.max(stat().hp*fraction,flat+scene.floor*1.4)*petTrapFactor();
+ let origin=scene,raw=Math.max(stat().hp*fraction,flat+scene.floor*1.4)*petTrapFactor()*chaosTrapFactor(origin);
  let n=damagePlayer(raw,school,'area',scene.floor,false);return scene===origin?n:0;
 }
 function trapWarning(p,t,time){t.phase='warning';t.left=time;t.total=time;t.aim=Math.atan2(player.y-p.y,player.x-p.x);t.angle=0;}
@@ -258,6 +259,7 @@ function trapColor(p){return p.type==='guildTrap'?'#ffffff':TACTICAL_TYPES[p.kin
 function trapDetected(p,map=false){
  if(current!=='dungeon'||!player||p.used||!['guildTrap','tacticalTrap'].includes(p.type))return false;
  if(scouting&&pet&&petDefinition().fly)return !!p.scouted&&(map||dist(p,pet)<=scoutingProfile()[1]&&scoutLOS(pet,p));
+ if(rogueReconActive())return dist(p,player)<=STEALTH_VISION&&scoutLOS(player,p);
  return player.pet==='raven'&&dist(p,player)<=150&&lineClear(player,p);
 }
 function drawTrapDetection(c,s){

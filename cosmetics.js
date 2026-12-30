@@ -67,7 +67,7 @@ function validateCosmeticSave(s){
  for(let p of Object.values(s.chars)){if(!p.bag.every(add)||!(p.cosmeticBag||[]).every(add)||!Object.values(p.skins||{}).every(add))return false;for(let run of [p.run,p.frontier?.run].filter(Boolean)){for(let l of [...run.loot,...run.props.flatMap(q=>q.side?.loot||[])])if(l.type==='cosmetic'&&!add(l.item))return false}}
  return true
 }
-function cosmeticChance(source,tier){return COSMETIC_TIERS[tier].boss*(source==='boss'?1:source==='enemy'?.04:source==='pot'?.015:0)}
+function cosmeticChance(source,tier){let d=COSMETIC_TIERS[tier];return d.boss*(source==='boss'?1:source==='enemy'?.04:source==='pot'?.015:0)*(d.rarity<=3?1.20:1)}
 function rollCosmetic(source,rand=Math.random){
  let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],v=Math.floor(rand()*7);return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
  return null
@@ -82,7 +82,12 @@ function appearanceDiscovery(d){
 }
 function tickAppearanceAlert(){if(cosmeticAlertUntil&&clock>=cosmeticAlertUntil){$('appearanceAlert').hidden=true;cosmeticAlertUntil=0}}
 function clearAppearanceAlert(){if($('appearanceAlert'))$('appearanceAlert').hidden=true;cosmeticAlertUntil=0}
-function maybeDropCosmetic(x,y,source){let d=rollCosmetic(source);if(!d)return false;drop(x,y,'cosmetic',{item:makeCosmetic(d)});appearanceDiscovery(d);return true}
+function maybeDropCosmetic(x,y,source,frontierBoss=false){
+ if(!['boss','enemy','pot'].includes(source))return false;
+ normChaosHero(player);let d=rollCosmetic(source);
+ if(!d&&source==='boss'&&frontierBoss){if(player.cosmeticDryBosses>=19){let t=COSMETIC_TIERS.findIndex(q=>q.rarity===0),c=Math.random()<.65?cl:pick(CLASSES.filter(q=>q!==cl));d=SKIN_BY_ID.get(c.id+':'+t+':'+integer(0,6))}else player.cosmeticDryBosses++}
+ if(!d)return false;player.cosmeticDryBosses=0;drop(x,y,'cosmetic',{item:makeCosmetic(d)});appearanceDiscovery(d);return true
+}
 function takeCosmetic(l){if(player.cosmeticBag.length>=COSMETIC_PACK_SIZE){if(clock-(l.warn||0)>3){log('Appearance pouch full — appearance left on the ground');l.warn=clock}return false}
  // Remove the ground reference before saving to prevent duplicate items.
  if(scene.loot.includes(l))scene.loot=scene.loot.filter(q=>q!==l);

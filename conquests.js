@@ -41,7 +41,7 @@ function addConquestFloor(s,packed){
  s.conquestsGenerated=true;if(packed||player?.frontier||s.home||s.secretKind)return;
  let roll=rng(s.seed^0x65a8fd3b),place=rng(s.seed^0x2e457b3d);
  if(roll()<LEGEND_RATE){let i=Math.floor(roll()*LEGENDS.length),p=guildFloorPoint({...s,rooms:s.rooms.filter((r,j)=>j!==15)},place,160);if(p){let e=makeEnemy(ENEMIES[LEGEND_FIRST+i],p,s.floor,"wandering-legend-0");e.element=LEGENDS[i].element;e.enemyRarity=4;s.enemies.push(e)}}
- if(roll()<VAULT_RATE){let i=Math.floor(roll()*VAULTS.length),v=VAULTS[i],p=guaranteedGuildGate(s,v.id,place);s.props.push({...p,id:"ancientVault",type:"guildGate",kind:v.id,unlocked:false});if(!s.architecture.some(a=>a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})}
+ if(roll()<chaosHiddenRate(s,VAULT_RATE)){let i=Math.floor(roll()*VAULTS.length),v=VAULTS[i],p=guaranteedGuildGate(s,v.id,place);s.props.push({...p,id:"ancientVault",type:"guildGate",kind:v.id,unlocked:false});if(!s.architecture.some(a=>a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})}
 }
 function conquestReward(e){
  if(scene.secretKind)return;let i=legendIndex(e),d=ENEMIES[e.type],c=conquestCounts();

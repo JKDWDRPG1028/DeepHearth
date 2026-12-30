@@ -17,7 +17,7 @@ function addMarketFloor(s,packed){
  const pots=s.architecture.filter(a=>a.type==='pot');s.architecture=s.architecture.filter(a=>a.type!=='pot');
  if(!packed?.marketGenerated){
   const rand=rng(s.seed^0x2475f182);
-  if(rand()<.10){let p=guaranteedGuildGate(s,'market',rand);s.props.push({...p,id:'guildGate-market',type:'guildGate',kind:'market'});if(!s.architecture.some(a=>a.type===p.arch&&dist(a,{x:p.ax,y:p.ay})<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})}
+  if(rand()<chaosHiddenRate(s,.10)){let p=guaranteedGuildGate(s,'market',rand);s.props.push({...p,id:'guildGate-market',type:'guildGate',kind:'market'});if(!s.architecture.some(a=>a.type===p.arch&&dist(a,{x:p.ax,y:p.ay})<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})}
   for(let p of pots)s.props.push({...p,id:'pot-'+p.x+'-'+p.y,type:'breakablePot'});
   for(let i=s.props.filter(p=>p.type==='breakablePot').length;i<3;i++){let p=guildFloorPoint(s,rand);if(p)s.props.push({...p,id:'pot-extra-'+i,type:'breakablePot',variant:i})}
  }
@@ -55,7 +55,7 @@ function marketPanel(){
  for(let [i,q] of gate.stock.entries()){let it=q.item,r=RARITIES[it.rarity];html+='<section class="stat-group"><div class="stat-row"><span><strong style="color:'+r[1]+'">'+esc(it.name)+'</strong><small>'+r[0]+' · Lv '+it.level+' · '+esc(it.slot)+'</small><small>'+esc(itemStatText(it))+'</small></span><b>'+coin(q.price)+'</b></div><button data-market-buy="'+i+'" '+(q.sold||player.gold<q.price||player.bag.length>=PACK_SIZE?'disabled':'')+'>'+(q.sold?'Sold':'Buy · '+coin(q.price))+'</button></section>'}
  openPanel('market',html);closeButton();$('marketSell').onclick=()=>inventoryPanel(null,true);document.querySelectorAll('[data-market-buy]').forEach(b=>b.onclick=()=>{if(purchaseMarket(+b.dataset.marketBuy))marketPanel()})
 }
-function breakDungeonPot(p){if(p.used||!scene.props.includes(p)||p.type!=='breakablePot')return false;p.used=true;drop(p.x,p.y,'currency',{amount:Math.max(1,Math.round(integer(1,4)*(1+scene.floor*.25)))});burst(p.x,p.y-8,'#b98f70',8);log('Pot broken');maybeDropCosmetic(p.x,p.y,'pot');persist();return true}
+function breakDungeonPot(p){if(p.used||!scene.props.includes(p)||p.type!=='breakablePot')return false;p.used=true;drop(p.x,p.y,'currency',{amount:Math.max(1,Math.round(integer(1,4)*(1+scene.floor*.25)))});burst(p.x,p.y-8,'#b98f70',8);log('Pot broken');maybeDropCosmetic(p.x,p.y,'pot');maybeDropChaosOrb(p);persist();return true}
 function drawMarketProp(c,p){
  let x=p.x,y=p.y;
  if(p.type==='breakablePot'){prop(c,x,y,'pot',p.variant||0,clock);return true}

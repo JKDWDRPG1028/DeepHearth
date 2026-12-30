@@ -107,7 +107,7 @@ function generateTrialBoard(seed){
 }
 function addRuneTrialFloor(s,packed){
  if(packed||s.home||s.secretKind||player?.frontier||player?.trialLearned?.length>=14)return;
- if(rng(s.seed^0x5d62d9ac)()>=TRIAL_RATE)return;
+ if(rng(s.seed^0x5d62d9ac)()>=chaosHiddenRate(s,TRIAL_RATE))return;
  let p=guaranteedGuildGate(s,'runeTrial',rng(s.seed^0x614814e1));
  s.props.push({...p,id:'rune-trial',type:'guildGate',kind:'runeTrial'});
  if(!s.architecture.some(a=>a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2))s.architecture.push({x:p.ax,y:p.ay,type:p.arch,variant:0})
@@ -251,7 +251,7 @@ function trialCodex(){
  html+='<h3>Original signatures</h3>'+cl.skills.map(s=>'<div class="recipe-card"><strong>'+esc(s[0])+'</strong><small>'+esc(s[1])+' · '+s[2]+' resource · '+s[3]+'s base recovery</small></div>').join('');
  let surv=SURVIVAL[cl.id];html+='<div class="recipe-card"><strong>'+esc(surv.name)+' · Survival</strong><small>'+esc(surv.desc)+'</small></div>';
  let training=meleeTraining();html+='<div class="recipe-card"><strong>Dash</strong><small>Three sequentially recharging dash charges, usable while moving · '+(training?.dashCost||16)+' energy · '+(training?.dashCD||2.9)+'s base recovery'+(training?' · brief melee invulnerability':'')+'.</small></div>';
- if(guildJoined()){let k=guildFor(cl.id),ability=k==='eldr'?['Rejuvenation & sacred reach',ELDR_PASSIVE_DESC]:k==='hunter'?['Twin Shot','Always active: 15% chance per basic bow shot to fire a second full-damage arrow.']:k==='thief'?['Stealth & Pickpocket','Become undetectable for 15 seconds (20 energy); attacking ends stealth. Pickpocket a living enemy once while hidden (8 energy); stolen loot is additional. Neither has a cooldown.']:k==='fighter'?['Rally','+30% damage and +12 percentage points life steal for 12 seconds · 20 resource · 75s recovery.']:['Well of Knowledge','Random 30-second blessing: +30% basic casting speed, burning aura, or frost chains · 30 resource · 120s recovery.'];html+='<div class="recipe-card"><strong>'+esc(ability[0])+' · Guild</strong><small>'+esc(ability[1])+'</small></div>'}
+ if(guildJoined()){let k=guildFor(cl.id),ability=k==='eldr'?['Rejuvenation & sacred reach',ELDR_PASSIVE_DESC]:k==='hunter'?['Twin Shot','Always active: 15% chance per basic bow shot to fire a second full-damage arrow.']:k==='thief'?['Stealth & Pickpocket','Hide for 15 seconds (20 energy); move 30% slower and avoid visible enemy detection cones. Detection, attacking or dashing ends stealth. Pickpocket a living enemy once while hidden (8 energy); stolen loot is additional. Neither has a cooldown.']:k==='fighter'?['Rally','+30% damage and +12 percentage points life steal for 12 seconds · 20 resource · 75s recovery.']:['Well of Knowledge','Random 30-second blessing: +30% basic casting speed, burning aura, or frost chains · 30 resource · 120s recovery.'];html+='<div class="recipe-card"><strong>'+esc(ability[0])+' · Guild</strong><small>'+esc(ability[1])+'</small></div>'}
 
  if(path)html+='<div class="recipe-card"><strong>'+esc(path[1])+' · '+esc(path[0])+'</strong><small>'+esc(PATH_DESC[path[2]])+' · 10% stronger specialization potency · 9.5s recovery</small></div>';
  html+='<h3>Discovered castable abilities</h3>'+(list.some(d=>!d.passive)?list.filter(d=>!d.passive).map(d=>'<div class="recipe-card"><strong style="color:#bba6e0">'+esc(d.name)+'</strong><small>'+esc(trialDesc(d))+'</small></div>').join(''):'<p class="muted">Discover a Loom of Echoes to learn additional abilities.</p>')+trialPassiveHtml()+'<button id="codexStats">Character stats</button>';
