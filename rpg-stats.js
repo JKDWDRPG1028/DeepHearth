@@ -199,9 +199,9 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
  v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);if(blockable&&blocking()&&['melee','projectile','area'].includes(kind)){let prevented=v*.60;v*=.40;blockSparks();addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
 }
-function isBeacon(l){return !!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
+function isBeacon(l){return l.type==='chaosOrb'&&validChaosLoot(l)||!!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){
- if(!isBeacon(l))return;let col=RARITIES[l.item.rarity][1],h=63+Math.sin(clock*3+l.x*.02)*4;
+ if(!isBeacon(l))return;let orb=l.type==='chaosOrb',col=orb?CHAOS_TIERS[l.orb.tier][1]:RARITIES[l.item.rarity][1],h=(orb?44:63)+Math.sin(clock*3+l.x*.02)*4;
  c.save();c.globalAlpha=.94;
  let g=c.createLinearGradient(l.x,l.y-h,l.x,l.y);g.addColorStop(0,col+'00');g.addColorStop(.35,col+'46');g.addColorStop(.85,col+'da');g.addColorStop(1,col);
  c.fillStyle=g;c.fillRect(l.x-3,l.y-h,6,h);c.fillStyle=col;c.globalAlpha=.88;c.fillRect(l.x-1,l.y-h*.57,2,h*.57);

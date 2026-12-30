@@ -1,4 +1,10 @@
-# Deephearth v1.47.1 — Chaos Safeguard
+# Deephearth v1.47.2 — Clear Architecture
+
+## v1.47.2 — Clear Architecture
+- Architecture no longer draws a large full-width help panel or central activation message. Compact circular Done, Next, Rotate, Floor/Table and Cancel buttons sit above Grab/Place (beside it on landscape). Only applicable controls appear. The target name and placement validity move below the minimap. All existing placement, rotation, collision and exit protections remain.
+- Chaos Orbs were confirmed to drop from actual breakable dungeon pots only. Across 36 generated dungeon floors the sample contained 3–12 pots, mean 5.81. Natural drop probability remains 2% per pot; all six natural tier odds remain unchanged. After 49 consecutive eligible pot misses, the 50th pot guarantees a Common orb if the natural roll misses. Any orb drop resets the per-character count, which is persisted; existing saves start the count at zero because prior pot history was not tracked. Orb drops add a rarity-colored log message and small ground beacon. Pickup and all bank/scrap features are unchanged.
+- Seven focused tests passed, alongside 15 Chaos and 10 Chaos Safeguard regression checks, the existing furnishing placement and rendering test suite, and real generated-floor loot interaction/pickup/save validation. Physical iPhone/browser visual verification was not possible; the mobile layout was updated in CSS and its control states tested.
+- Export JSON before installing the cumulative update-only archive at your GitHub repository root, overwriting matching files. The complete build is also supplied.
 
 ## v1.47.1 — Chaos Safeguard
 - On the third death associated with an active Chaos dungeon floor, all orb enemy stat/element, recovery/movement, trap and reward modifiers are stripped and all orb-added traps disappear. The per-floor death count persists across saves and Hearth returns. Keep defeated foes, map exploration, opened entrances, spent containers and earned loot. Normal death penalties still apply; the consumed orb is not refunded. Floor resets do not regenerate or reroll the map. Previously active v1.47 floors use their original normal enemy-generation formulas to restore stats.

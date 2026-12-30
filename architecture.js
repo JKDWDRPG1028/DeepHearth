@@ -88,7 +88,7 @@ function architectActive(){return !!(save.home.craftsmen.includes('architect')&&
 function architectOpen(){
  let owned=save.home.decor,books=ARCH_BOOKS.filter(d=>owned.includes(d.id)).length,shelves=ARCH_SHELVES.filter(d=>owned.includes(d.id)).length;
  openPanel('architect',header('Eirik Stonewright')+'<p>Make this Hearth your own. Walk to a furnishing, grab it, carry it beside you, rotate it and place it. Small treasures can sit on tables. Your changes are shared by all your characters.</p><p>Doors, bridges, walls, water, service entrances and paths remain protected. Ore and herb nodes must stay outside.</p>'+((scene.archPlacementRecoveries||[]).length?'<p class="muted">Some saved placements were obstructed by new discoveries. They are safely at their original display locations; move them again when ready.</p>':'')+'<div class="item"><div>Bookshelves <strong>'+shelves+' / 12</strong><br>Books <strong>'+books+' / 240</strong></div></div><div class="foot"><button id="startArchitecture" class="primary">Activate architecture mode</button></div>');
- closeButton();$('startArchitecture').onclick=()=>{if(!scene?.homestead||!save.home.craftsmen.includes('architect'))return;closePanel();releaseBlock();architectMode={scene,held:null,turn:0,index:0,last:''};syncArchitectUI();notify('Architecture mode — approach a furnishing',3)}
+ closeButton();$('startArchitecture').onclick=()=>{if(!scene?.homestead||!save.home.craftsmen.includes('architect'))return;closePanel();releaseBlock();architectMode={scene,held:null,turn:0,index:0,last:''};syncArchitectUI()}
 }
 function architectCandidates(){if(!architectActive())return [];let list=scene.props.filter(p=>architectMovable(p)&&dist(p,player)<Math.max(52,(p.fw||0)/2+28));return list.sort((a,b)=>dist(a,player)-dist(b,player)||architectKey(a).localeCompare(architectKey(b)))}
 function architectNearest(){let list=architectCandidates();return list.length?list[(architectMode.index||0)%list.length]:null}
@@ -118,9 +118,11 @@ function archAccessOK(s,p){
  return targets.every(q=>!reached(before,q)||reached(after,q))
 }
 function syncArchitectUI(){
- let active=architectActive(),dock=$('architectDock');if(!dock)return;dock.hidden=!active;$('game').classList.toggle('architect-mode',active);$('interact').querySelector('small').textContent=active?(architectMode.held?'Place':'Grab'):'Interact';if(!active)return;
- let m=architectMode,p=m.held||architectNearest();$('architectStatus').textContent=p?(m.held?'Carrying: ':'Grab: ')+architectName(p):'Walk up to a furnishing';$('archRotate').hidden=!m.held;$('archCancel').hidden=!m.held;$('archCycle').hidden=!!m.held;$('archSurface').hidden=!m.held?.archSmall;$('archSurface').textContent=m.floor?'Use tabletop':'Place on floor';
- if(m.held)$('architectHint').textContent=archCandidate().ok?'Clear placement · '+(m.turn*90)+'°':'Move to a clear spot';else $('architectHint').textContent='Select another nearby item with Next.'
+ let active=architectActive(),dock=$('architectDock'),info=$('architectInfo');if(!dock)return;dock.hidden=!active;info.hidden=!active;$('game').classList.toggle('architect-mode',active);let interact=$('interact'),label=active?(architectMode.held?'Place':'Grab'):'Interact';interact.querySelector('small').textContent=label;interact.setAttribute('aria-label',label);if(!active)return;
+ let m=architectMode,list=m.held?[]:architectCandidates(),p=m.held||list.length&&list[(m.index||0)%list.length];
+ $('architectStatus').textContent=p?(m.held?'Carrying: ':'Grab: ')+architectName(p):'Architecture';$('archRotate').hidden=!m.held;$('archCancel').hidden=!m.held;$('archCycle').hidden=!!m.held||list.length<2;$('archSurface').hidden=!m.held?.archSmall;
+ $('archSurfaceLabel').textContent=m.floor?'Table':'Floor';$('archSurface').setAttribute('aria-label',m.floor?'Use tabletop':'Place on floor');$('archSurface').title=m.floor?'Use tabletop':'Place on floor';
+ let hint=$('architectHint');if(m.held){let ok=archCandidate().ok;hint.textContent=ok?'Clear · '+(m.turn*90)+'°':'Blocked · '+(m.turn*90)+'°';hint.style.color=ok?'#bde2a7':'#f09e8e'}else{hint.textContent=p?(list.length>1?'Grab or cycle':'Tap Grab'):'Approach a furnishing';hint.style.color='#c2b9a9'}
 }
 function architectRotate(){if(architectActive()&&architectMode.held){architectMode.turn=(architectMode.turn+1)%4;syncArchitectUI()}}
 function architectCycle(){if(architectActive()&&!architectMode.held){architectMode.index++;syncArchitectUI()}}

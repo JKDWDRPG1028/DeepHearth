@@ -2,7 +2,7 @@
 // One immutable, single-use orb per forward dungeon floor. All numbers on an
 // orb are rolled when it drops; never recomputed by opening menus or reloading.
 const CHAOS_TIERS=[['Common','#b9b7b4',62],['Uncommon','#6cb765',24],['Rare','#6099e7',9],['Epic','#ae79ef',3.5],['Legendary','#f0a142',1.2],['Mythic','#ef5d66',.3]];
-const CHAOS_DROP_RATE=.02,CHAOS_POUCH=96;
+const CHAOS_DROP_RATE=.02,CHAOS_POUCH=96,CHAOS_POT_LIMIT=50;
 const CHAOS_DIFFICULTIES={
  frost:{name:'Frost affinity',min:8,max:14,desc:v=>'Frost enemies deal +'+v+'% damage'},
  fire:{name:'Fire affinity',min:8,max:14,desc:v=>'Fire enemies deal +'+v+'% damage'},
@@ -44,11 +44,12 @@ function validChaosOrb(o){
  return !!o&&typeof o.id==='string'&&o.id.length>0&&o.id.length<150&&Number.isInteger(o.tier)&&o.tier>=0&&o.tier<6&&valid(o.difficulties,CHAOS_DIFFICULTIES)&&valid(o.rewards,CHAOS_REWARDS)&&o.difficulties.filter(q=>CHAOS_ELEMENTS.includes(q.key)).length<=2
 }
 function validChaosLoot(l){return l?.type==='chaosOrb'&&validChaosOrb(l.orb)}
-function normChaosHero(p){p.chaosOrbs||=[];p.cosmeticDryBosses=Math.max(0,Math.min(19,Math.floor(Number(p.cosmeticDryBosses)||0)));return p}
+function normChaosHero(p){p.chaosOrbs||=[];p.chaosDryPots=Math.max(0,Math.min(CHAOS_POT_LIMIT-1,Math.floor(Number(p.chaosDryPots)||0)));p.cosmeticDryBosses=Math.max(0,Math.min(19,Math.floor(Number(p.cosmeticDryBosses)||0)));return p}
 function validChaosSave(s){
  let ids=new Set(),add=o=>validChaosOrb(o)&&!ids.has(o.id)&&(ids.add(o.id),true);
  for(let row of s.home.stockBank||[])if(row.orb&&(!validChaosBankRow(row)||!add(row.orb)))return false;
  for(let p of Object.values(s.chars||{})){
+  if(p.chaosDryPots!=null&&(!Number.isInteger(p.chaosDryPots)||p.chaosDryPots<0||p.chaosDryPots>=CHAOS_POT_LIMIT))return false;
   if(p.cosmeticDryBosses!=null&&(!Number.isInteger(p.cosmeticDryBosses)||p.cosmeticDryBosses<0||p.cosmeticDryBosses>19))return false;
   if(p.chaosOrbs!=null&&(!Array.isArray(p.chaosOrbs)||p.chaosOrbs.length>CHAOS_POUCH||!p.chaosOrbs.every(add)))return false;
   for(let r of [p.run,p.frontier?.run].filter(Boolean)){
@@ -84,8 +85,11 @@ function chaosSlowingHit(dealt,kind,origin){
  let a=player.statuses.chill;player.statuses.chill={left:Math.max(a?.left||0,n),tick:1,power:0};
 }
 function maybeDropChaosOrb(p,random=Math.random){
- if(!p||p.type!=='breakablePot'||!p.used||random()>=CHAOS_DROP_RATE)return false;
- let orb=makeChaosOrb(random);drop(p.x,p.y,'chaosOrb',{orb,wait:.8});notify(CHAOS_TIERS[orb.tier][0]+' Chaos Orb found!',3);return true
+ if(!p||p.type!=='breakablePot'||!p.used)return false;
+ normChaosHero(player);let natural=random()<CHAOS_DROP_RATE;
+ if(!natural&&player.chaosDryPots<CHAOS_POT_LIMIT-1){player.chaosDryPots++;return false}
+ let orb=natural?makeChaosOrb(random):makeChaosOrb(random,0);player.chaosDryPots=0;
+ drop(p.x,p.y,'chaosOrb',{orb,wait:.8});log(chaosOrbTitle(orb)+' dropped',CHAOS_TIERS[orb.tier][1]);notify(chaosOrbTitle(orb)+' found!',3);return true
 }
 function takeChaosOrb(l){
  if(!validChaosLoot(l))return false;
