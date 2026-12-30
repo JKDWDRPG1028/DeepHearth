@@ -74,7 +74,7 @@ function gasInside(a,r,horizontal,side){if(!pointInRoom(a,r))return false;let mi
 function gasBounds(r,p){let x=r.x*32,y=r.y*32,w=r.w*32,h=r.h*32;if(p.horizontal){h/=2;if(p.side)y+=h}else{w/=2;if(p.side)x+=w}return {x,y,w,h}}
 function startCatastrophe(s,boss){
  let r=guardianRoom(s);if(!r||!guardianPillars(s).length||warded(boss,s))return false;
- s.catastrophe={left:CATASTROPHE_TIME,total:CATASTROPHE_TIME,source:roomCenter(r)};boss.wind=0;boss.intent=null;boss.charge=null;boss.cd=1.1;hazards=hazards.filter(h=>h.caster!==boss.id);notify('TAKE COVER — HIDE BEHIND A PILLAR',CATASTROPHE_TIME+.1);return true
+ s.catastrophe={left:CATASTROPHE_TIME,total:CATASTROPHE_TIME,source:roomCenter(r)};boss.wind=0;boss.intent=null;boss.charge=null;boss.cd=1.1;for(let e of s.enemies)if(e.intent?.reaction)interruptEnemy(e);hazards=hazards.filter(h=>h.caster!==boss.id);notify('TAKE COVER — HIDE BEHIND A PILLAR',CATASTROPHE_TIME+.1);return true
 }
 function tickDeepCombat(dt){
  let s=scene;if(!s||current!=='dungeon'||s.home||s.secretKind||s.arena)return;

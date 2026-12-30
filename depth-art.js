@@ -34,11 +34,17 @@ function drawDungeonLight(c,s,px,py){
 }
 function drawCombatWarnings(c,s){
  for(let e of s.enemies){if(e.dead||!e.intent||e.wind<=0||dist(e,player)>225||!lineClear(player,e))continue;let a=e.intent,angle=Math.atan2(a.aim.y,a.aim.x),progress=clamp(1-e.wind/a.time,0,1);c.save();c.strokeStyle='#ef9a6e';c.fillStyle='rgba(184,61,36,.27)';c.lineWidth=1.5;
- if(a.kind==='basicMelee'){c.strokeStyle='#f4dfb0';c.fillStyle='rgba(231,185,104,.12)';c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.37,angle+1.37);c.closePath();c.fill();c.stroke()}
+ if(a.kind==='reactionBlock'){c.strokeStyle='#f7c26f';c.fillStyle='rgba(242,151,54,.23)';c.lineWidth=2;c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-Math.acos(.12),angle+Math.acos(.12));c.closePath();c.fill();c.stroke();c.beginPath();c.arc(e.x,e.y,a.range*progress,angle-Math.acos(.12),angle+Math.acos(.12));c.stroke()}
+ else if(a.kind==='reactionDash'){c.strokeStyle='#f7ad76';c.fillStyle='rgba(218,73,38,.25)';c.lineWidth=2;c.beginPath();c.arc(a.x,a.y,a.range,0,Math.PI*2);c.fill();c.stroke();c.strokeStyle='#fff1bb';c.beginPath();c.arc(a.x,a.y,a.range,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);c.stroke()}
+ else if(a.kind==='basicMelee'){c.strokeStyle='#f4dfb0';c.fillStyle='rgba(231,185,104,.12)';c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.37,angle+1.37);c.closePath();c.fill();c.stroke()}
  else if(a.kind==='basicRanged'){c.strokeStyle='#f3dba2';c.setLineDash([3,5]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.x+a.aim.x*96,e.y+a.aim.y*96);c.stroke();c.setLineDash([])}
  else if(a.kind==='melee'){c.beginPath();c.moveTo(e.x,e.y);c.arc(e.x,e.y,a.range,angle-1.45,angle+1.45);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(e.x,e.y,a.range*progress,angle-1.45,angle+1.45);c.stroke()}
  else if(a.kind==='charge'||a.kind==='ranged'){let w=a.kind==='charge'?14:7,r=a.kind==='charge'?(ENEMIES[e.type].tier===3?155:113):185,v=a.aim;c.beginPath();c.moveTo(e.x-v.y*w,e.y+v.x*w);c.lineTo(e.x+v.x*r-v.y*w,e.y+v.y*r+v.x*w);c.lineTo(e.x+v.x*r+v.y*w,e.y+v.y*r-v.x*w);c.lineTo(e.x+v.y*w,e.y-v.x*w);c.closePath();if(a.kind==='charge')c.fill();c.setLineDash([4,5]);c.stroke();c.setLineDash([])}
  c.restore();
  }
  for(let h of hazards){if(dist(h,player)>235||(!lineClear(player,h)&&dist(h,player)>h.r+18))continue;c.save();c.strokeStyle=h.delay>0?'#ffb27e':h.color;c.fillStyle=h.delay>0?'rgba(219,67,39,.13)':h.color+'30';c.lineWidth=h.delay>0?1.6:2;c.beginPath();c.arc(h.x,h.y,h.r,0,Math.PI*2);c.fill();c.stroke();if(h.delay>0){c.strokeStyle='#f8d4a1';c.beginPath();c.arc(h.x,h.y,h.r, -Math.PI/2,-Math.PI/2+Math.PI*2*clamp(1-h.delay/(h.totalDelay||1),0,1));c.stroke()}c.restore()}
+ let prompt=reactionIntent();if(prompt){let a=prompt.intent,x=player.x,y=player.y-59,w=75,h=26,col=a.reaction==='BLOCK'?'#f5d48c':'#bde7bc',ready=a.reaction==='BLOCK'&&blocking();
+  c.save();c.fillStyle='rgba(15,17,21,.92)';c.fillRect(x-w/2,y,w,h);c.strokeStyle=col;c.lineWidth=1.25;c.strokeRect(x-w/2,y,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.font='bold 15px Georgia';c.fillText(ready?'BLOCKING':a.reaction+'!',x,y+10);c.fillStyle='#302b24';c.fillRect(x-w/2+3,y+h-5,w-6,3);c.fillStyle=col;c.fillRect(x-w/2+3,y+h-5,(w-6)*clamp(prompt.wind/a.time,0,1),3);c.restore()
+ }
+
 }

@@ -25,7 +25,7 @@ function upgradeEnemy(e,seed=player?.seed||1){e.recoilUntil=0;if(e.wardStone){e.
  // Every loaded floor starts without stale, unrendered attack telegraphs.
  e.wind=0;e.intent=null;e.charge=null;e.cd=Math.max(.4,Number(e.cd)||0);e.hitDelay=0;e.aggro=false;e.basicLeft=2;e.pressureWait=0
 }
-function resetCombat(){resetDeepEncounter(scene);resetExpeditionMode();releaseBlock();heroVelocity={x:0,y:0};resetPetVisual();cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
+function resetCombat(){dashVenom=new WeakMap();if(scene)scene.reactionNext=0;resetDeepEncounter(scene);resetExpeditionMode();releaseBlock();heroVelocity={x:0,y:0};resetPetVisual();cancelFishing('');fishingFx=null;strike=null;dash=null;dashTrail=[];lastSwing=null;hurtFlash=0;shake=0;dodgeTime=0;invul=0;pathfield=null;lastReveal=-1;attackFlash=0;phase=0;survivalBarrier=0;survivalPotency=1;if(typeof buff!=='undefined')buff.survival=0;}
 function impact(n){shake=Math.max(shake,n)}
 function direction(dir){return [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}][dir]||{x:0,y:1}}
 function inputVector(){return {x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joystick.x,y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joystick.y}}
@@ -50,17 +50,51 @@ function resolveAttack(a){
  else {let hits=scene.enemies.filter(e=>!e.dead&&inArc(player,e,a.aim,r,cl.id==='knight'?-.05:.25)).sort((x,y)=>dist(x,player)-dist(y,player));for(let [i,e] of hits.slice(0,cl.id==='knight'||cl.id==='berserker'?3:2).entries()){let damage=dmg*(i===0?1:.64)*(ENEMIES[e.type].tier===3?1+(meleeTraining()?.bossDamage||0):1);let holy=cl.id==='cleric',dealt=heroHit(e,damage,holy?'arcane':'physical',holy?'#fff0a5':'#ddd0b1',a.crit);if((i===0||holy)&&dealt>0&&!(e.livingFoe&&e.dead))meleeRecovery(dealt);if(dealt>0&&!e.wardStone&&ENEMIES[e.type].tier<3){let d=dist(e,player)||1;move(e,(e.x-player.x)/d*5,(e.y-player.y)/d*5,7)}}lastSwing={x:player.x,y:player.y,aim:a.aim,r:Math.min(34,r*.78),until:clock+.15};}
  attackFlash=Math.max(attackFlash,.16)
 }
-function startDash(dx,dy,length,duration,followHit=null){if(length<1||shadowHold>0||scouting)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
+function startDash(dx,dy,length,duration,followHit=null,knife=false){if(length<1||shadowHold>0||scouting)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit,knife};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
 function advanceDash(dt){let d=dash;if(!d)return;let elapsed=Math.min(dt,d.left),step=Math.min(d.remaining,d.length/d.duration*elapsed),ox=player.x,oy=player.y;dashTrail.push({x:ox,y:oy,dir:player.dir,until:clock+.16});dashTrail=dashTrail.filter(t=>t.until>clock).slice(-5);let n=Math.max(1,Math.ceil(step/3)),travel=0;
  for(let i=0;i<n;i++){let x=player.x,y=player.y;move(player,d.dx*step/n,d.dy*step/n,8);travel+=Math.hypot(player.x-x,player.y-y)}
- phase=motionPhase(phase,travel,dt);d.left-=elapsed;d.remaining-=step;if(d.left<=.0001||d.remaining<=.01||travel<step*.25){dash=null;phase=0;let f=d.followHit;if(f){let e=scene.enemies.find(e=>e.id===f.id&&!e.dead);if(e&&dist(e,player)<cl.range+15&&lineClear(player,e)){heroHit(e,f.dmg,'physical','#c3a2e8');attackFlash=.18}}}
+ phase=motionPhase(phase,travel,dt);d.left-=elapsed;d.remaining-=step;if(d.knife&&(d.left<=d.duration*.5||travel<step*.25)){d.knife=false;if(travel>.01)throwDashKnife()}if(d.left<=.0001||d.remaining<=.01||travel<step*.25){dash=null;phase=0;let f=d.followHit;if(f){let e=scene.enemies.find(e=>e.id===f.id&&!e.dead);if(e&&dist(e,player)<cl.range+15&&lineClear(player,e)){heroHit(e,f.dmg,'physical','#c3a2e8');attackFlash=.18}}}
 }
 function drawDashTrail(c){for(let t of dashTrail){let life=clamp((t.until-clock)/.16,0,1);if(life<=0)continue;c.save();c.globalAlpha=life*.25;heroDwarf(c,t.x,t.y,cl,t.dir,phase,0,save.settings.cloak);c.restore()}if(dash){let {dx,dy}=dash;c.strokeStyle='#c7eaff8a';c.lineWidth=1;for(let i=-1;i<=1;i++){let x=player.x-dx*7-dy*i*6,y=player.y-9-dy*7+dx*i*6;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx*16,y-dy*16);c.stroke()}}}
 function drawStrikeEffect(c){let a=lastSwing;if(!a||a.until<=clock)return;let k=clamp((a.until-clock)/.15,0,1),angle=Math.atan2(a.aim.y,a.aim.x);c.save();c.globalAlpha=k*.86;c.strokeStyle='#edd8a9';c.lineWidth=2.5;c.beginPath();c.arc(a.x,a.y-9,a.r,angle-1.13,angle+1.13);c.stroke();c.globalAlpha=k*.26;c.lineWidth=5;c.beginPath();c.arc(a.x,a.y-9,a.r-3,angle-.98,angle+.98);c.stroke();c.restore()}
 function launchBolt(origin,aim,speed,range,damage,color,enemy=false,critical=false,school='physical',level=1){if(enemy)color=ELEMENT_COLORS[school]||color;shots.push({caster:enemy?origin.id:undefined,x:origin.x,y:origin.y,vx:aim.x*speed,vy:aim.y*speed,life:range/speed,ballistic:true,enemy,dmg:damage,critical,color,school,level})}
+// A single automatically aimed projectile per paid dodge. Wall collision uses
+// normal bolt physics. Poison is separate from pet venom, refreshes, never stacks.
+let dashVenom=new WeakMap();
+const DASH_KNIFE_RANGE=144,DASH_VENOM_DURATION=4;
+function throwDashKnife(){
+ if(!combatLocation()||paused||livingBrawl()||scene.living||rowBoatActive()||guildStealth())return;
+ const e=scene.enemies.filter(e=>!e.dead&&!e.wardStone&&!warded(e)&&dist(e,player)<=DASH_KNIFE_RANGE&&lineClear(player,e)).sort((a,b)=>Number(!!b.intent?.reaction)-Number(!!a.intent?.reaction)||dist(a,player)-dist(b,player))[0];
+ if(!e)return;
+ let st=stat(),power=st.damage,aim=aimAtEnemy(e,direction(player.dir));
+ launchBolt(player,aim,365,DASH_KNIFE_RANGE+8,power*.12,'#b5dc75',false,false,'physical',player.level);
+ let bolt=shots.at(-1);bolt.dashKnife=true;bolt.venom=power*.09;
+}
+function hitDashKnife(e,bolt){
+ if(!e||e.dead)return;
+ if(e.wardStone){hitWardStone(e,bolt.dmg,'#b5dc75');return}
+ if(wardHit(e))return;
+ damageEnemy(e,outgoingMitigation(e,bolt.dmg,'physical',stat().armorPen),'#cbdc94');
+ if(e.dead)return;
+ let damage=outgoingMitigation(e,bolt.venom,'poison',0),old=dashVenom.get(e);
+ dashVenom.set(e,{left:DASH_VENOM_DURATION,tick:old?.tick??1,damage:Math.max(old?.damage||0,damage)});
+ addFloat(e.x,e.y-40,'Poisoned','#a7de72')
+}
+function tickDashVenom(dt){
+ if(!combatLocation()||paused)return;
+ let origin=scene;
+ for(let e of origin.enemies){
+  if(scene!==origin||paused)break;
+  let v=dashVenom.get(e);if(!v)continue;
+  if(e.dead||!e.aggro||warded(e)){dashVenom.delete(e);continue}
+  let elapsed=Math.min(dt,v.left);v.left-=elapsed;v.tick-=elapsed;
+  while(v.tick<=1e-7&&!e.dead&&scene===origin&&!paused){v.tick+=1;damageEnemy(e,v.damage,'#a7de72')}
+  if(v.left<=1e-7||e.dead)dashVenom.delete(e)
+ }
+}
 function updateProjectiles(dt){
  let startScene=scene;
- for(let s of shots){if(scene!==startScene||paused)break;let elapsed=Math.min(s.life,dt);s.life-=dt;if(s.ballistic){let dx=s.vx*elapsed,dy=s.vy*elapsed,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=0;i<n;i++){s.x+=dx/n;s.y+=dy/n;if(scene.lake?lakeWet(s.x,s.y):tile(s.x,s.y)!==1){s.life=0;break}if(s.enemy){if(!guildStealth()&&dist(s,player)<11){damagePlayer(s.dmg,s.school||'physical','projectile',s.level||player.floor);s.life=0;burst(s.x,s.y-10,s.color,5);break}}else{let e=scene.enemies.filter(e=>!e.dead&&dist(e,s)<(ENEMIES[e.type].tier===3?20:e.wardStone?15:12)).sort((a,b)=>Number(!!b.wardStone)-Number(!!a.wardStone))[0];if(e){heroHit(e,s.dmg,s.school||'physical',s.color,s.critical);s.life=0;break}}}}
+ for(let s of shots){if(scene!==startScene||paused)break;let elapsed=Math.min(s.life,dt);s.life-=dt;if(s.ballistic){let dx=s.vx*elapsed,dy=s.vy*elapsed,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let i=0;i<n;i++){s.x+=dx/n;s.y+=dy/n;if(scene.lake?lakeWet(s.x,s.y):tile(s.x,s.y)!==1){s.life=0;break}if(s.enemy){if(!guildStealth()&&dist(s,player)<11){damagePlayer(s.dmg,s.school||'physical','projectile',s.level||player.floor);s.life=0;burst(s.x,s.y-10,s.color,5);break}}else{let e=scene.enemies.filter(e=>!e.dead&&dist(e,s)<(ENEMIES[e.type].tier===3?20:e.wardStone?15:12)).sort((a,b)=>Number(!!b.wardStone)-Number(!!a.wardStone))[0];if(e){if(s.dashKnife)hitDashKnife(e,s);else heroHit(e,s.dmg,s.school||'physical',s.color,s.critical);s.life=0;break}}}}
  else {let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<Math.max(7,s.speed*elapsed)){s.life=0;burst(s.tx,s.ty,s.color,4)}else{s.x+=dx/d*s.speed*elapsed;s.y+=dy/d*s.speed*elapsed}}
  }
  if(scene===startScene)shots=shots.filter(s=>s.life>0)
@@ -76,28 +110,53 @@ const ENEMY_AREA_FACTOR=.50, ENEMY_BASIC_FACTOR=.30;
 let blockHeld=false,heroVelocity={x:0,y:0};
 function blockAvailable(){return !!player&&!!cl&&!!meleeTraining()&&combatLocation()&&!livingBrawl()}
 function blocking(){return blockHeld&&blockAvailable()&&!paused&&!dash&&!cast}
-function syncBlockUI(){let b=document.getElementById('block');if(!b)return;b.classList.toggle('hidden',!blockAvailable());b.classList.toggle('block-active',blocking());b.setAttribute('aria-pressed',String(blocking()));}
+function syncBlockUI(){let b=document.getElementById('block');if(!b)return;b.classList.toggle('hidden',!blockAvailable());b.classList.toggle('block-active',blocking());$('controls')?.classList.toggle('melee-layout',!!player&&!!cl&&!!meleeTraining());b.classList.toggle('reaction-ready',reactionIntent()?.intent.reaction==='BLOCK');b.setAttribute('aria-pressed',String(blocking()));}
 function releaseBlock(){blockHeld=false;syncBlockUI()}
 function startBlock(){if(architectActive()||rowBoatActive())return;if(!expeditionAction())return;if(!blockAvailable()||paused||cast)return;cancelFishing('Fishing interrupted — bait lost');blockHeld=true;strike=null;attackFlash=0;syncBlockUI()}
 function drawBlockGuard(c){if(!blocking())return;c.save();c.strokeStyle='#d9c89a';c.lineWidth=1.5;c.globalAlpha=.7;c.beginPath();c.ellipse(player.x,player.y-10,17,18,0,0,Math.PI*2);c.stroke();c.restore()}
 function basicPhase(e,d){return !livingBrawl()&&(e.basicLeft??2)>0}
 function basicReach(d){return d.attack==='ranged'?176:d.tier===3?64:49}
 function normalAim(e,ranged){let lead=ranged?Math.min(.56,.14+dist(e,player)/270*.9):0,speed=Math.hypot(heroVelocity.x,heroVelocity.y),cap=speed>150?150/speed:1,dx=player.x+heroVelocity.x*lead*cap-e.x,dy=player.y+heroVelocity.y*lead*cap-e.y,n=Math.hypot(dx,dy)||1;return {x:dx/n,y:dy/n}}
-// Ordinary foes recover 30% faster; keep wind-up telegraphs, boss/rare encounter pacing.
+// Normal recovery is slightly longer than v1.44.2; boss/rare encounter pacing is unchanged.
 function fasterOrdinary(e,d){return d.tier<3&&!scene?.arena&&!scene?.living&&!conquestEnemy(e)}
 function planBasicEnemy(e,d){
- let ranged=d.attack==='ranged',wind=ranged?.38:.28;
+ let ranged=d.attack==='ranged',wind=ranged?.38:(fasterOrdinary(e,d)?.32:.28);
  e.basicLeft=Math.max(0,(e.basicLeft??2)-1);e.pressureWait=0;
  e.wind=wind;e.intent={kind:ranged?'basicRanged':'basicMelee',aim:normalAim(e,ranged),range:basicReach(d),time:wind};
- e.cd=wind+((ranged?.72:.61)+Math.random()*.24)*(fasterOrdinary(e,d)?.65:1);
+ e.cd=wind+((ranged?.72:.61)+Math.random()*.24)*(fasterOrdinary(e,d)?.80:1);
  face(e,player.x-e.x,player.y-e.y);
 }
 
+// Reaction specials replace an occasional ordinary special, never stack
+// competing commands. The hero can also leave the marked area or interrupt.
+const REACTION_WIND=1.15,REACTION_GAP=5.5,REACTION_DAMAGE=1.5;
+function reactionIntent(){
+ if(!scene||!player||paused||!combatLocation()||scouting)return null;
+ return scene.enemies.find(e=>!e.dead&&e.wind>0&&e.intent?.reaction)
+}
+function planReactionEnemy(e,d){
+ if(!fasterOrdinary(e,d)||scene.living||scene.catastrophe||scouting||resting||guildStealth()||clock<(scene.reactionNext||0)||reactionIntent())return false;
+ if(Math.random()>=.55)return false;
+ let close=dist(e,player)<=58&&d.attack!=='ranged',block=!!meleeTraining()&&close&&Math.random()<.65;
+ let kind=block?'reactionBlock':'reactionDash',aim=normalAim(e,false),range=block?58:42;
+ e.wind=REACTION_WIND;e.intent={kind,reaction:block?'BLOCK':'DASH',aim,range,time:REACTION_WIND,x:player.x,y:player.y};
+ e.cd=REACTION_WIND+1.15;scene.reactionNext=clock+REACTION_GAP;
+ return true
+}
+function resolveReactionEnemy(e,d,a){
+ if(scene.catastrophe)return;
+ if(a.kind==='reactionBlock'){
+  if(inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage*REACTION_DAMAGE,enemySchool(d,e),'melee',e.level,true);
+ }else if(a.kind==='reactionDash'){
+  burst(a.x,a.y,'#e88b60',15);
+  if(dist(a,player)<a.range&&lineClear(e,player))damagePlayer(e.damage*REACTION_DAMAGE,enemySchool(d,e),'area',e.level,false);
+ }
+}
 function enemyHazard(x,y,r,delay,life,damage,color,type,school='physical',level=player.floor){color=ELEMENT_COLORS[school]||color;hazards.push({x,y,r,delay,totalDelay:delay,life,damage:damage*ENEMY_AREA_FACTOR,color,type,school,level,tick:0,hit:false})}
-function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);if(basicPhase(e,d)){planBasicEnemy(e,d);return}if(!livingBrawl()){e.basicLeft=2;e.pressureWait=0;}if(livingFoeAttack(e,d,true)||planArenaAttack(e,d,true)||planConquestAttack(e,d,true))return;
+function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);if(basicPhase(e,d)){planBasicEnemy(e,d);return}if(!livingBrawl()){e.basicLeft=2;e.pressureWait=0;}if(livingFoeAttack(e,d,true)||planArenaAttack(e,d,true)||planConquestAttack(e,d,true))return;if(planReactionEnemy(e,d))return;
  let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&!o.wardStone&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
  let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?(closeBoss?.85:.65):kind==='charge'?(closeBoss?.98:.76):closeBoss?1.10:.85;
- let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+((closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35)*(fasterOrdinary(e,d)?.65:1);
+ let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+((closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35)*(fasterOrdinary(e,d)?.80:1);
  if(kind==='pressure'){enemyHazard(player.x,player.y,43,wind+.15,.28,e.damage*(boss&&e.level>=20?1.395:1.55),'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(!boss){enemyHazard(player.x,player.y,36,wind+.16,.28,e.damage*1.55,d.color,'blast',enemySchool(d,e),e.level);e.intent.kind='rangedSpecial'}if(boss){enemyHazard(player.x,player.y,39,closeBoss?wind+.13:.84,.26,e.damage*(e.level>=20?1.494:1.66),'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,closeBoss?wind+.44:1.06,.23,e.damage*(e.level>=20?1.368:1.52),'#ca7bcf','blast',enemySchool(d,e),e.level)}}
  else if(!['melee','charge','heal'].includes(kind)){
  let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
@@ -106,14 +165,14 @@ function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)|
  }for(let h of hazards.slice(hazardStart))h.caster=e.id;}
 function updateEnemies(dt){
  let origin=scene;for(let e of origin.enemies){if(scene!==origin||paused)break;if(e.dead||e.wardStone)continue;if(e.id==="boss"&&origin.catastrophe)continue;e.flash=Math.max(0,(e.flash||0)-dt);e.cd=Math.max(0,(e.cd||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.hitDelay=Math.max(0,(e.hitDelay||0)-dt);let d=arenaEnemyDef(e),distance=dist(e,player),canSee=distance<260&&lineClear(e,player);e.guildRoot=Math.max(0,(e.guildRoot||0)-dt);if(guildStealth()){e.aggro=false;interruptEnemy(e);e.charge=null;continue}
- e.healWait=Math.max(0,(e.healWait||0)-dt);if(e.lakeElite&&lakeEliteRetreat(e)){tickLakePatrol(e,dt);continue}let home={x:e.originX,y:e.originY};if(!origin.arena&&e.aggro&&(distance>410||dist(e,home)>500)){e.aggro=false;e.hp=e.max;e.x=home.x;e.y=home.y;if(e.lakeElite)e.patrolIndex=1;interruptEnemy(e);e.charge=null;e.cd=1.1;e.basicLeft=2;e.pressureWait=0;hazards=hazards.filter(h=>h.caster!==e.id);continue}if(canSee&&distance<220){if(!e.aggro&&d.tier<3){for(let ally of origin.enemies)if(!ally.dead&&ally!==e&&dist(e,ally)<65&&lineClear(e,ally))ally.aggro=true}e.aggro=true}if(!e.aggro){if(e.lakeElite){tickLakePatrol(e,dt);continue}if(d.tier<3&&e.id.endsWith('0')){let t=clock*.38+(e.originX%37),radius=legendIndex(e)>=0?42:21;let goal={x:home.x+Math.cos(t)*radius,y:home.y+Math.sin(t)*radius},dx=goal.x-e.x,dy=goal.y-e.y,n=Math.hypot(dx,dy);if(n>2){let step=Math.min(n,22*dt);move(e,dx/n*step,dy/n*step,7);faceMotion(e,dx,dy);e.phase+=dt*3}}continue}
+ e.healWait=Math.max(0,(e.healWait||0)-dt);if(e.lakeElite&&lakeEliteRetreat(e)){tickLakePatrol(e,dt);continue}let home={x:e.originX,y:e.originY};if(!origin.arena&&e.aggro&&(distance>410||dist(e,home)>500)){e.aggro=false;dashVenom.delete(e);e.hp=e.max;e.x=home.x;e.y=home.y;if(e.lakeElite)e.patrolIndex=1;interruptEnemy(e);e.charge=null;e.cd=1.1;e.basicLeft=2;e.pressureWait=0;hazards=hazards.filter(h=>h.caster!==e.id);continue}if(canSee&&distance<220){if(!e.aggro&&d.tier<3){for(let ally of origin.enemies)if(!ally.dead&&ally!==e&&dist(e,ally)<65&&lineClear(e,ally))ally.aggro=true}e.aggro=true}if(!e.aggro){if(e.lakeElite){tickLakePatrol(e,dt);continue}if(d.tier<3&&e.id.endsWith('0')){let t=clock*.38+(e.originX%37),radius=legendIndex(e)>=0?42:21;let goal={x:home.x+Math.cos(t)*radius,y:home.y+Math.sin(t)*radius},dx=goal.x-e.x,dy=goal.y-e.y,n=Math.hypot(dx,dy);if(n>2){let step=Math.min(n,22*dt);move(e,dx/n*step,dy/n*step,7);faceMotion(e,dx,dy);e.phase+=dt*3}}continue}
  if(e.stun>0){interruptEnemy(e);e.charge=null;continue}
  if(e.charge&&e.guildRoot>0)e.charge=null;if(e.charge){let c=e.charge,step=Math.min(dt,c.left)*235;let ox=e.x,oy=e.y;for(let n=Math.max(1,Math.ceil(step/4)),i=0;i<n;i++)move(e,c.aim.x*step/n,c.aim.y*step/n,7);c.left-=dt;e.phase+=dt*11;if(!c.hit&&dist(e,player)<22){c.hit=true;damagePlayer(e.damage*1.38*ENEMY_AREA_FACTOR,enemySchool(d,e),'melee',e.level)}if(c.left<=0||Math.hypot(e.x-ox,e.y-oy)<.1)e.charge=null;continue}
- if(e.wind>0&&e.intent){let tracking=e.intent.kind==='basicRanged'||e.intent.kind==='basicMelee';if(tracking&&e.wind>.16){e.intent.aim=normalAim(e,e.intent.kind==='basicRanged');face(e,e.intent.aim.x,e.intent.aim.y)}e.wind-=dt;if(e.wind<=0){let a=e.intent;e.intent=null;if(a.kind==='basicMelee'&&inArc(e,player,a.aim,a.range,.20))damagePlayer(e.damage*ENEMY_BASIC_FACTOR,enemySchool(d,e),'melee',e.level);else if(a.kind==='basicRanged'&&lineClear(e,{x:e.x+a.aim.x*12,y:e.y+a.aim.y*12}))launchBolt(e,a.aim,270,232,e.damage*ENEMY_BASIC_FACTOR,'#f6d1a1',true,false,enemySchool(d,e),e.level);else if(a.kind==='melee'&&inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage*(livingBrawl()?1:ENEMY_AREA_FACTOR),enemySchool(d,e),'melee',e.level);else if(a.kind==='ranged')launchBolt(e,a.aim,d.tier===3?200:170,220,e.damage*(d.tier===3?.61:1),'#ed997c',true,false,enemySchool(d,e),e.level);else if(a.kind==='charge')e.charge={aim:a.aim,left:d.tier===3?.66:.48,hit:false};else if(a.kind==='heal'){let ally=origin.enemies.find(o=>o.id===a.ally&&!o.dead);if(ally&&dist(e,ally)<130&&lineClear(e,ally)){ally.hp=Math.min(ally.max,ally.hp+ally.max*.16);addFloat(ally.x,ally.y-30,'Mended','#94d9a5')}}}continue}
+ if(e.wind>0&&e.intent){let tracking=e.intent.kind==='basicRanged'||e.intent.kind==='basicMelee'||e.intent.kind==='reactionBlock';if(tracking&&e.wind>(e.intent.reaction?.24:.16)){e.intent.aim=normalAim(e,e.intent.kind==='basicRanged');face(e,e.intent.aim.x,e.intent.aim.y)}e.wind-=dt;if(e.wind<=0){let a=e.intent;e.intent=null;if(a.reaction)resolveReactionEnemy(e,d,a);else if(a.kind==='basicMelee'&&inArc(e,player,a.aim,a.range,.20))damagePlayer(e.damage*ENEMY_BASIC_FACTOR,enemySchool(d,e),'melee',e.level);else if(a.kind==='basicRanged'&&lineClear(e,{x:e.x+a.aim.x*12,y:e.y+a.aim.y*12}))launchBolt(e,a.aim,270,232,e.damage*ENEMY_BASIC_FACTOR,'#f6d1a1',true,false,enemySchool(d,e),e.level);else if(a.kind==='melee'&&inArc(e,player,a.aim,a.range,.12))damagePlayer(e.damage*(livingBrawl()?1:ENEMY_AREA_FACTOR),enemySchool(d,e),'melee',e.level);else if(a.kind==='ranged')launchBolt(e,a.aim,d.tier===3?200:170,220,e.damage*(d.tier===3?.61:1),'#ed997c',true,false,enemySchool(d,e),e.level);else if(a.kind==='charge')e.charge={aim:a.aim,left:d.tier===3?.66:.48,hit:false};else if(a.kind==='heal'){let ally=origin.enemies.find(o=>o.id===a.ally&&!o.dead);if(ally&&dist(e,ally)<130&&lineClear(e,ally)){ally.hp=Math.min(ally.max,ally.hp+ally.max*.16);addFloat(ally.x,ally.y-30,'Mended','#94d9a5')}}}continue}
  if(e.hitDelay>0)continue;
  // Long-range specials must remain available even when a kiting hero never
  // enters melee reach. After two seconds of pursuit, skip unused basic swings.
- if(basicPhase(e,d)&&d.attack!=='ranged'&&canSee&&distance>basicReach(d)){e.pressureWait=(e.pressureWait||0)+dt;let specialRange=d.tier===3?180:d.attack==='charge'?112:d.attack==='melee'?40:59;if(e.pressureWait>=(fasterOrdinary(e,d)?1.35:2)&&distance<=specialRange)e.basicLeft=0}else e.pressureWait=0;
+ if(basicPhase(e,d)&&d.attack!=='ranged'&&canSee&&distance>basicReach(d)){e.pressureWait=(e.pressureWait||0)+dt;let specialRange=d.tier===3?180:d.attack==='charge'?112:d.attack==='melee'?40:59;if(e.pressureWait>=(fasterOrdinary(e,d)?1.60:2)&&distance<=specialRange)e.basicLeft=0}else e.pressureWait=0;
  let basic=basicPhase(e,d),desired=basic?(d.attack==='ranged'?115:d.tier===3?42:29):d.attack==='ranged'?115:d.attack==='charge'?76:d.tier===3?47:d.attack==='melee'?28:46,attackRange=basic?basicReach(d):d.tier===3?180:d.attack==='ranged'?176:d.attack==='charge'?112:d.attack==='melee'?40:59;
  if(e.guildRoot<=0&&(distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(69+Math.min(42,player.floor*1.8))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
  for(let o of origin.enemies){if(o===e||o.dead)continue;let dd2=dist(o,e);if(dd2<19&&dd2>.001)move(e,(e.x-o.x)/dd2*dt*24,(e.y-o.y)/dd2*dt*24,6)}

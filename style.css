@@ -360,3 +360,16 @@ html, body, #game, #game * {
 .coin-result{padding:12px;text-align:center;background:#151c21;border:1px solid #b19559;border-radius:6px;margin:8px 0}
 .coin-result b{display:block;font-size:19px;color:#e8cb8b}
 .coin-dim{color:#a8a29b;font-size:12px;line-height:1.45}
+
+/* Counterstrike: melee-only thumb layout; core defensive controls share a row. */
+#controls.melee-layout .actions #block{left:64px;bottom:111px;width:64px;height:64px}
+#controls.melee-layout .actions #survival{left:0;bottom:151px;width:58px;height:58px}
+@media(max-width:550px){
+ #controls.melee-layout .actions #block{left:54px;bottom:105px;width:58px;height:58px}
+ #controls.melee-layout .actions #survival{left:-3px;bottom:139px;width:51px;height:51px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #controls.melee-layout .actions #block{left:59px;bottom:83px;width:51px;height:51px}
+ #controls.melee-layout .actions #survival{left:0;bottom:119px;width:48px;height:48px}
+}
+.actions #block.reaction-ready,.actions #dodge.reaction-ready{border-color:#fff0b8;box-shadow:0 0 0 2px #f6ca87,0 0 12px #ffd58da0,inset 0 0 0 2px #29241f}
