@@ -22,30 +22,19 @@ GUILD_DATA.wonder={name:"Curious passage",zone:"Forgotten chamber",color:"#baa16
 GUILD_PROP_TYPES.push("wonderFeature","wonderFixture","wonderLamp");
 function wonderRand(seed,extra=0){return rng((seed^Math.imul(extra+1,0x6eec1c91))>>>0)}
 function wonderShuffle(a,rand){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Retire the old low-reward entertainment chambers. A character already inside
+// one may finish the visit and exit safely; all other old gates are retired.
 function addWonderFloor(s,packed){
- if(packed||s.home||s.secretKind)return; // current saved floor remains byte-for-byte intact.
- const rand=rng(s.seed^0x6d56a9bb),count=2+(rand()<.75?1:0)+(rand()<.35?1:0),seen=dungeonReachable(s);
- let clear=p=>seen.has(Math.floor(p.y/32)*s.W+Math.floor(p.x/32))&&dist(p,s.start)>95&&s.props.every(q=>q.used||dist(p,q)>(q.type==="guildGate"?68:q.type==="stairs"?64:38));
- let candidates=wonderShuffle(s.architecture.filter(a=>["door","niche"].includes(a.type)).map(a=>({x:a.x,y:a.y+17,ax:a.x,ay:a.y,arch:a.type,added:false})).filter(clear),rand);
- // Fallback uses real north wall frontages only. No floor or rare door is moved.
- let fallback=[];for(let y=2;y<s.H-2;y++)for(let x=2;x<s.W-2;x++){
-  if(s.map[y*s.W+x]!==1||s.map[(y-1)*s.W+x]!==2)continue;
-  let p={x:x*32+16,y:y*32+16,ax:x*32+16,ay:y*32-1,arch:"door",added:true};
-  if(clear(p)&&s.architecture.every(a=>dist(a,{x:p.ax,y:p.ay})>35))fallback.push(p);
- }
- candidates.push(...wonderShuffle(fallback,rand));
- let list=wonderShuffle(LIVING_ROOMS.map((d,i)=>i),rand),n=0,legacy=wonderRand(s.seed,71)()<.20;
- for(let p of candidates){
-  if(n>=count+(legacy?1:0))break;if(!clear(p)||s.props.some(q=>q.kind==="wonder"&&dist(p,q)<95))continue;
-  let seed=Math.floor(rand()*2147483646)+1,g={...p,type:"guildGate",kind:"wonder",id:"guildGate-wonder-"+n,wonder:WONDER_DEFS[0].id,wonderSeed:seed,wonderVariant:Math.floor(rand()*3)};if(n<count)livingAssign(g,list[n]);else g.wonder=WONDER_DEFS[Math.floor(rand()*WONDER_DEFS.length)].id;
-  s.props.push(g);if(p.added)s.architecture.push({type:"door",x:p.ax,y:p.ay,variant:Math.floor(rand()*4)});n++;
- }
+ if(!packed||s.home||s.secretKind)return;
+ const retired=s.props.filter(p=>p.type==='guildGate'&&p.kind==='wonder'&&!p.coinRoom&&p.id!==player?.secretActive);
+ s.props=s.props.filter(p=>!retired.includes(p));
+ if(s.architecture)s.architecture=s.architecture.filter(a=>!retired.some(p=>p.added&&a.type===p.arch&&Math.hypot(a.x-p.ax,a.y-p.ay)<2));
 }
 function wonderRecord(s=save){return s.home.wonderJournal??={entries:{},rooms:{},games:{}}}
 function wonderState(g){return g.wonderState??={read:[],solved:false,steps:[],rings:[0,0,0],lamps:[false,false,false,false],diceRound:0,dice:null,echoStarted:false}}
 function wonderGate(){return scene?.secretKind==="wonder"&&secretParent?.props.find(p=>p.id===scene.gateId&&p.kind==="wonder")}
 function wonderDefinition(g=wonderGate()){return g&&WONDER_BY_ID[g.wonder]}
-function wonderVisit(g){if(g.kind!=="wonder"||g.living||g.wonderVisited)return;g.wonderVisited=true;let rec=wonderRecord();rec.rooms[g.wonder]=(rec.rooms[g.wonder]||0)+1;wonderState(g);log("Discovered: "+WONDER_BY_ID[g.wonder].name)}
+function wonderVisit(g){if(g.kind!=="wonder"||g.coinRoom||g.living||g.wonderVisited)return;g.wonderVisited=true;let rec=wonderRecord();rec.rooms[g.wonder]=(rec.rooms[g.wonder]||0)+1;wonderState(g);log("Discovered: "+WONDER_BY_ID[g.wonder].name)}
 function rememberWonder(g){let rec=wonderRecord(),k=g.wonder+":"+g.wonderVariant;if(!rec.entries[k]){rec.entries[k]=true;log("New chronicle entry: "+WONDER_BY_ID[g.wonder].name);persist()}}
 function solveWonder(g){let st=wonderState(g),rec=wonderRecord();if(!st.solved){st.solved=true;rec.games[g.wonder]=(rec.games[g.wonder]||0)+1;log("Chamber challenge completed");awardPassageReward(g);persist()}}
 function wonderPattern(g){let rand=wonderRand(g.wonderSeed,3),d=wonderDefinition(g);

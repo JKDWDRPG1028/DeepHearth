@@ -5,8 +5,8 @@
 // Even the slowest flyer can reach two chamber centers on the deepest maps.
 const SCOUT_DURATION=45, SCOUT_SPEED_FACTOR=1.28, SCOUT_PROFILES={raven:[1664,304],drake:[1536,256],hawk:[1792,288],bat:[1600,320],owl:[1664,336]};
 const TACTICAL_TYPES={
- fire:{name:'Firechain Sentinel',color:'#ff6952',sense:74,radius:43},
- poison:{name:'Venom Dart',color:'#88e56b',sense:106,radius:12},
+ fire:{name:'Firechain Sentinel',color:'#ff6952',sense:94,radius:66},
+ poison:{name:'Venom Dart',color:'#88e56b',sense:132,radius:12},
  shadow:{name:'Shadow Snare',color:'#b780ff',sense:45,radius:30},
  crusher:{name:'Dwarven Crushing Pillar',color:'#bb895b',sense:38,radius:27}
 };
@@ -139,6 +139,7 @@ function trapDamage(fraction,flat,school){
  let n=damagePlayer(raw,school,'area',scene.floor,false);return scene===origin?n:0;
 }
 function trapWarning(p,t,time){t.phase='warning';t.left=time;t.total=time;t.aim=Math.atan2(player.y-p.y,player.x-p.x);t.angle=0;}
+function launchTrapDart(p,a){trapDarts.push({x:p.x,y:p.y,vx:Math.cos(a)*215,vy:Math.sin(a)*215,life:.84})}
 function chainDistance(p,angle,length){let dx=Math.cos(angle)*length,dy=Math.sin(angle)*length,u=clamp(((player.x-p.x)*dx+(player.y-p.y)*dy)/(length*length),0,1);return Math.hypot(player.x-p.x-u*dx,player.y-p.y-u*dy)}
 function tickTacticalTraps(dt){
  if(tacticalScene!==scene){tacticalScene=scene;tacticalStates.clear();trapDarts=[];shadowHold=0;shadowGrace=0}
@@ -151,11 +152,12 @@ function tickTacticalTraps(dt){
   t.left-=dt;
   if(t.phase==='warning'&&t.left<=0){
    if(p.kind==='fire'){t.phase='active';t.left=4.2;t.angle=0}
-   else if(p.kind==='poison'){let a=t.aim;trapDarts.push({x:p.x,y:p.y,vx:Math.cos(a)*215,vy:Math.sin(a)*215,life:.68});t.phase='cooldown';t.left=2.4}
+   else if(p.kind==='poison'){launchTrapDart(p,t.aim);t.phase='second';t.left=.40;t.aim=Math.atan2(player.y-p.y,player.x-p.x)}
    else if(p.kind==='shadow'){
     t.phase='active';t.left=.35;
     if(d<=m.radius&&clear&&invul<=0&&!shadowGrace){let n=trapDamage(.065,9,'shadow');if(scene!==origin||paused)return;if(n>0){let dx=p.x-player.x,dy=p.y-player.y;for(let i=0;i<5;i++)move(player,dx/5,dy/5);shadowHold=4;shadowGrace=12;dash=null;endRest('Shadow snare · bound for 4 seconds');notify('Shadow snare · bound for 4 seconds',4)}}
    }else{t.phase='active';t.left=.3;if(d<=m.radius&&clear)trapDamage(.22,22,'physical')}
+  }else if(t.phase==='second'&&t.left<=0){launchTrapDart(p,t.aim);t.phase='cooldown';t.left=2.4
   }else if(t.phase==='active'){
    if(p.kind==='fire'){t.angle+=dt*1.85;if(t.hit<=0&&d<=m.radius+7&&clear&&[0,1,2].some(i=>chainDistance(p,t.angle+i*Math.PI*2/3,m.radius)<7)){t.hit=.85;trapDamage(.105,12,'fire')}}
    if(t.left<=0){t.phase='cooldown';t.left=p.kind==='shadow'?5:2.25}
@@ -186,7 +188,7 @@ function drawTacticalTrap(c,p){
  if(p.kind==='poison'){rect(c,-8,-10,16,7,'#323d34');rect(c,-6,-9,12,2,'#61765a');rect(c,-2,-8,4,5,'#0d1511');rect(c,-1,-7,2,2,m.color)}
  if(p.kind==='shadow'){c.strokeStyle='#7952a4';c.lineWidth=2;c.beginPath();c.arc(0,-1,7,0,Math.PI*2);c.stroke();rect(c,-2,-4,4,6,'#513e75');rect(c,-1,-2,2,2,m.color)}
  if(p.kind==='crusher'){let h=t.phase==='active'?6:15;rect(c,-9,-h,18,6,'#39353e');rect(c,-7,-h,14,2,'#a39d99');for(let i=-6;i<=6;i+=4)rect(c,i,-h+6,2,3,'#8a8587')}
- if(t.phase==='warning'){c.strokeStyle=m.color;c.lineWidth=1.4;c.setLineDash([4,4]);c.beginPath();if(p.kind==='poison'){c.moveTo(0,0);c.lineTo(Math.cos(t.aim)*116,Math.sin(t.aim)*116)}else c.arc(0,0,m.radius,0,Math.PI*2);c.stroke();c.setLineDash([]);if(p.kind!=='poison'){c.globalAlpha=.16;c.fillStyle=m.color;c.beginPath();c.arc(0,0,m.radius,0,Math.PI*2);c.fill();c.globalAlpha=1}}
+ if(t.phase==='warning'||t.phase==='second'){c.strokeStyle=m.color;c.lineWidth=1.4;c.setLineDash([4,4]);c.beginPath();if(p.kind==='poison'){c.moveTo(0,0);c.lineTo(Math.cos(t.aim)*180,Math.sin(t.aim)*180)}else c.arc(0,0,m.radius,0,Math.PI*2);c.stroke();c.setLineDash([]);if(p.kind!=='poison'){c.globalAlpha=.16;c.fillStyle=m.color;c.beginPath();c.arc(0,0,m.radius,0,Math.PI*2);c.fill();c.globalAlpha=1}}
  if(t.phase==='active'){
   if(p.kind==='fire'){for(let j=0;j<3;j++){let a=t.angle+j*Math.PI*2/3;c.strokeStyle='#944023';c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*m.radius,Math.sin(a)*m.radius);c.stroke();for(let k=5;k<m.radius;k+=6){let xx=Math.cos(a)*k,yy=Math.sin(a)*k;rect(c,xx-2,yy-2,4,3,'#ff9b42');rect(c,xx-1,yy-1,2,2,'#fff1a0')}}}
   else if(p.kind!=='poison'){c.globalAlpha=.40;c.fillStyle=m.color;c.beginPath();c.arc(0,0,m.radius,0,Math.PI*2);c.fill();c.globalAlpha=1;}
@@ -207,9 +209,9 @@ function drawExpeditionMap(s,ox,oy,scale){
  if(scouting&&pet)dot(pet,'#8de8ff',4);
 }
 
-function drawRestingHero(c){
+function drawRestingHero(c,dir=2){
  let x=player.x,y=player.y;shadow(c,x,y+2,11);
- c.save();c.beginPath();c.rect(x-36,y-38,72,35);c.clip();heroDwarf(c,x,y+7,cl,2,0,0,save.settings.cloak);c.restore();
+ c.save();c.beginPath();c.rect(x-36,y-38,72,35);c.clip();heroDwarf(c,x,y+7,cl,dir,0,0,save.settings.cloak);c.restore();
  let armor=cl.armor==='heavy'?'#77767a':cl.color||'#675843';
  for(let side of [-1,1]){let k=x+side*5;rect(c,k-4,y-6,8,6,'#30292b');rect(c,k-3,y-6,6,4,armor);rect(c,k-3,y-1,7,4,'#302724');rect(c,k-2,y,6,2,'#876445');rect(c,k-3,y+3,7,1,'#17161a')}
 }

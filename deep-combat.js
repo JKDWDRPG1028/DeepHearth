@@ -17,18 +17,24 @@ function addDeepCombat(s,packed){
  let boss=mainGuardian(s),r=guardianRoom(s),rand=rng(s.seed^0x57ad8d31);
  if(boss&&r&&s.floor>=CRYSTAL_FIRST_FLOOR){
   let center=roomCenter(r),points=roomTilePoints(s,r),avail=(p,rad=28)=>dist(p,center)>33&&s.props.every(q=>q.used||dist(p,q)>rad)&&s.enemies.every(e=>dist(p,e)>28);
-  // Two real masonry pillars in opposing sectors. Each must have a traversable
-  // shelter position beyond it relative to the eruption source.
-  let candidates=points.filter(p=>avail(p,27)&&points.some(q=>dist(q,p)>26&&dist(q,p)<65&&segmentCover(center,q,p,13)));
-  let pillars=[];
-  for(let p of candidates.sort((a,b)=>Math.abs(dist(a,center)-58)-Math.abs(dist(b,center)-58))){
-   if(pillars.length>=2)break;
-   if(pillars.length&&dist(pillars[0],p)<66)continue;
-   let q={...p,type:'pillar',id:'guardian-cover-'+pillars.length,coverPillar:true,variant:2};pillars.push(q);s.props.push(q)
+  // Random, seeded pillar pair. Every pillar must provide a real shelter
+  // position behind it; keep the stairs, boss center and walking lanes open.
+  let coverRand=rng((s.seed^Math.imul(s.floor+31,0x98d61b3b))>>>0);
+  let shelters=p=>points.filter(q=>dist(q,p)>26&&dist(q,p)<65&&segmentCover(center,q,p,13)&&s.props.every(o=>o.used||dist(q,o)>20)&&s.enemies.every(o=>dist(q,o)>22));
+  let candidates=points.filter(p=>avail(p,27)).map(p=>({...p,shelters:shelters(p)})).filter(p=>p.shelters.length);
+  let pairs=[];for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
+   let a=candidates[i],b=candidates[j];if(dist(a,b)<66)continue;
+   let shelterA=a.shelters.filter(q=>dist(q,b)>24),shelterB=b.shelters.filter(q=>dist(q,a)>24);
+   if(shelterA.length&&shelterB.length)pairs.push({a,b,shelterA,shelterB});
+  }
+  let pillars=[],reserved=[];
+  if(pairs.length){let pair=pairs[Math.floor(coverRand()*pairs.length)];
+   reserved=[pair.shelterA[Math.floor(coverRand()*pair.shelterA.length)],pair.shelterB[Math.floor(coverRand()*pair.shelterB.length)]];
+   for(let p of [pair.a,pair.b]){let q={x:p.x,y:p.y,type:'pillar',id:'guardian-cover-'+pillars.length,coverPillar:true,variant:2};pillars.push(q);s.props.push(q)}
   }
   let stones=[];
   if(pillars.length>=2){
-   let available=points.filter(p=>avail(p,24)&&pillars.every(q=>dist(p,q)>34));
+   let available=points.filter(p=>avail(p,24)&&pillars.every(q=>dist(p,q)>34)&&reserved.every(q=>dist(p,q)>24));
    available.sort((a,b)=>dist(b,center)-dist(a,center));
    let count=s.floor>=6?2:1;
    for(let p of available){if(stones.length>=count)break;if(stones.some(q=>dist(q,p)<48))continue;

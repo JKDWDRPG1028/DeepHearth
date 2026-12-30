@@ -83,11 +83,13 @@ function drawBlockGuard(c){if(!blocking())return;c.save();c.strokeStyle='#d9c89a
 function basicPhase(e,d){return !livingBrawl()&&(e.basicLeft??2)>0}
 function basicReach(d){return d.attack==='ranged'?176:d.tier===3?64:49}
 function normalAim(e,ranged){let lead=ranged?Math.min(.56,.14+dist(e,player)/270*.9):0,speed=Math.hypot(heroVelocity.x,heroVelocity.y),cap=speed>150?150/speed:1,dx=player.x+heroVelocity.x*lead*cap-e.x,dy=player.y+heroVelocity.y*lead*cap-e.y,n=Math.hypot(dx,dy)||1;return {x:dx/n,y:dy/n}}
+// Ordinary foes recover 30% faster; keep wind-up telegraphs, boss/rare encounter pacing.
+function fasterOrdinary(e,d){return d.tier<3&&!scene?.arena&&!scene?.living&&!conquestEnemy(e)}
 function planBasicEnemy(e,d){
  let ranged=d.attack==='ranged',wind=ranged?.38:.28;
  e.basicLeft=Math.max(0,(e.basicLeft??2)-1);e.pressureWait=0;
  e.wind=wind;e.intent={kind:ranged?'basicRanged':'basicMelee',aim:normalAim(e,ranged),range:basicReach(d),time:wind};
- e.cd=wind+(ranged?.72:.61)+Math.random()*.24;
+ e.cd=wind+((ranged?.72:.61)+Math.random()*.24)*(fasterOrdinary(e,d)?.65:1);
  face(e,player.x-e.x,player.y-e.y);
 }
 
@@ -95,7 +97,7 @@ function enemyHazard(x,y,r,delay,life,damage,color,type,school='physical',level=
 function planEnemy(e,d){let dx=player.x-e.x,dy=player.y-e.y,n=Math.hypot(dx,dy)||1,aim={x:dx/n,y:dy/n},boss=d.tier===3,closeBoss=boss&&!!meleeTraining();face(e,dx,dy);if(basicPhase(e,d)){planBasicEnemy(e,d);return}if(!livingBrawl()){e.basicLeft=2;e.pressureWait=0;}if(livingFoeAttack(e,d,true)||planArenaAttack(e,d,true)||planConquestAttack(e,d,true))return;
  let kind=d.attack;if(boss&&n>90&&n<180)kind=d.attack==='ranged'?'pressure':'charge';let ally=[16,22].includes(d.id)&&!(e.healWait>0)?scene.enemies.find(o=>o!==e&&!o.dead&&!o.wardStone&&o.hp<o.max*.65&&dist(e,o)<112&&lineClear(e,o)):null;if(ally){kind='heal';e.healWait=14}let range=kind==='melee'?(boss?60:42):kind==='charge'?180:kind==='ranged'||kind==='pressure'?185:boss?78:60;
  let wind=kind==='heal'?1.15:kind==='melee'?.48:kind==='ranged'?(closeBoss?.85:.65):kind==='charge'?(closeBoss?.98:.76):closeBoss?1.10:.85;
- let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+(closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35;
+ let hazardStart=hazards.length;e.wind=wind;e.intent={aim,range,kind,time:wind,x:player.x,y:player.y,ally:ally?.id};e.cd=wind+((closeBoss?1.58:boss?1.15:1.0)+Math.random()*.35)*(fasterOrdinary(e,d)?.65:1);
  if(kind==='pressure'){enemyHazard(player.x,player.y,43,wind+.15,.28,e.damage*(boss&&e.level>=20?1.395:1.55),'#c778dd','blast',enemySchool(d,e),e.level)}else if(kind==='ranged'){if(!boss){enemyHazard(player.x,player.y,36,wind+.16,.28,e.damage*1.55,d.color,'blast',enemySchool(d,e),e.level);e.intent.kind='rangedSpecial'}if(boss){enemyHazard(player.x,player.y,39,closeBoss?wind+.13:.84,.26,e.damage*(e.level>=20?1.494:1.66),'#c778dd','blast',enemySchool(d,e),e.level);enemyHazard(player.x+38,player.y-26,31,closeBoss?wind+.44:1.06,.23,e.damage*(e.level>=20?1.368:1.52),'#ca7bcf','blast',enemySchool(d,e),e.level)}}
  else if(!['melee','charge','heal'].includes(kind)){
  let color=d.attack==='poison'?'#8ab94e':d.attack==='frost'?'#8ecddd':'#df6845',r=boss?66:d.attack==='poison'?39:47;
@@ -111,7 +113,7 @@ function updateEnemies(dt){
  if(e.hitDelay>0)continue;
  // Long-range specials must remain available even when a kiting hero never
  // enters melee reach. After two seconds of pursuit, skip unused basic swings.
- if(basicPhase(e,d)&&d.attack!=='ranged'&&canSee&&distance>basicReach(d)){e.pressureWait=(e.pressureWait||0)+dt;let specialRange=d.tier===3?180:d.attack==='charge'?112:d.attack==='melee'?40:59;if(e.pressureWait>=2&&distance<=specialRange)e.basicLeft=0}else e.pressureWait=0;
+ if(basicPhase(e,d)&&d.attack!=='ranged'&&canSee&&distance>basicReach(d)){e.pressureWait=(e.pressureWait||0)+dt;let specialRange=d.tier===3?180:d.attack==='charge'?112:d.attack==='melee'?40:59;if(e.pressureWait>=(fasterOrdinary(e,d)?1.35:2)&&distance<=specialRange)e.basicLeft=0}else e.pressureWait=0;
  let basic=basicPhase(e,d),desired=basic?(d.attack==='ranged'?115:d.tier===3?42:29):d.attack==='ranged'?115:d.attack==='charge'?76:d.tier===3?47:d.attack==='melee'?28:46,attackRange=basic?basicReach(d):d.tier===3?180:d.attack==='ranged'?176:d.attack==='charge'?112:d.attack==='melee'?40:59;
  if(e.guildRoot<=0&&(distance>desired||!canSee)&&distance>19){let goal=canSee?player:routeToHero(e);let vx=goal.x-e.x,vy=goal.y-e.y,dd=Math.hypot(vx,vy)||1,s=(69+Math.min(42,player.floor*1.8))*d.speed*dt*(e.slow>0?.45:1);faceMotion(e,vx,vy);let ox=e.x,oy=e.y;move(e,vx/dd*s,vy/dd*s,7);if(Math.hypot(e.x-ox,e.y-oy)<.04){let side=(e.id.charCodeAt(e.id.length-1)%2?1:-1);move(e,-vy/dd*s*side,vx/dd*s*side,7)}e.phase+=dt*9;
  for(let o of origin.enemies){if(o===e||o.dead)continue;let dd2=dist(o,e);if(dd2<19&&dd2>.001)move(e,(e.x-o.x)/dd2*dt*24,(e.y-o.y)/dd2*dt*24,6)}

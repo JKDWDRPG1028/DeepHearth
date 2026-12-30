@@ -1,4 +1,14 @@
-# Deephearth v1.42 — Lake of the Forgotten
+# Deephearth v1.43 — The Gilded Veil
+
+## v1.43 — The Gilded Veil
+- Rest and flying-companion scouting controls are now on the right side of the screen, below the minimap. The existing scout distance and duration are unchanged.
+- Low-reward mystery/living chambers are replaced by The Gilded Veil: an independent 10% chance per newly generated normal dungeon floor. Interact with the secret entrance, sit across from the hooded figure, select a stake from your earned copper and call heads or tails before each fair toss. Two correct calls wins twice the stake (including the original stake); two incorrect calls loses the stake. This uses fictional earned game currency only. One wager per chamber appearance; a wager and each toss are saved before displaying the result, and leaving/re-entering retains the same wager.
+- Old already-generated floors are not re-rolled; obsolete mystery entrances are removed, but an already active legacy chamber can be exited normally. The original dungeon and other rare discovery systems remain intact.
+- Boss cover pillars use seeded, randomized legal positions, with shelter space and routes kept clear. Previously generated boss layouts remain unchanged.
+- Ordinary enemies recover 35% faster between attacks; telegraph duration and damage remain unchanged. Bosses, arena challengers and named conquest encounter attack timing are unchanged.
+- Fire-chain damage radius increased from 43 to 66 world pixels and detection from 74 to 94. Poison dart detection increased from 106 to 132 world pixels, and traps launch two consecutive darts separated by 0.40 seconds, with the follow-up shot re-aimed. Both can be avoided.
+- Export your JSON backup before updating. Update-only archive is cumulative from v1.33 (v1.34–1.43 changes); extract at repository root and overwrite matching files, including the new coin-room.js. Full ZIP is also available.
+- Actual script tests: 180 generated boss rooms had valid cover; all 14 sampled chamber rolls placed reachable entrances. 40,000 independent seeded rolls returned 9.9725% chamber occurrence. All eight equally likely toss sequences split into four wins and four losses; tested saved wagers, reload, double-payment prevention, legacy migration, trap combat, scouting, fishing and lake regressions. No physical iPhone playtest or live-browser visual verification was performed.
 
 ## v1.42 — Lake of the Forgotten
 - Own any discovered rowboat, board at the existing Rune-water dock, then row south through the connected stream. At its southern end tap Enter lake. Row north to the inlet and tap Return to stream to sail home. The lake is an entirely separate 136 x 112 tile (4352 x 3584 world pixel) outdoor region; the Hearth layout, pond, buildings and dungeon save remain intact.
