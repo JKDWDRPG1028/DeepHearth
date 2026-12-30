@@ -226,7 +226,7 @@ function launchTrapDart(p,a){trapDarts.push({x:p.x,y:p.y,vx:Math.cos(a)*215,vy:M
 function chainDistance(p,angle,length){let dx=Math.cos(angle)*length,dy=Math.sin(angle)*length,u=clamp(((player.x-p.x)*dx+(player.y-p.y)*dy)/(length*length),0,1);return Math.hypot(player.x-p.x-u*dx,player.y-p.y-u*dy)}
 function tickTacticalTraps(dt){
  if(tacticalScene!==scene){tacticalScene=scene;tacticalStates.clear();trapDarts=[];shadowHold=0;shadowGrace=0}
- if(!expeditionMain())return;
+ if(!expeditionMain()&&scene?.secretKind!=="eldr")return;
  let origin=scene;shadowHold=Math.max(0,shadowHold-dt);shadowGrace=Math.max(0,shadowGrace-dt);
  for(let p of scene.props){
   if(scene!==origin||paused)return;if(p.type!=='tacticalTrap'||p.used)continue;

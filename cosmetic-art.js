@@ -62,6 +62,11 @@ const SKIN_ART=[
 const SKIN_FX={fire:['#b82b25','#ff7130','#ffe29a'],frost:['#4ea5c7','#b3f7ff','#efffff'],arcane:['#7544ae','#d387ed','#fff1ff'],void:['#462852','#a566bb','#edb5ef'],blood:['#912747','#f66280','#ffd0d7'],holy:['#b99348','#ffde76','#fffbd0'],nature:['#408c65','#8bedb1','#eeffd1']};
 // Hand-authored reward-only designs, separate from the random tier catalogue.
 const GUILD_ART={
+ eldrMace:{name:"Seraph’s Benediction • seraph-wing reliquary",dark:'#392d22',mid:'#aa824a',light:'#eae0bb',trim:'#f3d38c',glow:'#e5f5ec',texture:'metal',fx:'holy',hood:false,
+  design:{title:'Seraph’s Benediction, gilded winged halo mace',profile:'seraph',width:5.0,reach:1.17,mat:0}},
+ eldrCloak:{name:"First Dawn • ivory seraph mantle",dark:'#454951',mid:'#a6a59a',light:'#f1ead5',trim:'#dec184',glow:'#ffedbc',texture:'feather',fx:'holy',hood:true,
+  design:{title:'Mantle of the First Dawn',shape:[[-7,0],[-13,1],[-16,5],[-15,10],[-12,15],[-13,20],[-9,18],[-8,23],[-4,20],[-2,25],[0,22],[2,25],[5,20],[8,23],[9,18],[13,20],[12,15],[15,10],[16,5],[13,1],[7,0]],kind:'feather',motif:'seraph',hood:true}},
+
  hunterBow:{name:"Sunthorn • antler-forged greatbow",dark:'#242a22',mid:'#78633c',light:'#b5b981',trim:'#d0b66e',glow:'#b6d798',texture:'grain',fx:'nature',hood:false,
   design:{title:'Sunthorn antler-forged greatbow',top:[[0,0],[2,-4],[1,-7],[-3,-10],[-2,-13],[-7,-17],[-9,-14]],bottom:[[0,0],[1,5],[-2,8],[-4,12],[-9,15],[-10,12]],width:2,style:'root',detail:'branches'}},
  hunterCloak:{name:"Wildwood • hooded featherleaf mantle",dark:'#202b25',mid:'#4f664b',light:'#84976e',trim:'#b0a169',glow:'#91b17e',texture:'leaf',fx:'nature',hood:true,

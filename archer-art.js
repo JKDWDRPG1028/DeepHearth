@@ -245,6 +245,18 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
    if(!['fur','feather','phoenix','ash','ragged','lava'].includes(q.kind)&&v>5&&border&&v%3===0)col=artMix(col,stitch,.30);
    if(d.classId!=='archer')col=armoryClothDetail(col,d,q,u,v,fold,noise,D,M,H,T);if(v<3&&q.kind!=='fur')col=artMix(col,T,.38);if(v>=3&&v<=5&&Math.abs(u)>=5&&Math.abs(u)<=8&&['royal','ivory','flame','living','phoenix','banner','silk'].includes(q.kind))col=artMix(col,T,v===3?.72:.35);
   }
+  if(d.guildSkin==='eldrCloak'){
+   // Multi-layer feather mantle with a central gilded halo and sun embroidery.
+   let av=Math.abs(uu),fan=av/(.80+vv*.032),shaft=(fan+20)%3.8,layer=(vv+Math.floor(fan*.65))%7;
+   if(!edge){col=artMix(col,H,.27+(shaft>1.05&&shaft<2.6?.24:0));
+    if(layer<1.0||shaft<.55)col=artMix(col,D,.39);
+    if(v<5&&av>3)col=artMix(col,T,.72);
+    if(av<4.5&&Math.abs(Math.hypot(uu,vv-9)-3.4)<.82)col=artMix(T,H,.49);
+    if(av<1.2&&v>5&&v<17||v===9&&av<5)col=artMix(T,G,.46);
+    if(v>14&&Math.abs(av-(v-10)*.34)<.8)col=artMix(col,T,.65);
+   }else if(v<6||hem&&v>10)col=artMix(D,T,.60);
+   if(!edge&&noise>.965&&v>7)col=artMix(col,G,.50+.12*Math.sin(tick*1.57+v));
+  }
   if(flameOn&&v>3&&(edge||hem||border)&&noise>.12){
    col=artMix([112,21,24],[231,74,38],.30+.45*(.5+.5*Math.sin(v*.95+u*.7+tick*1.57)));
    if(noise>.72)col=artMix(col,[246,135,62],.50);

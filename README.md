@@ -1,4 +1,14 @@
-# Deephearth v1.45.2 — Clear Scout
+# Deephearth v1.46 — Radiant Covenant
+
+## v1.46 — Eldr's Radiant Covenant
+- The Cleric alone can discover the sealed chapel (3% chance per newly generated dungeon floor before discovery). The Sanctum of the First Dawn contains three combat rooms of nine empowered foes total and three alternating poison gauntlets, each with four telegraphed two-shot poison dart traps. Clear the guards and reach Eldr to swear the oath. He permanently relocates to the Hearth and offers five sacred-treasure assignments.
+- The oath grants +12 world units of normal mace reach, and a 15% chance per successful normal attack to proc Rejuvenation at below-full health: 5% maximum HP each second for four seconds, non-stacking, with eight seconds of internal recovery from activation. The ability is always passive and listed in character statistics and the ability codex.
+- Each newly generated dungeon floor after initiation (outside revisited floors and side chambers) has a 5% chance to hold the active assignment treasure. Collect it directly and report to Eldr. All five relics return a total of 1,500 reputation, XP, and two exclusive Godforged cosmetic rewards: Seraph’s Benediction (winged gilded mace) and Mantle of the First Dawn (ivory/gold feathered hooded cloak). The final turn-in requires two free appearance slots; the quest cannot lose its reward if the bag is full.
+- Rogue's original Shadow Strike now interrupts an enemy's wind-up and stuns for three seconds when the strike connects, including the lunge impact. Bosses retain the game's existing 0.35-second stun cap and scripted catastrophic attacks remain protected.
+- Existing saves retain equipment, appearances, permanent stat bonuses, and any unlocked World Tree Palace. Former Cleric membership in Odin's order is archived; existing shards transfer without duplication to the Sorcerer's initiated Odin progression. Clerics can now discover and earn Eldr's separate oath.
+- Tested using programmatic gameplay and actual Canvas rendering: 18 focused checks, 14 poison/combat regression checks and 22 scouting/expedition checks. No physical iPhone playtest was performed.
+- Export a JSON backup before updating. The cumulative update-only archive includes the previous recent update files; extract at the existing repository root and overwrite matching files. The new full archive contains the whole game. Existing save keys and save version remain unchanged.
+
 
 ## v1.45.2 — Clear Scout
 - Scouting controls (Stand, Recall, Mark) now occupy the unused bottom-right combat-control area above the navigation bar, with a compact countdown directly below. The rest-only controls remain in their original right-side location.

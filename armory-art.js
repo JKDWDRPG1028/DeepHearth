@@ -250,6 +250,7 @@ const ARMORY_BLADE_PROFILES={
  fork:[[-.7,0],[-1,.33],[-.8,.84],[-.43,1],[0,.72],[.43,1],[.80,.84],[1,.33],[.7,0]]
 };
 const ARMORY_HEAD_PROFILES={
+ seraph:[[0,-1.22],[.30,-.79],[.76,-.99],[1.18,-1.10],[1.02,-.46],[.83,-.12],[1.04,-.10],[.82,.22],[.52,.43],[.33,.80],[0,1.05],[-.33,.80],[-.52,.43],[-.82,.22],[-1.04,-.10],[-.83,-.12],[-1.02,-.46],[-1.18,-1.10],[-.76,-.99],[-.30,-.79]],
  beard:[[-1,-.43],[-.60,-.78],[.65,-.9],[1,-.52],[.76,.60],[-.12,.92],[-.34,.27],[-.83,.28]],
  wedge:[[-.85,-.47],[-.3,-.84],[.92,-.7],[1,.8],[.24,.63],[-.62,.37]],
  hook:[[-.65,-.35],[-.24,-.78],[.6,-.85],[1,-.31],[.9,.66],[.23,.90],[.55,.19],[-.6,.30]],
@@ -366,6 +367,18 @@ function armoryWeaponRaster(w,h,d,rig,tick=0,icon=false){
    if(!hole){line([-hs*.44,headV-vs*.55],[hs*.4,headV-vs*.55],artMix(T,H,.42));p(-.3,headV,artMix(T,D,.36))}
    if(['skull','beast'].includes(q.profile)){p(-hs*.38,headV+.1,D);p(hs*.38,headV+.1,D);p(0,headV+vs*.42,T)}
    if(['lantern','tower'].includes(q.profile)){line([-hs*.35,headV-vs*.5],[-hs*.35,headV+vs*.45],T);p(0,headV,artMix(M,G,.58))}
+  }
+  if(d.guildSkin==='eldrMace'){
+   // Goldsmith's wing flanges: inset pearl-white feathers, gold ribs and a
+   // faceted luminous blue-white relic, independently framed from the haft.
+   for(let side of [-1,1]){
+    for(let j=0;j<3;j++){let u=side*hs*(.96-j*.17),v=headV-vs*(.88-j*.15);line([u,v],[side*hs*(.46-j*.09),headV+vs*(.15+j*.13)],artMix(T,H,.57-j*.09));p(u,v,H)}
+    line([side*hs*.36,headV-vs*.54],[side*hs*.37,headV+vs*.43],T)
+   }
+   solid([[0,headV-vs*.79],[hs*.36,headV],[0,headV+vs*.63],[-hs*.36,headV]],{stone:true,head:true});
+   line([0,headV-vs*.55],[0,headV+vs*.36],G);p(-hs*.12,headV-vs*.18,artMix(H,G,.77));p(0,headV-vs*.57,'#fff8dc');
+   line([-hs*.23,headV+vs*.76],[hs*.23,headV+vs*.76],T);
+   line([-.85,headV-vs*1.12],[.85,headV-vs*1.12],T);
   }
   if(d.tier>=2){let u=(tick%2?-1:1)*hs*.45,v=headV+vs*.18;let [x,y]=at(u,v);x=Math.round(x);y=Math.round(y);if(x>=0&&x<w&&y>=0&&y<h&&r.a[(y*w+x)*4+3])p(u,v,artMix(T,G,.64));}
   if(axe||staff||id==='cleric'||id==='templar'){p(0,headV-vs*.76,artMix(T,H,.48));}

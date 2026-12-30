@@ -45,6 +45,8 @@ const GUILD_SKINS=[
  {id:'guild:hunter:bow',classId:'archer',slot:'Weapon skin',name:'Sunthorn, Bow of the Hunt',color:'#879954',guildSkin:'hunterBow',rarity:6,tier:3,variant:0,value:1800},
  {id:'guild:hunter:cloak',classId:'archer',slot:'Cloak skin',name:'Baldur’s Wildwood Mantle',color:'#5b7550',guildSkin:'hunterCloak',rarity:6,tier:3,variant:4,value:1800},
  {id:'guild:thief:daggers',classId:'rogue',slot:'Weapon skin',name:'Venom of the Gilded Veil',color:'#74a847',guildSkin:'thiefDaggers',rarity:6,tier:3,variant:0,value:1800},
+ {id:'guild:eldr:mace',classId:'cleric',slot:'Weapon skin',name:'Seraph’s Benediction',color:'#e6ce91',guildSkin:'eldrMace',rarity:13,tier:3,variant:0,value:18000},
+ {id:'guild:eldr:cloak',classId:'cleric',slot:'Cloak skin',name:'Mantle of the First Dawn',color:'#e9e0c7',guildSkin:'eldrCloak',rarity:13,tier:3,variant:4,value:18000},
  {id:'guild:thief:cloak',classId:'rogue',slot:'Cloak skin',name:'Nightfire, Loki’s Mantle',color:'#292027',guildSkin:'thiefCloak',rarity:6,tier:3,variant:4,value:1800}
 ]; // Quest rewards only: rollCosmetic still selects only ordinary class/tier IDs.
 COSMETICS.push(...GUILD_SKINS);
