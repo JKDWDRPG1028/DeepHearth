@@ -1,4 +1,11 @@
-# Deephearth v1.44.1 — Clear Water
+# Deephearth v1.44.2 — Watchful Eyes
+
+## v1.44.2 — Watchful Eyes
+- Enemy vision while scouting has a fixed 112-world-pixel (3.5 tile) reach, for every enemy including bosses. The 80-degree red cone has a more pronounced visible edge and is clipped by solid walls. The shorter radius fits the minimum viewport.
+- When a patrol changes facing, a small amber arrow indicates the next direction for 0.28 seconds, then the actual red cone rotates smoothly at 90 degrees per second; a full reversal takes about 2.28 seconds. Direction changes are committed instead of snapping or flickering. Enemy sprites follow the nearest of the four directional poses during scouting.
+- Touching the active red cone still recalls the companion immediately, including when the cone sweeps over the stationary pet. Amber is a preview, not detection. Normal combat AI and patrol movement, 45-second scouting, scouting range, map discovery restrictions, traps, and saves are unchanged.
+- Automated tests cover all four directions, exact cone distance, walls, gradual turns and wraparound, actual update-loop integration, instant recall, restarting, and canvas rendering. No physical iPhone playtest.
+- Export a JSON backup first. The cumulative update-only archive contains all changes from v1.34 through v1.44.2; extract at your repository root and overwrite matching files. A full build is also provided.
 
 ## v1.44.1 — Clear Water
 - Removed the wide floating boating banner. The vessel name and rarity now use the existing small minimap caption. Short context hints appear under the minimap instead of across the play area.

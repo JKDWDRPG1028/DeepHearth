@@ -3,7 +3,9 @@
 // threat markers and trap discoveries persist with a dungeon floor; only the hero maps terrain.
 // 48–56 tiles from the resting hero, versus 12–16 in earlier builds.
 // Even the slowest flyer can reach two chamber centers on the deepest maps.
-const SCOUT_CONE_RANGE=224, SCOUT_CONE_BOSS_RANGE=250, SCOUT_CONE_HALF=Math.PI*40/180;
+// Fixed 3.5-tile reach fits even the minimum 230px-tall scouting viewport.
+const SCOUT_CONE_RANGE=112, SCOUT_CONE_HALF=Math.PI*40/180;
+const SCOUT_TURN_RATE=Math.PI/2, SCOUT_TURN_TELL=.28;
 const SCOUT_DURATION=45, SCOUT_SPEED_FACTOR=1.28, SCOUT_PROFILES={raven:[1664,304],drake:[1536,256],hawk:[1792,288],bat:[1600,320],owl:[1664,336]};
 const TACTICAL_TYPES={
  fire:{name:'Firechain Sentinel',color:'#ff6952',sense:94,radius:66},
@@ -72,16 +74,58 @@ function scoutLOS(a,b){
  for(let i=0;i<=n;i++){let t=tile(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n);if(t!==1&&t!==3)return false}
  return true;
 }
-// Detection uses the same cardinal direction rendered by the enemy sprite.
-// Rays terminate at rock; wall occlusion is identical for detection and graphics.
-function scoutConeRange(e){return ENEMIES[e.type]?.tier===3?SCOUT_CONE_BOSS_RANGE:SCOUT_CONE_RANGE}
+// Scout-only gaze state: patrol/combat still chooses desired facing as before.
+// A visible anticipation cue precedes a continuous, shortest-arc turn.
+function scoutConeRange(){return SCOUT_CONE_RANGE}
 function scoutConeCandidate(e){return !e.dead&&!e.wardStone&&e.hp>0}
+function scoutDesiredHeading(e){let d=direction(e.dir);return Math.atan2(d.y,d.x)}
+function scoutAngleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
+function scoutGaze(e){
+ let desired=scoutDesiredHeading(e);
+ if(!scouting)return {angle:desired,target:desired,tell:0};
+ scouting.gazes??=new Map();
+ let g=scouting.gazes.get(e);
+ if(!g){g={angle:desired,target:desired,tell:0};scouting.gazes.set(e,g)}
+ return g
+}
+function scoutEnemyDir(e){
+ if(!scouting)return e.dir;
+ return ((Math.round(scoutGaze(e).angle/(Math.PI/2))+1)%4+4)%4
+}
+function tickScoutCones(dt){
+ if(!scouting||scouting.scene!==scene)return;
+ for(let e of scene.enemies){
+  if(!scoutConeCandidate(e))continue;
+  let g=scoutGaze(e),desired=scoutDesiredHeading(e),delta=scoutAngleDelta(g.angle,g.target);
+  // Finish the committed turn before accepting another patrol direction.
+  if(Math.abs(delta)<1e-7&&g.tell<=0&&Math.abs(scoutAngleDelta(g.angle,desired))>1e-7){
+   g.target=desired;g.tell=SCOUT_TURN_TELL;delta=scoutAngleDelta(g.angle,g.target)
+  }
+  let remaining=dt;
+  if(g.tell>0){let wait=Math.min(remaining,g.tell);g.tell-=wait;remaining-=wait}
+  if(remaining>0&&Math.abs(delta)>1e-7){
+   let step=SCOUT_TURN_RATE*remaining;
+   g.angle=Math.abs(delta)<=step?g.target:g.angle+Math.sign(delta)*step;
+   g.angle=Math.atan2(Math.sin(g.angle),Math.cos(g.angle))
+  }
+ }
+}
+// Both detection and the visible wedges use the same angle, reach and wall-ray test.
+function scoutConeRay(e,angle,length){
+ let dx=Math.cos(angle),dy=Math.sin(angle),n=Math.max(1,Math.ceil(length/3)),clear=0;
+ for(let i=0;i<=n;i++){
+  let r=length*i/n,t=tile(e.x+dx*r,e.y+dy*r);
+  if(t!==1&&t!==3)break;
+  clear=r
+ }
+ return clear
+}
 function scoutConeHits(e,p){
  if(!scoutConeCandidate(e))return false;
  let dx=p.x-e.x,dy=p.y-e.y,r=Math.hypot(dx,dy);
- if(r>scoutConeRange(e))return false;
- let d=direction(e.dir);
- return (r<.001||dx*d.x+dy*d.y>=r*Math.cos(SCOUT_CONE_HALF)-1e-8)&&scoutLOS(e,p);
+ if(r>scoutConeRange())return false;
+ let angle=scoutGaze(e).angle,a=Math.atan2(dy,dx);
+ return (r<.001||Math.abs(scoutAngleDelta(angle,a))<=SCOUT_CONE_HALF+1e-8)&&scoutConeRay(e,a,r)>=r-1e-8
 }
 function checkScoutDetection(){
  if(!scouting||!pet||scouting.scene!==scene)return false;
@@ -93,21 +137,30 @@ function drawScoutCones(c,s){
  if(!scouting||!pet)return;
  let vision=scoutingProfile()[1];
  for(let e of s.enemies){
-  if(!scoutConeCandidate(e)||dist(e,pet)>vision||!scoutLOS(pet,e))continue;
-  let d=direction(e.dir),angle=Math.atan2(d.y,d.x),length=scoutConeRange(e);
+  if(!scoutConeCandidate(e))continue;
+  let distance=dist(e,pet),bear=Math.atan2(pet.y-e.y,pet.x-e.x);
+  if(distance>vision||scoutConeRay(e,bear,distance)<distance-1e-8)continue;
+  let g=scoutGaze(e),angle=g.angle,length=scoutConeRange();
   c.save();c.beginPath();c.moveTo(e.x,e.y);
-  for(let i=0;i<=40;i++){let a=angle-SCOUT_CONE_HALF+2*SCOUT_CONE_HALF*i/40,dx=Math.cos(a),dy=Math.sin(a),r=0;
-   for(let l=3;l<=length;l+=3){let t=tile(e.x+dx*l,e.y+dy*l);if(t!==1&&t!==3)break;r=l}
-   c.lineTo(e.x+dx*r,e.y+dy*r)
+  for(let i=0;i<=48;i++){let a=angle-SCOUT_CONE_HALF+2*SCOUT_CONE_HALF*i/48,r=scoutConeRay(e,a,length);
+   c.lineTo(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r)
   }
-  c.closePath();c.fillStyle='rgba(228,78,62,.21)';c.fill();c.strokeStyle='rgba(255,132,105,.72)';c.lineWidth=.85;c.stroke();c.restore()
+  c.closePath();c.fillStyle='rgba(228,78,62,.26)';c.fill();c.strokeStyle='rgba(255,151,121,.94)';c.lineWidth=1.25;c.stroke();
+  // Amber arrow forecasts the direction of the upcoming turn; only red detects.
+  if(g.tell>0||Math.abs(scoutAngleDelta(angle,g.target))>1e-7){
+   let a=g.target,r=Math.min(27,scoutConeRay(e,a,27)),x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;
+   if(r>=8){
+    c.beginPath();c.moveTo(e.x,e.y);c.lineTo(x,y);c.lineTo(x-6*Math.cos(a-.62),y-6*Math.sin(a-.62));c.moveTo(x,y);c.lineTo(x-6*Math.cos(a+.62),y-6*Math.sin(a+.62));c.strokeStyle='#ffd17e';c.lineWidth=2;c.stroke()
+   }
+  }
+  c.restore()
  }
 }
 function scoutWalk(x,y){return [[0,0],[-4,0],[4,0],[0,4],[0,-4],[-3,-3],[3,3],[-3,3],[3,-3]].every(([dx,dy])=>[1,3].includes(tile(x+dx,y+dy)))}
 function toggleScout(){
  if(scouting){recallScout();return}
  if(!resting||!expeditionMain()||paused||inCombatSafe()||!pet||!petDefinition().fly){notify('Rest with a flying companion to scout');return}
- scouting={left:SCOUT_DURATION,scene,scan:0,observed:[]};resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('Scouting • 45 seconds · Avoid enemy vision',2);syncRestUI();
+ scouting={left:SCOUT_DURATION,scene,scan:0,observed:[],gazes:new Map()};for(let e of scene.enemies)if(scoutConeCandidate(e))scoutGaze(e);resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('Scouting • Red detects · Amber signals a turn',2);syncRestUI();
 }
 function expeditionAction(){if(scouting)return false;if(resting)endRest();return true}
 function scoutingView(){return scouting&&pet?pet:player}
@@ -156,7 +209,7 @@ function syncRestUI(){
  for(let id of ['meal','broth','bandage']){let b=$('rest-'+id);b.hidden=!resting||!!scouting||!save.home?.provisions?.[id];}
  $('restStatus').textContent=scouting?'SCOUTING · '+Math.ceil(scouting.left)+'s · '+Math.round(dist(pet,player)/32)+'/'+Math.round(scoutingProfile()[0]/32)+' tiles':shadowHold>0?'Shadow bound · '+Math.ceil(shadowHold)+'s':resting?'Resting · recovering': '';
  let e=scouting?.observed[0],trap=scouting&&scene.props.filter(p=>p.scouted&&!p.used&&['guildTrap','tacticalTrap'].includes(p.type)&&dist(p,pet)<scoutingProfile()[1]&&scoutLOS(pet,p)).sort((a,b)=>dist(a,pet)-dist(b,pet))[0];
- let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Avoid the red vision cones. Rooms are not mapped.':'';
+ let intel=e?(e.wardStone?'Protective stone · Break the guardian’s ward':arenaEnemyDef(e).name+' · Lv '+e.level+' · '+enemyRarity(e)[0]+' · '+elementName(e)):scouting?'Red detects • amber predicts turns. Rooms are not mapped.':'';
  if(trap)intel+=' • '+(trap.type==='guildTrap'?'Explosive trap':TACTICAL_TYPES[trap.kind].name);
  $('scoutInfo').textContent=intel;$('nearby').classList.toggle('scout-disabled',!!scouting);
  $('controls').classList.toggle('scouting',!!scouting);$('hearth').classList.toggle('scout-disabled',!!scouting);
