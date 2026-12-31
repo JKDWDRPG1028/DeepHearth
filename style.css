@@ -405,3 +405,13 @@ html, body, #game, #game * {
 .heirloom-detail b{font-size:.92rem}.heirloom-detail small{display:block;line-height:1.35;overflow-wrap:anywhere}
 .heirloom-parts{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.heirloom-parts span{font-size:.72rem;color:#9d9a93;border:1px solid #454744;padding:2px 5px;border-radius:4px}
 .heirloom-parts .heirloom-worn{color:#cde1a9;border-color:#819663;background:#324033}
+
+/* Compact equipment reforging in the existing inventory inspection. */
+.gear-reforge,.gear-reforge-review{display:grid;gap:6px;padding:9px;margin:8px 0;border:1px solid #7f6849;border-radius:8px;background:linear-gradient(120deg,#20282a,#171d21)}
+.reforge-title,.reforge-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.reforge-title b,.gear-reforge-review>b{color:#e1c58d}
+.gear-reforge small,.gear-reforge-review small{font-size:.83em;line-height:1.35}
+.reforge-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.reforge-buttons button{flex:1 1 auto;font-size:.84em;padding:8px 10px;min-height:36px}
+.reforge-stats{display:grid;gap:4px;font-size:.84em}
+.reforge-stats>div{border-bottom:1px solid #ffffff13;padding:3px 0}
