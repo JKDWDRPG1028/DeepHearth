@@ -1,4 +1,4 @@
-# Deephearth v1.50 — Everlasting Forge
+# Deephearth v1.51 — Runehaven
 
 ## v1.47.2 — Clear Architecture
 - Architecture no longer draws a large full-width help panel or central activation message. Compact circular Done, Next, Rotate, Floor/Table and Cancel buttons sit above Grab/Place (beside it on landscape). Only applicable controls appear. The target name and placement validity move below the minimap. All existing placement, rotation, collision and exit protections remain.
@@ -1463,3 +1463,8 @@ The old full-width architect dock is explicitly hidden, and its markup is migrat
 * A quote is available in dungeons, but payment is restricted to the Hearth/Palace outside combat/rowing. No upgrade over character level; higher-level loot remains unchanged. Withdraw banked items to your pack first. Cancelled, invalid, unaffordable or failed-save transactions do not deduct money or alter gear. Save key unchanged: existing v1.49 and older saves remain compatible.
 * Automated testing included an actual v1.49 save migration; user-interface preview and confirm, all classes/slots/rarities, preservation of named and complete set equipment, sockets and runes, currency and level boundaries, incremental scaling, auto-equip behavior, save failure rollback and complete game reload. Heirloom and Chaos lifecycle regressions were also run. Not a physical-phone human play-test.
 * Export a JSON backup, extract and overwrite the cumulative update-only files at the existing site root, then open index.html or play-v150.html on the same GitHub Pages origin. Pause menu: Version 1.50.
+
+## v1.51 — Runehaven
+The entire Hearth is now an original organic stone settlement with 27 destinations, an artisan market with six dedicated shops, a guild embassy, a residential/mead district, library and collection galleries, a garden and farm district, and a connected winding Rune-water network. The new shoreline and stone architecture use polygon or analytic collision. Eight bridges connect both banks and the canal. The five boats, 200-fish pond, fishing, lake transition, gathering IDs, earned furnishings, all crafting and guild unlocks, and the previous Everlasting Forge systems remain.
+
+**Save migration:** All earned furnishings and character progress are preserved. The old architecture-mode absolute coordinates are archived in the save and the individual furniture defaults are relocated to the new map. Reposition furniture through the architect after the update. A character saved at the previous Hearth layout starts at the new arrival vestibule. Export a JSON backup before uploading. The source is unchanged outside the Hearth-related systems and the versioned entry points. Upload the update files to the same existing directory; use play-v151.html if the old entry page is cached.

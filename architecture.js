@@ -70,7 +70,7 @@ function archResolveSurfaces(s){
 function archIsSmall(d){return d.archKind==='ornament'&&!['table','chair','stool'].includes(d.shape)}
 function archDecorProp(d,x,y){let small=archIsSmall(d),dims=d.archKind==='shelf'?[48,18]:d.archKind==='volume'?[12,8]:d.shape==='table'?[62,29]:d.shape==='chair'?[21,15]:d.shape==='stool'?[16,12]:[0,0];return {id:'f'+d.id,decor:d.id,name:d.name,type:d.type,archKind:d.archKind,collection:d.collection,shape:d.shape,variant:d.variant,x,y,fw:dims[0],fd:dims[1],archSmall:small,homeDecor:true}}
 function buildArchitectHearth(s){
- let owned=new Set(save.home.decor),placements=save.home.archPlacements||{},props=s.props;
+ let owned=new Set(save.home.decor),placements=save.home.archPlacements||{},props=s.props,baseCount=props.length;
  for(let [i,[x,y]] of [[15,80.8],[33,80.8],[15,92.3],[33,92.3],[36,80.8],[58.7,80.8],[36,92.3],[58.7,92.3],[15,94.7],[36,94.7],[58.7,94.7]].entries())props.push({id:'collection-lamp-'+i,type:'torch',x:x*32,y:y*32,size:24,fw:0,fd:0,archFixed:true});
  if(save.home.craftsmen.includes('architect'))props.push({id:'npcarchitect',type:'craftsman',craft:'architect',name:ARCHITECT.name,homeNPC:true,x:s.start.x+83,y:s.start.y+13,fw:0,fd:0});
  // Twelve independently earned cases, with a temporary pile in each empty bay.
@@ -84,7 +84,7 @@ function buildArchitectHearth(s){
  }
  for(let t=13;t<16;t++)for(let v=0;v<8;v++){let d=ARCH_ORNAMENTS[t*8+v];if(owned.has(d.id))props.push(archDecorProp(d,(15.8+v*5.1)*32,(95.5+(t-13)*1.8)*32))}
  // Stable keys use original coordinates; moving a functional node never changes its resource ID.
- for(let p of props)compactHearthFurniture(p);
+ if(s.runehaven)runehavenCollections(s,props.slice(baseCount));for(let p of props)compactHearthFurniture(p);if(s.runehaven)rhSafeFixtures(s);
  for(let p of props)if(architectMovable(p)||archSurface(p)){p.archKey=architectKey(p);p.archW=p.fw||0;p.archD=p.fd||0;if(['horn','book'].includes(p.type)&&p.fw<22)p.archSmall=true}
  // Only valid non-overlapping overrides are loaded. Invalid/obsolete placements leave the item safely at its default.
  s.archPlacementRecoveries=[];let moving=props.filter(p=>architectMovable(p)&&placements[p.archKey]),base=new Map(moving.map(p=>[p,{x:p.x,y:p.y,turn:0,surface:p.archSurface}]));

@@ -2,7 +2,7 @@
 /* Hearthstead: one connected, handcrafted landscape made from the existing
    room plans. The original Grand Mead Hall interiors are never re-arranged
    for the stream. Collision, doors, resources and art share this design. */
-const HEARTH_LAYOUT=6,HEARTH_SHIFT_EAST=18,HEARTH_GROUND_ENTRY={x:105.5*32,y:50.5*32};
+const HEARTH_LAYOUT=7,HEARTH_SHIFT_EAST=18,HEARTH_GROUND_ENTRY={x:110*32,y:87.1*32};
 const HOME_DISTRICTS=[
  {id:'longhouse',x0:7,x1:58,y0:4,y1:52,dx:0,dy:0},
  {id:'guild',x0:59,x1:114,y0:4,y1:37,dx:18,dy:0},
@@ -29,8 +29,8 @@ function makePathBins(paths){
  }return bins
 }
 function pathDistance(s,x,y){let n=Infinity,items=(s.pathBins||=makePathBins(s.paths)).get(Math.floor(x/128)+1000*Math.floor(y/128))||[];for(let a of items)n=Math.min(n,segmentDist(x,y,a.p,a.q)-a.w);return n}
-function homesteadIndoor(s,x,y){let tx=Math.floor(x/32),ty=Math.floor(y/32);return tx>=0&&ty>=0&&tx<s.W&&ty<s.H?s.indoor[ty*s.W+tx]:0}
-function homesteadTerrainPass(s,x,y,r=8){
+function homesteadIndoor(s,x,y){if(s.runehaven)return runehavenIndoor(s,x,y);let tx=Math.floor(x/32),ty=Math.floor(y/32);return tx>=0&&ty>=0&&tx<s.W&&ty<s.H?s.indoor[ty*s.W+tx]:0}
+function homesteadTerrainPass(s,x,y,r=8){if(s.runehaven)return runehavenTerrainPass(s,x,y,r);
  for(let [dx,dy] of [[0,0],[-r,0],[r,0],[0,-r],[0,r],[-r*.707,-r*.707],[r*.707,r*.707],[-r*.707,r*.707],[r*.707,-r*.707]]){
   let px=x+dx,py=y+dy,tx=Math.floor(px/32),ty=Math.floor(py/32);
   if(tx<1||ty<1||tx>=s.W-1||ty>=s.H-1||s.indoor[ty*s.W+tx]===2)return false;
@@ -140,7 +140,7 @@ function homesteadExterior(s){
 function addHomesteadWoodland(s,add){
  // Loose stands, clear sightlines along roads, bridges, fishing docks and
  // building entrances. Canopy silhouettes never hang over the bridges.
- const rand=rng(683674),w=s.W*32,h=80*32,trees=[];
+ const rand=rng(683674),w=s.W*32,h=s.H*32,trees=[];
  function clear(x,y,pad){
   if(x<28||y<28||x>w-28||y>h-28||s.river.bridges.some(b=>bridgeIn(b,x,y,pad+45))||pathDistance(s,x,y)<pad+15||Math.abs(x-originalStreamCenter(y))<originalStreamHalf(y)+pad+23||s.ponds.some(p=>Math.hypot((x-p.x)/(p.rx+pad+15),(y-p.y)/(p.ry+pad+15))<1)||s.props.some(p=>p.outdoor&&Math.hypot(x-p.x,y-p.y)<pad+32))return false;
   if(Math.abs(x-s.grove.x)<142&&Math.abs(y-s.grove.y)<60)return false;
@@ -190,7 +190,7 @@ function paintFishingPond(c,p){
  c.save();homesteadPondPath(c,p,.96);c.clip();hearthTextureFill(c,3,.61,p.x-p.rx-8,p.y-p.ry-8,p.rx*2+16,p.ry*2+16);for(let i=0;i<80;i++){let a=i*2.399,n=hash(i,p.seed,22),r=Math.sqrt(n)*.93,x=p.x+Math.cos(a)*p.rx*r,y=p.y+Math.sin(a)*p.ry*r;rect(c,x,y,4+n*9,1,'#8cc5c04d')}c.restore();
  for(let i=0;i<32;i++){let a=i*2.399,n=hash(i,p.seed,22),x=p.x+Math.cos(a)*p.rx*1.04,y=p.y+Math.sin(a)*p.ry*1.04;if(Math.abs(x-p.x)<15&&Math.abs(y-p.y)>p.ry*.8)continue;if(n>.4)homesteadRock(c,x,y,5+n*7,i,true)}
 }
-const HOMESTEAD_CANVAS_SCALE=.5;
+const HOMESTEAD_CANVAS_SCALE=.75;
 const hearthTextureTiles=new Map();
 function hearthTexture(c,index){
  if(!dhReady(hearthTerrainAtlas))return null;
@@ -222,13 +222,13 @@ function buildHomesteadTerrain(s){
  // positions are stable and their contours disappear under roads/buildings.
  for(let i=0;i<33000;i++){let x=rand()*W,y=rand()*H,n=rand();if(n>.72)rect(c,x,y,2+rand()*5,1+rand()*2,'#9ca26629');else if(n<.23)rect(c,x,y,2+rand()*4,1+rand()*2,'#253f2c3e');else{let xx=x|0,yy=y|0;rect(c,xx,yy,2,1,'#b0af703b');rect(c,xx+2,yy-2,1,2,'#6a824b76')}}
  // Stone foundations and cast shadows make each building feel rooted.
- for(let y=1;y<s.H-1;y++)for(let x=1;x<s.W-1;x++)if(s.indoor[y*s.W+x]){
+ if(!s.runehaven)for(let y=1;y<s.H-1;y++)for(let x=1;x<s.W-1;x++)if(s.indoor[y*s.W+x]){
   for(let [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]])if(!s.indoor[(y+dy)*s.W+x+dx]){
    let px=x*32,py=y*32;if(dx===1){rect(c,px+32,py,9,36,'#293c2c80');rect(c,px+32,py,4,32,'#716f56')}if(dy===1){rect(c,px,py+32,34,10,'#293c2c80');rect(c,px,py+32,32,5,'#716f56')}if(dx===-1)rect(c,px-4,py,4,32,'#786f56');if(dy===-1)rect(c,px,py-3,32,3,'#8a8160')
   }
  }
  for(let [dw,color] of [[14,'#526347'],[7,'#797553'],[0,'#927d5c'],[-10,'#9c8867']])for(let a of s.paths)pathBand(c,a,a.width+dw,color);let trail=hearthTexture(c,1);if(trail){c.save();c.globalAlpha=.85;for(let a of s.paths)pathBand(c,a,a.width-5,trail);c.restore()}for(let a of s.paths)pathTexture(c,a);
- paintRuneWater(c,s);for(let p of s.ponds)paintFishingPond(c,p);
+ if(s.runehaven)paintRunehavenRoads(c,s);paintRuneWater(c,s);for(let p of s.ponds)paintFishingPond(c,p);
  // Farm loam and sparse ore scree lead to the pre-existing harvestable props.
  let f=s.farm;rect(c,f.x-f.w/2,f.y-f.h/2,f.w,f.h,'#6b6445');rect(c,f.x-f.w/2+5,f.y-f.h/2+5,f.w-10,f.h-10,'#76664c');hearthTextureFill(c,1,.84,f.x-f.w/2+5,f.y-f.h/2+5,f.w-10,f.h-10);
  for(let i=0;i<850;i++){let x=f.x-f.w/2+rand()*f.w,y=f.y-f.h/2+rand()*f.h;rect(c,x,y,2+rand()*4,1,'#3c432e49')}
@@ -236,10 +236,10 @@ function buildHomesteadTerrain(s){
  // Reeds and wildflowers along the shoreline, except at the bridge landings.
  for(let y=22;y<H-20;y+=19){for(let side of [-1,1]){let n=hash(y,side,518),x=streamBank(y,side)+side*(12+n*8);if(n<.38||bridgeDeck(s,x,y,25)||canalWet(x,y))continue;for(let j=0;j<4;j++){let xx=x+(j-2)*3,yy=y+(j%2)*4;poly(c,[[xx,yy],[xx-2,yy-8-n*9],[xx+1,yy-6],[xx+2,yy]],'#435e3b');if(j%2===0)rect(c,xx-2,yy-8-n*9,3,4,'#92744a')}}}
  for(let x=CANAL_X0+12;x<CANAL_X1;x+=21)for(let side of [-1,1]){let n=hash(x,side,519),y=canalBank(x,side)+side*(9+n*7);if(n<.55||bridgeDeck(s,x,y,30)||mainWaterWet(x,y)||homesteadIndoor(s,x,y))continue;for(let j=0;j<4;j++){let xx=x+j*3,yy=y+(j%2)*3;poly(c,[[xx,yy],[xx-2,yy-7-n*7],[xx+2,yy-5],[xx+2,yy]],'#435e3b')}}
- return d
+ if(s.runehaven)paintRunehavenBuildings(c,s);return d
 }
 function drawHomesteadTerrain(c,s){if(!hearthGroundRaster||!hearthRasterHasTexture&&dhReady(hearthTerrainAtlas)){hearthGroundRaster=buildHomesteadTerrain(s);hearthRasterHasTexture=dhReady(hearthTerrainAtlas)}c.save();c.imageSmoothingEnabled=false;c.drawImage(hearthGroundRaster,0,0,s.W*32,s.H*32);c.restore()}
-function drawHomesteadTile(c,s,x,y){let v=s.indoor[y*s.W+x];if(!v)return;let n=(dx,dy)=>s.indoor[(y+dy)*s.W+x+dx]||0,e=0,wm=0,zm=0;
+function drawHomesteadTile(c,s,x,y){if(s.runehaven)return;let v=s.indoor[y*s.W+x];if(!v)return;let n=(dx,dy)=>s.indoor[(y+dy)*s.W+x+dx]||0,e=0,wm=0,zm=0;
  for(let [bit,dx,dy] of [[1,0,-1],[2,1,0],[4,0,1],[8,-1,0]]){let z=n(dx,dy);if(z!==v)e|=bit;if(z===1)wm|=bit;if(!z)zm|=bit}
  c.drawImage(vhTile(s,x,y,v,e,wm,zm),x*32,y*32)
 }
@@ -277,7 +277,7 @@ function landscapeAsset(c,index,x,y,w,hmax=Infinity){
  if(!dhReady(hearthLandscapeAtlas))return false;let [sx,sy,sw,sh]=HEARTH_LANDSCAPE_RECTS[index],scale=Math.min(w/sw,hmax/sh),ww=Math.round(sw*scale),hh=Math.round(sh*scale);
  c.save();c.imageSmoothingEnabled=false;c.drawImage(hearthLandscapeAtlas,sx,sy,sw,sh,Math.round(x-ww/2),Math.round(y-hh+2),ww,hh);c.restore();return true
 }
-function drawHomesteadProp(c,p){
+function drawHomesteadProp(c,p){if(p.type.startsWith("runehaven")){drawRunehavenDetail(c,p);return}
  if(p.type==='homesteadTree'){ellipse(c,p.x+8,p.y+5,p.radius*1.03,p.radius*.43,'#25312974');let id=[0,1,4,0,2,3,2,3][p.variant];if(landscapeAsset(c,id,p.x,p.y,p.radius*2.25,p.radius*3.2))return;let a=homesteadTreeSprite(p);c.save();c.imageSmoothingEnabled=false;c.drawImage(a.d,Math.round(p.x-a.w/2),Math.round(p.y-a.anchorY),a.w,a.h);c.restore();return}
  if(p.type==='homesteadBankPlant'){if(landscapeAsset(c,p.variant,p.x,p.y,p.size,p.size*.85))return;homesteadRock(c,p.x,p.y,7,p.variant,true);return}
  if(p.type==='homesteadStone'){if(landscapeAsset(c,p.variant%2?8:9,p.x,p.y,p.radius*2.25,p.radius*1.7))return;homesteadRock(c,p.x,p.y,p.radius,p.variant);return}

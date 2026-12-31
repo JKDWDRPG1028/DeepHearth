@@ -23,8 +23,8 @@ for(let i=0;i<WATER_BOAT_DESIGNS.length;i++){
  let [name,rarity,rate,wood,dark,trim,speed,length,width]=WATER_BOAT_DESIGNS[i];
  WATER_BOATS.push(archAdd({name,type:'rowboat',wing:'garden',archKind:'boat',variant:i,rarity,rate,wood,dark,trim,speed,length,width}))
 }
-const WATER_LILY_RATE=.22,WATER_LILY_EXTRA=.08,WATER_NAV_H=80*32;
-const ROW_DOCK_Y=1210;
+const WATER_LILY_RATE=.22,WATER_LILY_EXTRA=.08,WATER_NAV_H=102*32;
+const ROW_DOCK_Y=39*32;
 function addWaterFinds(s,packed){
  if(packed||s.home||s.secretKind)return;
  let rand=rng(s.seed^0x274cb231),owned=new Set(save.home.decor),finds=[];
@@ -55,7 +55,7 @@ function rowDockMooring(i){
 let waterLilyLocations=null;
 function lilyPoints(s){
  if(waterLilyLocations)return waterLilyLocations;
- let ranges=[[100,350],[515,790],[1130,1590],[1840,2430]],clusters=[];
+ let ranges=[[160,440],[1100,1420],[2100,2370],[2660,2910]],clusters=[];
  for(let [i,[a,b]] of ranges.entries()){
   let list=[];
   for(let j=0;j<6;j++){
@@ -67,7 +67,7 @@ function lilyPoints(s){
    list.push(q)
   }clusters.push(list)
  }
- let canal=[];for(let [i,x] of [820,960,1110,1550,1730,1880].entries()){let side=i%2?1:-1,y=canalBank(x,side)-side*22;canal.push({x,y})}clusters.push(canal);
+ let canal=[];for(let [i,x] of [10,22,29,45,48,58].map(x=>x*32).entries()){let side=i%2?1:-1,y=canalBank(x,side)-side*22;canal.push({x,y})}clusters.push(canal);
  let all=[];for(let j=0;j<6;j++)for(let i=0;i<5;i++)all.push({...clusters[i][j],angle:hash(i,j,833)*Math.PI*2});
  return waterLilyLocations=all
 }

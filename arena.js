@@ -61,7 +61,7 @@ function arenaStatusHtml(){
  return '<div class="profession-banner"><b>'+esc(d.name)+'</b><small>'+(d.hero?'Rival '+esc(CLASSES.find(c=>c.id===d.hero).name):'Legendary creature')+' · '+esc(d.move)+' · '+(arenaWon()?'Defeated':'Ready to challenge')+'</small></div><p>Next challenger in '+formatWait(arenaRemaining())+' · '+a.wins+' victories across the Hearth.</p>';
 }
 function arenaHearthSummary(){return '<div class="recipe-card"><strong>Tyr’s Iron Ring</strong><small>'+(save.home.arena.openedAt?'Hall of Conquests · '+(arenaWon()?'Daily reward claimed':'Challenger available'):'Locked · complete the Fighters Guild Trials of Iron')+'</small></div>'}
-function arenaReturnPoint(){return {x:(101.5+HEARTH_SHIFT_EAST)*32,y:7.35*32}}
+function arenaReturnPoint(){return {x:127*32,y:49*32}}
 function addArenaDoor(s){if(save.home.arena.openedAt&&!s.props.some(p=>p.type==="arenaDoor"))s.props.push({id:"tyr-arena",type:"arenaDoor",x:101.5*32,y:5.92*32,fw:0,fd:0})}
 function arenaPrompt(p){if(p.type==="arenaDoor")return "Tyr’s Iron Ring";if(p.type==="arenaExit")return "Leave the Iron Ring"}
 function arenaInteract(p){if(p.type==="arenaDoor"){arenaPanel(p);return true}if(p.type==="arenaExit"){leaveArena();return true}return false}

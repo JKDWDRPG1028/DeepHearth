@@ -171,12 +171,12 @@ function lakeEnter(){
  if(current!=='home'||!rowBoatActive()||!hearthLakeGateNear()||paused)return false;
  let boat=rowBoatMode.boat;rowBoatMode=null;lakeResetControls();current="lake";scene=buildLake();let l=lakeRecord();Object.assign(l,{boat,dock:null,aboard:true,x:LAKE_GATE.x,y:LAKE_GATE.y,angle:Math.PI/2});lakeBoardAt(boat,l.x,l.y,l.angle);notify("Lake of the Forgotten",4);persist();return true
 }
-function hearthLakeGateNear(){return !!scene?.homestead&&player.y>=2500&&Math.abs(player.x-streamCenter(player.y))<55}
+function hearthLakeGateNear(){return !!scene?.homestead&&player.y>=WATER_NAV_H-60&&Math.abs(player.x-streamCenter(player.y))<55}
 function lakeNorthGateNear(){return !!scene?.lake&&player.y<150&&Math.abs(player.x-LAKE_GATE.x)<120}
 function lakeHome(deathReturn=false){
  if(!scene?.lake)return false;rowBoatMode=null;lakeResetControls();current='home';scene=buildHome();let p=deathReturn?scene.start:scene.rowDock;player.x=p.x;player.y=p.y;if(pet){pet.x=p.x-18;pet.y=p.y+10}syncWaterfrontUI();persist();notify('Returned to the Hearth',3);return true
 }
-function lakeRowHome(){if(current!=='lake'||!rowBoatActive()||!lakeNorthGateNear())return false;let boat=rowBoatMode.boat;rowBoatMode=null;lakeResetControls();current='home';scene=buildHome();lakeBoardAt(boat,streamCenter(2507),2507,-Math.PI/2);persist();notify('Rune-water stream',3);return true}
+function lakeRowHome(){if(current!=='lake'||!rowBoatActive()||!lakeNorthGateNear())return false;let boat=rowBoatMode.boat;rowBoatMode=null;lakeResetControls();current='home';scene=buildHome();lakeBoardAt(boat,streamCenter(WATER_NAV_H-53),WATER_NAV_H-53,-Math.PI/2);persist();notify('Rune-water stream',3);return true}
 function lakeDockNearby(){return LAKE_DOCKS.find(d=>Math.hypot(player.x-d.mx,player.y-d.my)<65)}
 function lakeLand(d){if(!scene?.lake||!rowBoatActive()||!d||lakeDockNearby()!==d||paused)return false;let l=lakeRecord();l.boat=rowBoatMode.boat;l.dock=d.id;l.aboard=false;l.angle=d.angle;rowBoatMode=null;lakeResetControls();player.x=d.x;player.y=d.y;if(pet){pet.x=player.x;pet.y=player.y+14}syncWaterfrontUI();notify(d.name+' • boat moored',3);persist();return true}
 function lakeReboard(d){let l=lakeRecord();if(!lakeCombatActive()||!d||d.id!==l.dock||dist(d,player)>60||inCombatSafe()||paused){notify('Return to your own dock after clearing danger');return false}let boat=lakeChooseOwned(l.boat);if(boat==null||!lakeBoatFit(WATER_BOATS[boat],d.mx,d.my,d.angle))return false;lakeResetControls();l.aboard=true;l.dock=null;lakeBoardAt(boat,d.mx,d.my,d.angle);persist();return true}
@@ -333,7 +333,7 @@ function drawLakeBoat(c,s,visible){
  // animated surface glints, restricted to deep open water.
  for(let y=Math.floor(viewY/64)*64;y<viewY+VH+64;y+=64)for(let x=Math.floor(viewX/64)*64;x<viewX+VW+64;x+=64){let xx=x+hash(x,y,43)*50,yy=y+hash(y,x,45)*50;if(!lakeWaterPoint(xx,yy,12))continue;let a=(Math.sin(clock*.7+x+y)+1)*.5;rect(c,xx,yy,5+a*6,1,'rgba(154,216,209,'+(.10+a*.15)+')')}
 }
-function drawLakeGate(c){if(!scene?.homestead)return;let y=2528,x=streamCenter(y);if(Math.abs(viewY+VH/2-y)>VH/2+70)return;ctx.save();ctx.font='bold 11px Georgia';ctx.textAlign='center';rect(c,x-72,y-18,144,21,'#192c30d9');c.fillStyle='#e1d4a5';c.fillText('↓ Lake of the Forgotten',x,y-4);c.restore()}
+function drawLakeGate(c){if(!scene?.homestead)return;let y=WATER_NAV_H-32,x=streamCenter(y);if(Math.abs(viewY+VH/2-y)>VH/2+70)return;ctx.save();ctx.font='bold 11px Georgia';ctx.textAlign='center';rect(c,x-72,y-18,144,21,'#192c30d9');c.fillStyle='#e1d4a5';c.fillText('↓ Lake of the Forgotten',x,y-4);c.restore()}
 function lakeMapMarks(s,ox,oy,scale){
  for(let d of LAKE_DOCKS){mini.fillStyle=lakeRecord().dock===d.id?'#ffc66d':'#dbc28a';mini.fillRect(ox+d.shoreX/32*scale-1,oy+d.shoreY/32*scale-1,3,3)}
  for(let p of s.props.filter(p=>p.type==='lakeFish')){mini.fillStyle=lakeCharges(p)>0?LAKE_HABITAT[p.habitat].color:'#5b777a';mini.fillRect(ox+p.x/32*scale-1,oy+p.y/32*scale-1,2,2)}
