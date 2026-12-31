@@ -83,7 +83,7 @@ function hitDashKnife(e,bolt){
  damageEnemy(e,outgoingMitigation(e,bolt.dmg,'physical',stat().armorPen),'#cbdc94');
  if(e.dead)return;
  // Venom is a fixed percentage of the target's maximum HP, not attack power or current HP.
- let damage=e.max*DASH_VENOM_FRACTION*heirloomPoisonFactor(),old=dashVenom.get(e);
+ let damage=e.max*(ENEMIES[e.type]?.tier===3||scene?.arena?0.02:DASH_VENOM_FRACTION)*heirloomPoisonFactor(),old=dashVenom.get(e);
  dashVenom.set(e,{left:DASH_VENOM_DURATION,tick:old?.tick??1,damage});
  addFloat(e.x,e.y-40,'Poisoned','#a7de72')
 }

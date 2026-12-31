@@ -110,13 +110,14 @@ function chaosPanel(preparing=false,selected=null){
  let html=header(preparing?'Prepare floor '+(player.floor+1):'Chaos Orbs')+'<p class="muted">'+(preparing?'Choose one orb to consume on the next floor, or descend normally. Modifiers last for the entire floor.':'Orbs are found only in breakable pots. Apply one at the stairs after defeating a boss.')+'</p>';
  if(active){let floor=scene?.chaos?scene:dungeonState;html+='<h3>Current floor modifiers</h3>'+chaosCard(active)+'<p class="muted">Deaths on this Chaos floor: '+(floor.chaosDeaths||0)+' / 3. At three deaths the floor returns to normal.</p>'}
  html+='<div class="inv-summary"><span>'+items.length+' / '+CHAOS_POUCH+' orbs</span><span>Cosmetic odds never modified</span></div>';
- if(pick){html+=chaosCard(pick)+(preparing?'<button id="chaosCommit" class="primary">Consume orb & descend</button>':'')+'<button id="chaosAll">Back to all orbs</button>'}
+ if(pick){let partner=items.find(o=>o.id!==pick.id&&o.tier===pick.tier);html+=chaosCard(pick)+(!preparing&&pick.tier<5&&partner?'<button id="chaosEvolve">Evolve with another '+CHAOS_TIERS[pick.tier][0]+' orb</button>':'')+(preparing?'<button id="chaosCommit" class="primary">Consume orb & descend</button>':'')+'<button id="chaosAll">Back to all orbs</button>'}
  else if(items.length){html+='<div class="chaos-grid">'+items.map(o=>'<button class="chaos-tile" data-chaos-id="'+esc(o.id)+'" style="--orb:'+CHAOS_TIERS[o.tier][1]+'"><canvas width="32" height="32"></canvas><b>'+CHAOS_TIERS[o.tier][0]+'</b><small>'+o.difficulties.length+' / '+o.rewards.length+'</small></button>').join('')+'</div><p class="muted">Select an orb to inspect all its modifiers.</p>'}
  else html+='<p>No Chaos Orbs collected yet.</p>';
  if(preparing)html+='<button id="chaosNormal">Descend without an orb</button>';
  else html+='<button id="chaosInventory">Return to materials</button>';
  openPanel('chaos',html);closeButton();
  document.querySelectorAll('[data-chaos-id]').forEach(b=>{let o=items.find(q=>q.id===b.dataset.chaosId);if(!o)return;let c=b.querySelector('canvas')?.getContext('2d');if(c)drawChaosOrb(c,{x:16,y:24,orb:o});b.onclick=()=>chaosPanel(preparing,o.id)});
+ if($('chaosEvolve'))$('chaosEvolve').onclick=()=>chaosEvolutionPanel(pick.id);
  if($('chaosAll'))$('chaosAll').onclick=()=>chaosPanel(preparing);
  if($('chaosCommit'))$('chaosCommit').onclick=()=>{if(chaosStairsReady()&&player.chaosOrbs.some(o=>o.id===pick.id)){closePanel();descend(pick.id)}};
  if($('chaosNormal'))$('chaosNormal').onclick=()=>{if(chaosStairsReady()){closePanel();descend()}};
@@ -165,8 +166,8 @@ function removeChaosMaterial(id,scrap=false){
  player.chaosOrbs.splice(i,1);if(scrap)save.home.materials+=n;log(scrap?'Salvaged '+chaosOrbTitle(o)+' · +'+n+' scrap':'Destroyed '+chaosOrbTitle(o),CHAOS_TIERS[o.tier][1]);persist();return true
 }
 function chaosMaterialInspect(o,d){
- d.innerHTML=chaosCard(o)+'<p class="muted">Single-use material · found in breakable pots</p><div class="columns"><button id="orbScrap">Salvage · +'+chaosScrapValue(o)+' scrap</button><button id="orbDestroy">Destroy</button></div>'+(bankNear()?'<button id="orbDeposit">Deposit in shared bank</button>':'')+'<button id="matClose">Close</button>';
- $('matClose').onclick=()=>{d.hidden=true};
+ d.innerHTML=chaosCard(o)+'<p class="muted">Single-use material · found in breakable pots</p><div class="columns"><button id="orbScrap">Salvage · +'+chaosScrapValue(o)+' scrap</button><button id="orbDestroy">Destroy</button></div>'+(bankNear()?'<button id="orbDeposit">Deposit in shared bank</button>':'')+(o.tier<5&&player.chaosOrbs.some(q=>q.id!==o.id&&q.tier===o.tier)?'<button id="orbEvolve">Evolve orb</button>':'')+'<button id="matClose">Close</button>';
+ $('matClose').onclick=()=>{d.hidden=true};if($('orbEvolve'))$('orbEvolve').onclick=()=>chaosEvolutionPanel(o.id);
  for(let [id,scrap] of [['orbScrap',true],['orbDestroy',false]])$(id).onclick=()=>{if(!confirm((scrap?'Salvage':'Permanently destroy')+' this '+chaosOrbTitle(o)+'?'))return;if(removeChaosMaterial(o.id,scrap))materialsPanel()};
  if($('orbDeposit'))$('orbDeposit').onclick=()=>{if(vaultQuick('stock',{side:'pack',key:chaosStockKey(o)}))materialsPanel();else notify('No space in the bank')};
 }

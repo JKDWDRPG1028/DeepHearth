@@ -6,6 +6,7 @@ const MATERIAL_GRADES=[
  ['Legendary','#f0a142',.035],['Ancient','#d8b45a',.02]
 ];
 const INGREDIENTS={
+ guardianCatalyst:{name:'Guardian forge catalyst',source:'Dungeon guardians (rare); used in high-grade refinement',icon:'✦',fixedGrade:3},
  iron:{name:'Deepiron fragment',source:'Dungeon stone creatures, armored foes and containers',icon:'◆'},
  hide:{name:'Cavern hide',source:'Dungeon beasts and containers',icon:'▧'},
  thread:{name:'Gloom silk',source:'Dungeon spiders, cultists and containers',icon:'≋'},
@@ -29,7 +30,7 @@ const INGREDIENTS={
 const TONICS={healing:{name:'Hearthblood draught',desc:'Restore health',icon:'✚'},focus:{name:'Runewake tonic',desc:'Restore energy and mana',icon:'✧'}};
 const DUNGEON_MATS=['iron','hide','thread','bone','ember','dust','seed'];
 const MAT_GEAR_TIER=[0,0,1,1,2,2,3,3,4,4,5,5,6,7];
-const CRAFT_RESCUE_RATE=floor=>Math.min(.075,.05+Math.max(0,floor-1)*.00025);
+const CRAFT_RESCUE_RATE=floor=>Math.min(.32,.20+Math.max(0,floor-1)*.003);
 const HEARTH_RESOURCE_COOLDOWN=12*60*60e3,HEARTH_POND_CHARGES=7;
 const NODE_TIMERS={herb:HEARTH_RESOURCE_COOLDOWN,ore:HEARTH_RESOURCE_COOLDOWN,pond:HEARTH_RESOURCE_COOLDOWN,plot:HEARTH_RESOURCE_COOLDOWN};
 function normalizeProfessions(s){

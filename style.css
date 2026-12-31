@@ -415,3 +415,5 @@ html, body, #game, #game * {
 .reforge-buttons button{flex:1 1 auto;font-size:.84em;padding:8px 10px;min-height:36px}
 .reforge-stats{display:grid;gap:4px;font-size:.84em}
 .reforge-stats>div{border-bottom:1px solid #ffffff13;padding:3px 0}
+
+.memory-pattern{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0}.memory-pattern span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:30px;padding:4px;border:1px solid #90794f;border-radius:5px;color:#ead7a9;background:#24333a;font-size:23px}.memory-pattern small{font-size:11px;color:#bfac8b}.memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:350px;margin:10px auto}.memory-grid button{font-size:29px;min-height:52px}.memory-grid button:disabled{opacity:.45}

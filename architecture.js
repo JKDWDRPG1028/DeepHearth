@@ -40,7 +40,7 @@ function addArchitectFinds(s,packed){
  let rand=rng(s.seed^0x475d2a31),n=0;
  function place(props){if(!positions.length)return;let p=positions[Math.floor(rand()*positions.length)];positions=positions.filter(q=>dist(p,q)>48);s.props.push({...p,...props,id:'arch-find-'+n++,used:false})}
  function find(list,rate){if(rand()>=rate)return;let candidates=list.filter(d=>!owned.has(d.id));if(!candidates.length)return;let weight=d=>d.rarity>=5?.23:d.rarity>=3?.62:1,total=candidates.reduce((n,d)=>n+weight(d),0),roll=rand()*total,d=candidates.find(q=>(roll-=weight(q))<=0)||candidates[candidates.length-1];owned.add(d.id);place({type:'decor',decor:d.id})}
- if(!save.home.craftsmen.includes('architect')&&rand()<ARCH_RATE)place({type:'craftsman',craft:'architect'});
+ // Architect now participates in the shared craftsman rescue pool and guarantee.
  find(ARCH_SHELVES,.10);find(ARCH_BOOKS,.65);find(ARCH_BOOKS,.12);find(ARCH_ORNAMENTS,.85);find(ARCH_ORNAMENTS,.20);
 }
 const ARCH_LEGACY_MOVABLE=new Set(['table','chair','stool','bench','bed','bedside','shelf','cabinet','chest','statue','anvil','plant','book','lamp','lantern','rug','barrel','stove','forge','fireplace','crate','vase','weaponRack','rack','horn','shield','banner','gardenOre','gardenHerb','gardenBench','workstation','bankChest','archShelf','archStack','archOrnament','archDisplay']);
@@ -159,11 +159,14 @@ function architectActive(){return !!(save.home.craftsmen.includes('architect')&&
 function architectOpen(){
  let owned=save.home.decor,books=ARCH_BOOKS.filter(d=>owned.includes(d.id)).length,shelves=ARCH_SHELVES.filter(d=>owned.includes(d.id)).length;
  openPanel('architect',header('Eirik Stonewright')+'<p>Make this Hearth your own. Walk up to furniture, trees, shrubs, stones, lamps, fences, stalls or people, then grab and carry them. Rotate furnishings and place them wherever there is a clear, safe spot. Small treasures can sit on tables. Your changes are shared by all your characters.</p><p>Doors, bridges, walls, water and essential routes stay protected. Trees, rocks, other natural plants and harvestable nodes stay outdoors. Moved townspeople stay at their new positions.</p>'+((scene.archPlacementRecoveries||[]).length?'<p class="muted">Some saved placements were obstructed by new discoveries. They are safely at their original display locations; move them again when ready.</p>':'')+'<div class="item"><div>Bookshelves <strong>'+shelves+' / 12</strong><br>Books <strong>'+books+' / 240</strong></div></div><div class="foot"><button id="startArchitecture" class="primary">Activate architecture mode</button></div>');
- closeButton();$('startArchitecture').onclick=()=>{if(!scene?.homestead||!save.home.craftsmen.includes('architect'))return;closePanel();releaseBlock();architectMode={scene,held:null,turn:0,index:0,last:''};syncArchitectUI()}
+ closeButton();$('startArchitecture').onclick=()=>{if(!scene?.homestead||!save.home.craftsmen.includes('architect'))return;closePanel();releaseBlock();architectMode={scene,held:null,turn:0,index:0,last:''};prepareArchNav(scene);syncArchitectUI()}
 }
 function architectCandidates(){if(!architectActive())return [];let list=scene.props.filter(p=>architectMovable(p)&&dist(p,player)<Math.max(52,archDims(p)[0]/2+28));return list.sort((a,b)=>dist(a,player)-dist(b,player)||architectKey(a).localeCompare(architectKey(b)))}
 function architectNearest(){let list=architectCandidates();return list.length?list[(architectMode.index||0)%list.length]:null}
-function archCandidate(){
+function archCandidate(force=false){
+ let mode=architectMode,token=[Math.round(player.x/4),Math.round(player.y/4),player.dir,mode.turn,mode.floor].join(':');if(!force&&mode.cachedCandidate?.token===token&&clock-mode.cachedCandidate.at<.15&&mode.cachedCandidate.prop===mode.held)return mode.cachedCandidate.value;let value=archCandidateRaw();mode.cachedCandidate={token,at:clock,prop:mode.held,value};return value
+}
+function archCandidateRaw(){
  let m=architectMode,p=m.held,dir=[[0,-1],[1,0],[0,1],[-1,0]][player.dir]||[0,1],[w,d]=archDims(p,m.turn),r=28+w/2,center=p.ground||p.archCentered,x=Math.round((player.x+dir[0]*r)/8)*8,y=Math.round((player.y+(dir[1]===1?28+(center?d/2:d):dir[1]===-1?-28-(center?d/2:0):center?0:d/2))/8)*8;
  if(p.archSmall&&!m.floor){let surfaces=scene.props.filter(archSurface).filter(a=>dist(a,{x,y})<65&&dist(a,player)<95).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}));for(let a of surfaces){let key=architectKey(a),slots=archSlots(a).map((slot,i)=>{let [dx,dy]=archRotateXY(slot.dx,slot.dy,a.archTurn||0);return {x:a.x+dx,y:a.y-(a.fd||20)/2+dy,slot:i}}).filter(slot=>!scene.props.some(q=>q.archSurface?.key===key&&q.archSurface.slot===slot.slot)).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}));if(slots[0])return {...slots[0],surface:{key,slot:slots[0].slot},ok:true}}}
  return {x,y,ok:archValid(scene,p,x,y,m.turn)}
@@ -174,7 +177,7 @@ function architectEnd(){if(!architectMode)return;archRestoreHeld();architectMode
 function architectInteract(){
  if(!architectActive())return;
  let m=architectMode;if(!m.held){let p=architectNearest();if(!p){notify('Move closer to a movable object or person');return}m.held=p;m.original={...p};m.turn=p.archTurn||0;m.floor=false;m.children=scene.props.filter(q=>q.archSurface?.key===architectKey(p));scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));delete p.archSurface;delete p.archDrawY;delete p.archSortY;syncArchitectUI();return}
- let p=m.held,a=archCandidate();if(!a.ok){notify('Choose clear ground or an open tabletop');return}
+ let p=m.held,a=archCandidate(true);if(scene.archNavBuilding&&!scene.archNav){notify('Preparing safe routes — try again in a moment');return}if(!a.ok){notify('Choose clear ground or an open tabletop');return}
  let previous={...m.original},key=architectKey(p);archSet(p,a.x,a.y,m.turn);if(a.surface)p.archSurface=a.surface;else delete p.archSurface;
  scene.props.push(p,...m.children);if(!a.surface&&!p.ground&&(p.fw&&p.fd||archService(p)||architectPerson(p))&&!archAccessOK(scene,p)){scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));Object.assign(p,previous);delete p.archSurface;notify('Keep a walkable route to every room and service');return}
  let place=save.home.archPlacements??={};place[key]={x:p.x,y:p.y,turn:m.turn,...(a.surface?{surface:a.surface}:{})};p.archPlaced=true;m.held=null;m.children=[];m.index=0;archResolveSurfaces(scene);persist();syncArchitectUI();notify('Placed '+architectName(p),1.5)
@@ -183,7 +186,7 @@ function architectInteract(){
 function archAccessOK(s,p){
  if(!s.archNav){let W=s.W*2,H=s.H*2,base=new Uint8Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)base[j*W+i]=homesteadTerrainPass(s,i*16+8,j*16+8,8)?1:0;s.archNav={W,H,base}}
  let {W,H,base}=s.archNav;const flood=exclude=>{let grid=base.slice();for(let q of s.props){if(q===exclude||q.used||!q.fw||!q.fd)continue;let a={l:q.x-q.fw/2-6,r:q.x+q.fw/2+6,t:q.y-q.fd-6,b:q.y+6};for(let j=Math.max(0,Math.floor((a.t-8)/16));j<=Math.min(H-1,Math.ceil((a.b-8)/16));j++)for(let i=Math.max(0,Math.floor((a.l-8)/16));i<=Math.min(W-1,Math.ceil((a.r-8)/16));i++)if(i*16+8>a.l&&i*16+8<a.r&&j*16+8>a.t&&j*16+8<a.b)grid[j*W+i]=0}
- let k=Math.floor(s.start.y/16)*W+Math.floor(s.start.x/16),queue=[];if(grid[k]){grid[k]=2;queue.push(k)}for(let n=0;n<queue.length;n++){let i=queue[n];for(let j of [i-1,i+1,i-W,i+W])if(grid[j]===1){grid[j]=2;queue.push(j)}}return grid};
+ let k=Math.floor(s.start.y/16)*W+Math.floor(s.start.x/16),queue=[];if(grid[k]){grid[k]=2;queue.push(k)}for(let n=0;n<queue.length;n++){let i=queue[n];for(let j of [i%W?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W])if(grid[j]===1){grid[j]=2;queue.push(j)}}return grid};
  let before=flood(p),after=flood(null),targets=s.rooms.map(r=>({x:(r.x+r.w/2)*32,y:(r.y+r.h/2)*32})).concat(s.props.filter(archService),[player]);
  function reached(grid,q){let x=Math.floor(q.x/16),y=Math.floor(q.y/16);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=10&&x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H&&grid[(y+dy)*W+x+dx]===2)return true;return false}
  return (!archService(p)&&!architectPerson(p)||reached(after,p))&&targets.every(q=>!reached(before,q)||reached(after,q))
