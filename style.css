@@ -430,3 +430,8 @@ html, body, #game, #game * {
 .root-selection{display:grid;gap:4px;padding:9px;background:#1c2523;border:1px solid #6b6c57;border-radius:5px}
 .root-selection strong{font-family:Georgia,serif;font-size:17px}.root-selection small,.root-hint{font-size:12px;color:#c4bead}.root-selection button{margin-top:3px}
 .root-rewardlist{display:grid;gap:5px;margin-top:8px}.root-rewardlist>div{display:grid;gap:2px;background:#232421;padding:7px 9px;border:1px solid #5b5948;border-radius:5px}.root-rewardlist small{font-size:11px;color:#c6c0ad}
+
+.root-fragments{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 7px;padding:5px 8px;border:1px solid #5d5969;background:#272331;border-radius:5px}
+.root-fragments small{color:#c6b9ed;font-size:12px}
+.root-fragments div{display:flex;flex-wrap:wrap;gap:5px}
+.root-fragments button{font-size:12px;min-height:30px;padding:4px 9px}
