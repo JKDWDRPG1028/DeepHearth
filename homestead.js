@@ -2,7 +2,7 @@
 /* Hearthstead: one connected, handcrafted landscape made from the existing
    room plans. The original Grand Mead Hall interiors are never re-arranged
    for the stream. Collision, doors, resources and art share this design. */
-const HEARTH_LAYOUT=7,HEARTH_SHIFT_EAST=18,HEARTH_GROUND_ENTRY={x:110*32,y:87.1*32};
+const HEARTH_LAYOUT=8,HEARTH_SHIFT_EAST=18,HEARTH_GROUND_ENTRY={x:115.5*32,y:88*32};
 const HOME_DISTRICTS=[
  {id:'longhouse',x0:7,x1:58,y0:4,y1:52,dx:0,dy:0},
  {id:'guild',x0:59,x1:114,y0:4,y1:37,dx:18,dy:0},

@@ -7,21 +7,25 @@ const STREAM_KNOTS=[[0,67,2.3],[10,63,4.5],[17,64,1.9],[24,68,3.1],[31,73,2.1],[
 function runeInterpolate(k,v,i){let j=0;while(j<k.length-2&&v>k[j+1][0])j++;let a=k[j],b=k[j+1],t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]))),u=t*t*(3-2*t);return a[i]*(1-u)+b[i]*u}
 function originalStreamCenter(y){return runeInterpolate(STREAM_KNOTS,y/32,1)*32}
 function originalStreamHalf(y){return runeInterpolate(STREAM_KNOTS,y/32,2)*32}
-function originalStreamBank(y,side){return originalStreamCenter(y)+side*(originalStreamHalf(y)+3*Math.sin(y*.045+side)+1.5*Math.sin(y*.13+side*2))}
+// East-bank bulges digitized from the blue markup. The opposite bank
+// retains the old waterline, preserving the town and all original crossings.
+const RH_EAST_BAYS=[[0,70],[1,73.6],[2.5,77.4],[5,77.2],[8,75.2],[11,70.7],[14,67.8],[17,64],[20,67.8],[22,73],[24,77.3],[25.5,78.5],[27,77.9],[30,75],[31,70],[49,77],[52,78],[54,82.8],[56.5,86.3],[59.5,88],[63,88.5],[66,87.6],[69,84.8],[72.5,82.6],[75,78.5],[77,74],[79,72],[102,81]];
+function originalStreamBank(y,side){let base=originalStreamCenter(y)+side*(originalStreamHalf(y)+3*Math.sin(y*.045+side)+1.5*Math.sin(y*.13+side*2));let t=y/32;return side===1&&(t<=14||t>=20&&t<=30||t>=52&&t<=78)?Math.max(base,runeInterpolate(RH_EAST_BAYS,t,1)*32+1.5*Math.sin(y*.075)):base}
 const STREAM_BANK_CACHE=[-1,1].map(side=>Float32Array.from({length:STREAM_MAX_Y+2},(_,y)=>originalStreamBank(y,side)));
 function streamBank(y,side){let a=STREAM_BANK_CACHE[side===-1?0:1],v=clamp(y,0,STREAM_MAX_Y),i=Math.floor(v),t=v-i;return a[i]*(1-t)+a[i+1]*t}
 function streamCenter(y){return (streamBank(y,-1)+streamBank(y,1))*.5}
 function streamHalf(y){return (streamBank(y,1)-streamBank(y,-1))*.5}
-const CANAL_KNOTS=[[5,62,0],[8,62,1.8],[16,62.5,1.7],[24,64.5,2.8],[35,63,1.9],[43,61,2.8],[53,61,1.8],[60,60,2.1],[65,61,2.2],[69,60,2.5]];
+const CANAL_KNOTS=[[1.35,61.6,0],[1.8,61.6,3.3],[3.2,61.5,5.0],[5.5,62,4.1],[8,62,3.0],[12,62.2,2.0],[16,62.5,1.7],[24,64.5,2.8],[35,63,1.9],[43,61,2.8],[53,61,1.8],[60,60,2.1],[65,61,2.2],[69,60,2.5]];
 const CANAL_X0=CANAL_KNOTS[0][0]*32,CANAL_X1=CANAL_KNOTS.at(-1)[0]*32;
-function canalTrace(x,side){return (runeInterpolate(CANAL_KNOTS,x/32,1)+side*runeInterpolate(CANAL_KNOTS,x/32,2))*32+Math.min(1,(x-CANAL_X0)/25)*Math.sin(x*.071+side)*2}
+const RH_CANAL_INLET=[[17,61.7],[18.5,60.5],[20.2,57.4],[23,56.7],[26.8,55.8],[30.4,54.7],[32.7,53.8],[34.8,51.1],[36,51.2],[36.8,53.1],[37.8,60.7],[39,62]];
+function canalTrace(x,side){let t=x/32,base=(runeInterpolate(CANAL_KNOTS,t,1)+side*runeInterpolate(CANAL_KNOTS,t,2))*32+Math.min(1,(x-CANAL_X0)/25)*Math.sin(x*.071+side)*2;return side===-1&&t>=17&&t<=39?Math.min(base,runeInterpolate(RH_CANAL_INLET,t,1)*32):base}
 const CANAL_CACHE=[-1,1].map(side=>Float32Array.from({length:CANAL_X1-CANAL_X0+2},(_,n)=>canalTrace(CANAL_X0+n,side)));
 function canalBank(x,side){let v=clamp(x-CANAL_X0,0,CANAL_X1-CANAL_X0),i=Math.floor(v),f=v-i,a=CANAL_CACHE[side===-1?0:1];return a[i]*(1-f)+a[i+1]*f}
 function mainWaterWet(x,y){return x>streamBank(y,-1)&&x<streamBank(y,1)}
 function canalWet(x,y){return x>CANAL_X0&&x<CANAL_X1&&y>canalBank(x,-1)&&y<canalBank(x,1)}
 function streamWet(x,y){return mainWaterWet(x,y)||canalWet(x,y)}
 function streamShoreClear(x,y,pad=0){for(let [dx,dy] of [[0,0],[-pad,0],[pad,0],[0,-pad],[0,pad],[-pad,-pad],[-pad,pad],[pad,-pad],[pad,pad]])if(streamWet(x+dx,y+dy))return false;return true}
-function makeRiverBridges(){let list=HOMESTEAD_BRIDGE_Y.map((y,i)=>{let left=Infinity,right=-Infinity,half=39;for(let j=-half;j<=half;j+=2){left=Math.min(left,streamBank(y+j,-1));right=Math.max(right,streamBank(y+j,1))}return {id:'bridge-'+(i+1),y,left:left-27,right:right+27,half}});for(let [i,X] of [16,39,53].entries()){let x=X*32,half=37,top=Infinity,bottom=-Infinity;for(let j=-half;j<=half;j+=2){top=Math.min(top,canalBank(x+j,-1));bottom=Math.max(bottom,canalBank(x+j,1))}list.push({id:'canal-'+i,vertical:true,x,y:(top+bottom)/2,top:top-27,bottom:bottom+27,half})}return list}
+function makeRiverBridges(){let list=HOMESTEAD_BRIDGE_Y.map((y,i)=>{let left=Infinity,right=-Infinity,half=39;for(let j=-half;j<=half;j+=2){left=Math.min(left,streamBank(y+j,-1));right=Math.max(right,streamBank(y+j,1))}return {id:'bridge-'+(i+1),y,left:left-27,right:right+27,half}});for(let [i,X] of [16,39,59].entries()){let x=X*32,half=37,top=Infinity,bottom=-Infinity;for(let j=-half;j<=half;j+=2){top=Math.min(top,canalBank(x+j,-1));bottom=Math.max(bottom,canalBank(x+j,1))}list.push({id:'canal-'+i,vertical:true,x,y:(top+bottom)/2,top:top-27,bottom:bottom+27,half})}return list}
 function bridgeIn(b,x,y,pad=0){return b.vertical?y>=b.top-pad&&y<=b.bottom+pad&&Math.abs(x-b.x)<=b.half+pad:x>=b.left-pad&&x<=b.right+pad&&Math.abs(y-b.y)<=b.half+pad}
 function bridgeRails(b,x,y){return b.vertical?y>b.top&&y<b.bottom&&Math.abs(Math.abs(x-b.x)-(b.half-2))<2.8:x>b.left&&x<b.right&&Math.abs(Math.abs(y-b.y)-(b.half-2))<2.8}
 function bridgeDeck(s,x,y,pad=0){return s.river?.bridges.some(b=>bridgeIn(b,x,y,pad))}
@@ -124,7 +128,7 @@ function streamPath(c,H,inset=0,start=0,end=H,minX=CANAL_X0-25,maxX=CANAL_X1+25)
  c.lineTo(streamBank(end,-1)+inset,end);for(let y=end;y>=start;y-=4)c.lineTo(streamBank(y,1)-inset,y);c.lineTo(streamBank(start,1)-inset,start);c.closePath();
  // Same nonzero winding as the main river. The union removes the internal
  // seam at the mouth, and all stones/vegetation respect that union.
- if(end>1700&&start<2200){
+ if(end>1550&&start<2200){
   let lo=Math.max(CANAL_X0+Math.max(0,inset),minX),hi=Math.min(CANAL_X1,maxX);
   if(hi>lo){c.moveTo(hi,canalBank(hi,-1)+inset);for(let x=hi;x>=lo;x-=4)c.lineTo(x,canalBank(x,-1)+inset);c.lineTo(lo,canalBank(lo,-1)+inset);
    for(let x=lo;x<=hi;x+=4)c.lineTo(x,Math.max(canalBank(x,-1)+inset,canalBank(x,1)-inset));c.lineTo(hi,canalBank(hi,1)-inset);c.closePath()}
@@ -162,7 +166,7 @@ function drawHearthRiver(c,s,x0,y0,x1,y1){
  c.save();streamPath(c,H,2,start,end,x0*32-32,(x1+1)*32+32);c.clip();
  for(let i=Math.floor(start/38);i<Math.ceil(end/38);i++){let n=hash(i,42,63),y=i*38+((clock*9+n*27)%38),x=streamCenter(y)+(n-.5)*streamHalf(y)*1.5;
   c.strokeStyle='#b0dedb66';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+4,y+5,x+clamp(streamCenter(y+12)-streamCenter(y),-5,5),y+12);c.stroke()}
- if(start<2200&&end>1700)for(let i=Math.floor(Math.max(CANAL_X0,x0*32-30)/35);i<=Math.ceil(Math.min(CANAL_X1,(x1+1)*32+30)/35);i++){let x=i*35+(clock*6%35),n=hash(i,27,62),y=canalBank(x,-1)+n*(canalBank(x,1)-canalBank(x,-1));c.strokeStyle='#b0dedb55';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+8,y-2,x+15,y);c.stroke()}
+ if(start<2200&&end>1550)for(let i=Math.floor(Math.max(CANAL_X0,x0*32-30)/35);i<=Math.ceil(Math.min(CANAL_X1,(x1+1)*32+30)/35);i++){let x=i*35+(clock*6%35),n=hash(i,27,62),y=canalBank(x,-1)+n*(canalBank(x,1)-canalBank(x,-1));c.strokeStyle='#b0dedb55';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+8,y-2,x+15,y);c.stroke()}
  for(let q of fish)if(q.x>=x0*32-35&&q.x<=(x1+1)*32+35&&q.y>=start-30&&q.y<=end+30)drawSpeciesFish(c,q.d,q.x,q.y,q.angle,1,clock,false)
  drawWaterfrontWater(c,s,x0,y0,x1,y1);c.restore();
  for(let b of s.river.bridges){if(b.vertical){if(b.bottom<start-35||b.top>end+35||b.x<x0*32-80||b.x>(x1+1)*32+80)continue;c.save();c.translate(b.x,b.y);c.rotate(Math.PI/2);drawWoodCrossing(c,{left:b.top-b.y,right:b.bottom-b.y,y:0,half:b.half});c.restore()}else{if(b.y<start-35||b.y>end+35)continue;drawWoodCrossing(c,b)}}

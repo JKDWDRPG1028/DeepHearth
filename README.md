@@ -1,4 +1,4 @@
-# Deephearth v1.51 — Runehaven
+# Deephearth v1.52 — Runehaven: Marked Hearth
 
 ## v1.47.2 — Clear Architecture
 - Architecture no longer draws a large full-width help panel or central activation message. Compact circular Done, Next, Rotate, Floor/Table and Cancel buttons sit above Grab/Place (beside it on landscape). Only applicable controls appear. The target name and placement validity move below the minimap. All existing placement, rotation, collision and exit protections remain.
@@ -1468,3 +1468,9 @@ The old full-width architect dock is explicitly hidden, and its markup is migrat
 The entire Hearth is now an original organic stone settlement with 27 destinations, an artisan market with six dedicated shops, a guild embassy, a residential/mead district, library and collection galleries, a garden and farm district, and a connected winding Rune-water network. The new shoreline and stone architecture use polygon or analytic collision. Eight bridges connect both banks and the canal. The five boats, 200-fish pond, fishing, lake transition, gathering IDs, earned furnishings, all crafting and guild unlocks, and the previous Everlasting Forge systems remain.
 
 **Save migration:** All earned furnishings and character progress are preserved. The old architecture-mode absolute coordinates are archived in the save and the individual furniture defaults are relocated to the new map. Reposition furniture through the architect after the update. A character saved at the previous Hearth layout starts at the new arrival vestibule. Export a JSON backup before uploading. The source is unchanged outside the Hearth-related systems and the versioned entry points. Upload the update files to the same existing directory; use play-v151.html if the old entry page is cached.
+
+## v1.52 — Marked Hearth
+- Player-annotated map refinements: moved the central canal bridge east; retraced central connecting streets and dock approaches; expanded the north and east Rune-water bays and west canal; reshaped eight buildings to the green outlines and placed marked doorways, including matching openings at the cellar/library connection.
+- The six crop plots and fencing are relocated beside the southern path, which is reconnected to the bridge. Water, bridge and wall collision are generated from actual geometry. Fish swim throughout one connected water system.
+- Hearth layout version 8. Prior layout-7 architecture placements are retained where valid; invalid placements fall back to their new default seats. Prior layout coordinates are archived. Existing items, currencies, progress and save key remain unchanged.
+- Export JSON before extracting the update-only ZIP into your existing repository root and overwriting matching files. For a fresh installation, use the full ZIP. Open play-v152.html if the previous game page is cached.

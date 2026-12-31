@@ -32,14 +32,37 @@ const RUNEHAVEN_ROOMS=[
 ];
 const RH_PALETTE={mead:['#827b69','#605f57','#c49c62'],arrival:['#81918a','#52676b','#c5aa75'],guest:['#8f8270','#686159','#c3ac7c'],store:['#77746b','#5b5e55','#a69f83'],saga:['#78868b','#58646c','#c6ac71'],library:['#8b8475','#605f59','#c8a87b'],forge:['#776f64','#5c5855','#be8653'],leather:['#8c8172','#665e53','#b99a68'],tailor:['#858a87','#5e6666','#c7ae80'],alchemy:['#798e7b','#53665e','#a8bb83'],jewel:['#7c8696','#565e73','#b8b7ab'],architect:['#86847b','#60605d','#bd9c64'],vault:['#818492','#595c6d','#cead64'],garden:['#87927e','#596d5d','#a8b58c']};
 function rhInside(r,x,y){if(x<r.l||x>r.r||y<r.t||y>r.b)return false;let yes=false;for(let i=0,j=r.poly.length-1;i<r.poly.length;j=i++){let a=r.poly[i],b=r.poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}
-function rhRoom(spec,old){let [name,X,Y,w,h,kind,doors,theme]=spec,x=X*32,y=Y*32,rx=w*16,ry=h*16,k=kind==='circle'?2:kind==='round'?2.6:kind==='lobed'?2.7:kind==='apsidal'?3.25:kind==='forge'?4.1:kind==='jewel'?3.5:5.4,pts=[];
- // Superellipse: soft continuous corners and apses, not tile stair-steps.
- for(let i=0;i<160;i++){let a=2*Math.PI*i/160,co=Math.cos(a),si=Math.sin(a);let scallop=kind==='lobed'?1-.065*Math.pow(Math.sin(a*2),2)+.04*Math.sin(a*3)*Math.pow(Math.sin(a*2),2):kind==='apsidal'?1-.055*Math.pow(Math.sin(a*2),2):kind==='forge'?1-.10*Math.pow(Math.sin(a*2),4):kind==='jewel'?1-.085*Math.pow(Math.sin(a*2),2):1;pts.push([x+Math.sign(co)*Math.pow(Math.abs(co),2/k)*rx*scallop,y+Math.sign(si)*Math.pow(Math.abs(si),2/k)*ry*scallop])}
- // Subdivide long near-cardinal edges to give exact door cut widths.
- let poly=[];for(let i=0;i<pts.length;i++){let a=pts[i],b=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/10);for(let j=0;j<n;j++)poly.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}
+// Traced from the player's full-map annotation (image map begins at y=587).
+// Polygon and marked entry points are registered to the original 138x102 world.
+const RH_PLAYER_OUTLINES={
+ 'Hearthside Retreat':{edge:[[224,656],[245,658],[260,665],[276,680],[290,700],[306,721],[317,740],[304,747],[282,753],[252,753],[246,732],[240,716],[237,700],[230,676]],entries:[[236,711]]},
+ 'Blacksmith':{edge:[[409,599],[452,600],[462,606],[473,624],[485,650],[490,664],[481,674],[458,679],[430,679],[411,670],[403,653],[403,628]],entries:[[443,677]]},
+ 'Leatherworker':{edge:[[489,597],[527,594],[554,596],[566,605],[576,627],[585,653],[582,670],[567,682],[544,685],[523,680],[504,665],[496,650],[493,620]],entries:[[540,684]]},
+ 'Tailor':{edge:[[578,602],[603,596],[635,593],[666,594],[688,597],[699,611],[701,636],[695,661],[689,677],[664,678],[639,677],[616,670],[601,658],[590,640]],entries:[[640,677]]},
+ 'Alchemist’s Laboratory':{edge:[[425,711],[454,708],[465,716],[482,718],[490,708],[508,710],[521,719],[516,741],[517,759],[507,776],[485,786],[464,790],[442,783],[421,768],[412,752],[416,730]],entries:[[474,716]]},
+ 'Jewelcrafter’s Workshop':{edge:[[540,709],[557,709],[562,718],[575,719],[584,709],[604,712],[618,719],[620,742],[620,764],[619,786],[601,787],[576,785],[558,791],[543,786],[529,778],[525,761],[528,741],[531,724]],entries:[[569,717]]},
+ 'Hall of Sagas':{edge:[[465,800],[493,801],[551,801],[580,800],[589,807],[600,820],[605,843],[603,862],[593,880],[577,890],[553,891],[526,891],[501,887],[480,875],[466,859],[461,842],[462,820]],entries:[[463,810],[592,807],[588,885]]},
+ 'Library of Runes':{edge:[[65,792],[80,779],[92,783],[94,790],[116,790],[144,786],[166,783],[171,801],[174,820],[172,840],[162,853],[147,862],[130,866],[111,868],[92,858],[80,844],[78,827],[80,810]],entries:[[79,821]]}
+};
+const RH_MARKED_ENTRIES={
+ 'Winter Garden':[[89,966],[59,1005]],
+ 'Provision Cellar':[[77,821],[46,874]],
+ 'Hall of Conquests':[[630,910],[598,994]]
+};
+function rhFullMark(p){return [p[0]/(708/138)*32,(p[1]-587)/(528/102)*32]}
+function rhSmoothEdge(points){let a=points.map(rhFullMark),out=[];for(let i=0;i<a.length;i++){let p=a[i],q=a[(i+1)%a.length];out.push([p[0]*.84+q[0]*.16,p[1]*.84+q[1]*.16],[p[0]*.16+q[0]*.84,p[1]*.16+q[1]*.84])}return out}
+function rhDoorForMark(r,point,gap=43){let best=null,dd=Infinity;for(let i=0;i<r.poly.length;i++){let a=r.poly[i],b=r.poly[(i+1)%r.poly.length],dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)||1,t=clamp(((point[0]-a[0])*dx+(point[1]-a[1])*dy)/(length*length),0,1),x=a[0]+t*dx,y=a[1]+t*dy,d=Math.hypot(x-point[0],y-point[1]);if(d<dd){dd=d;best={x,y,tx:dx/length,ty:dy/length}}}
+ let {x,y,tx,ty}=best,nx=ty,ny=-tx;if(nx*(x-r.cx)+ny*(y-r.cy)<0){nx=-nx;ny=-ny}let d=Math.abs(nx)>Math.abs(ny)?nx<0?'w':'e':ny<0?'n':'s';return {x,y,d,nx,ny,tx,ty,angle:Math.atan2(ty,tx),gap}
+}
+function rhRoom(spec,old){let [name,X,Y,w,h,kind,doors,theme]=spec,x=X*32,y=Y*32,rx=w*16,ry=h*16,k=kind==='circle'?2:kind==='round'?2.6:kind==='lobed'?2.7:kind==='apsidal'?3.25:kind==='forge'?4.1:kind==='jewel'?3.5:5.4,pts=[],trace=RH_PLAYER_OUTLINES[name];
+ if(trace){pts=rhSmoothEdge(trace.edge);let l=Math.min(...pts.map(p=>p[0])),r=Math.max(...pts.map(p=>p[0])),t=Math.min(...pts.map(p=>p[1])),b=Math.max(...pts.map(p=>p[1]));x=(l+r)/2;y=(t+b)/2;rx=(r-l)/2;ry=(b-t)/2;X=x/32;Y=y/32;w=rx/16;h=ry/16}
+ else for(let i=0;i<160;i++){let a=2*Math.PI*i/160,co=Math.cos(a),si=Math.sin(a);let scallop=kind==='lobed'?1-.065*Math.pow(Math.sin(a*2),2)+.04*Math.sin(a*3)*Math.pow(Math.sin(a*2),2):kind==='apsidal'?1-.055*Math.pow(Math.sin(a*2),2):kind==='forge'?1-.10*Math.pow(Math.sin(a*2),4):kind==='jewel'?1-.085*Math.pow(Math.sin(a*2),2):1;pts.push([x+Math.sign(co)*Math.pow(Math.abs(co),2/k)*rx*scallop,y+Math.sign(si)*Math.pow(Math.abs(si),2/k)*ry*scallop])}
+ let poly=[];for(let i=0;i<pts.length;i++){let a=pts[i],b=pts[(i+1)%pts.length],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/7);for(let j=0;j<n;j++)poly.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}
  let r={name:name==='Rune-water Gallery'?'River Conservatory':name,source:name,wing:old?.wing||'hall',x:X-w/2,y:Y-h/2,w,h,cx:x,cy:y,l:x-rx,r:x+rx,t:y-ry,b:y+ry,poly,theme,stone:true,doors:[],walls:[]},gap=theme==='mead'&&w>20?57:43;
- for(let d of doors){r.doors.push({d,x:d==='w'?r.l:d==='e'?r.r:x,y:d==='n'?r.t:d==='s'?r.b:y,gap})}
- for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(r.doors.some(d=>Math.abs(mx-d.x)<(d.d==='e'||d.d==='w'?22:d.gap)&&Math.abs(my-d.y)<(d.d==='n'||d.d==='s'?22:d.gap)))continue;r.walls.push({p:a,q:b})}
+ let marked=trace?.entries||RH_MARKED_ENTRIES[name];
+ if(marked)for(let mark of marked)r.doors.push(rhDoorForMark(r,rhFullMark(mark),gap));
+ else for(let d of doors){let nx=d==='w'?-1:d==='e'?1:0,ny=d==='n'?-1:d==='s'?1:0;r.doors.push({d,x:d==='w'?r.l:d==='e'?r.r:x,y:d==='n'?r.t:d==='s'?r.b:y,nx,ny,tx:ny,ty:-nx,angle:nx?Math.PI/2:0,gap})}
+ for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(r.doors.some(d=>{let dx=mx-d.x,dy=my-d.y;return Math.abs(dx*d.nx+dy*d.ny)<26&&Math.abs(dx*d.tx+dy*d.ty)<d.gap}))continue;r.walls.push({p:a,q:b})}
  return r
 }
 function rhWallNear(s,x,y,r=0){let a=s.wallBins.get(Math.floor(x/128)+1000*Math.floor(y/128))||[];return a.some(e=>segmentDist(x,y,e.p,e.q)<11+r)}
@@ -53,7 +76,7 @@ function rhPut(p,r,x,y){p.x=x;p.y=y;for(let i=0;i<80&&!rhInside(r,p.x,p.y);i++){
 function rhRoomProp(p,old,r){let u=clamp((p.x/32-old.x)/old.w,.03,.97)-.5,v=clamp((p.y/32-old.y)/old.h,.04,.96)-.5;return rhPut(p,r,r.cx+u*r.w*32*.86,r.cy+v*r.h*32*.84)}
 function rhSet(s,id,name,dx=0,dy=0){let p=s.props.find(p=>p.id===id),r=s.rooms.find(r=>r.source===name);if(p&&r)rhPut(p,r,r.cx+dx*32,r.cy+dy*32)}
 let rhLandscapeCache=null;
-function rhMigrateLayout(){if(save.home.archPlacementLayout!==HEARTH_LAYOUT){if(Object.keys(save.home.archPlacements||{}).length)save.home.archPreviousLayout={version:save.home.archPlacementLayout||6,placements:save.home.archPlacements};save.home.archPlacements={};save.home.archPlacementLayout=HEARTH_LAYOUT}}
+function rhMigrateLayout(){if(save.home.archPlacementLayout!==HEARTH_LAYOUT){if(Object.keys(save.home.archPlacements||{}).length)save.home.archPreviousLayout={version:save.home.archPlacementLayout||6,placements:save.home.archPlacements};if(save.home.archPlacementLayout!==7)save.home.archPlacements={};save.home.archPlacementLayout=HEARTH_LAYOUT}}
 function buildRunehaven(old){
  const W=138,H=102,rooms=RUNEHAVEN_ROOMS.map(a=>rhRoom(a,old.rooms.find(r=>r.name===a[0]))),s={...old,W,H,props:[],rooms,architecture:[],map:new Uint8Array(W*H),indoor:new Uint8Array(W*H),floorStyle:new Uint8Array(W*H),vhTheme:new Uint8Array(W*H),homestead:true,runehaven:true,layoutVersion:HEARTH_LAYOUT,paths:[],river:{bridges:makeRiverBridges()},ponds:[],seed:734981,start:{x:40*32,y:42*32},grove:{x:10*32,y:87*32},wallBins:new Map()};
  for(let r of rooms)for(let e of r.walls){let p=e.p,q=e.q;for(let y=Math.floor((Math.min(p[1],q[1])-40)/128);y<=Math.floor((Math.max(p[1],q[1])+40)/128);y++)for(let x=Math.floor((Math.min(p[0],q[0])-40)/128);x<=Math.floor((Math.max(p[0],q[0])+40)/128);x++){let k=x+1000*y;(s.wallBins.get(k)||s.wallBins.set(k,[]).get(k)).push(e)}}
@@ -83,33 +106,62 @@ function buildRunehaven(old){
  // southern garden trail each have distinct destinations.
  let bridge=s.river.bridges;for(let b of bridge){if(b.vertical)road([[b.x/32,b.top/32-2],[b.x/32,b.top/32],[b.x/32,b.bottom/32],[b.x/32,b.bottom/32+2]],72);else road([[b.left/32-2,b.y/32],[b.left/32,b.y/32],[b.right/32,b.y/32],[b.right/32+2,b.y/32]],76)}
  let L=i=>[bridge[i].left/32-2,bridge[i].y/32],R=i=>[bridge[i].right/32+2,bridge[i].y/32];
+ // Hand-traced close-up: white lines describe the two road edges.
+ const close=(p)=>[(p[0]+553)/16.2,(p[1]+45)/16.2],zr=(points,w=60)=>road(points.map(close),w);
  road([[20,10.4],[30,10.5],[41,10.5],[52,10.5],[57,12],L(0)],59);
  road([[18,19],[19,20],[18.4,38],[19,38],[35,35.5],[39,35.5]],60);
- road([[39,46.6],[39,57],[39,bridge[6].top/32-1]],66);
- road([[39,35.5],[47,34.5],[63,34],[66,32],L(1)],67);
- road([[60,17],L(0)],54);road([[61,18],[62,23],[65,30],L(1)],43);
- road([[67,38],[70,39],[rowDockSpec().x/32,39]],50);road([[62,49],[67,50],L(2)],54);
- road([R(0),[78,21],[95,21.5],[111,22],[127,21.8],[134,21]],81);
- road([R(1),[82,22],[90,22]],63);
- road([[133.5,22],[135,38],[133,41],[114,41.7],[92,41.5],[87,45],R(2)],62);
- road([[114,42],[114,60],[114,61.5],[126,61.5],[135,61.7]],67);
- road([R(2),[91,54],[90,62],[93,62],[109,62]],55);
- road([[91,62],[90,72],[91,81],R(3)],56);
- road([[116,62],[116,84],[113,88],[107,92],R(4)],55);
- road([[16,bridge[5].bottom/32+1],[18,69],[27,69],[39,bridge[6].bottom/32+1],[51,68],[53,bridge[7].bottom/32+1],[60,70],[63,76],L(3)],56);
+ // Arrival's vertical path, with a curved approach around the Conservatory.
+ zr([[92,695],[90,720],[86,755],[84,796],[78,828],[78,889]],66);
+ road([[39,46.6],[39,57],[39,bridge[6].top/32-1]],56);
+ // Main west-east road. The north retreat, bank and dock connect at soft junctions.
+ zr([[103,504],[163,500],[186,489],[212,503],[288,504],[391,502],[472,501],[510,487],[557,455]],67);
+ road([[39,35.5],[40.5,34.0]],65);
+ road([[68.5,30.9],L(1)],65);
+ zr([[185,340],[186,405],[186,468],[185,492]],56);
+ zr([[407,230],[413,253],[436,298],[457,358],[475,419],[480,453],[470,483],[472,500]],55);
+ road([[60,17],L(0)],54);
+ // Bank's side approach then curve beneath the vault and into the east bridge.
+ zr([[260,505],[266,530],[270,561],[276,600],[280,640],[294,670],[316,694],[348,713],[398,725],[444,737],[473,750],[518,752],[581,738],[624,748]],62);
+ // Curved dock branch rather than a squared-off connector.
+ zr([[461,505],[485,521],[512,548],[539,572],[584,581],[631,580]],54);
+ road([[67,38],[70,39],[rowDockSpec().x/32,39]],48);
+ // The moved bridge is precisely on the yellow crossing. Smooth approaches
+ // enter from the road beneath the bank and branch toward two southern streets.
+ const cb=bridge[7];
+ road([[62,49],[67,50],L(2)],54);
+ zr([[511,751],[474,768],[455,795],[434,831],[418,867]],59);
+ road([[cb.x/32+.5,56.2],[cb.x/32,cb.top/32-1]],62);
+ zr([[190,1032],[237,1036],[286,1031],[329,1024],[359,1013],[374,997],[387,976]],62);
+ road([[cb.x/32,cb.bottom/32+1],[cb.x/32-.4,63.8],[cb.x/32-.2,66.2]],60);
+ zr([[401,978],[399,1010],[397,1044],[405,1075],[426,1110],[457,1143],[485,1180],[508,1220]],63);
+ road([[65.2,75],[64.5,77.7],L(3)],56);
+ zr([[304,1048],[340,1048],[367,1060],[386,1090],[411,1120],[438,1151]],55);
+ // East artisan and guild market roads avoid the newly expanded rooms.
+ road([R(0),[79,20.6],[97,21.3],[112,22],[127,21.8],[134,21]],81);
+ road([R(1),[81,27],[82,22],[90,22]],58);
+ road([[133.5,22],[136,36.7],[133,40.2],[122,40.2],[114,40],[102,40.1],[91,40.2],[86,44.1],R(2)],47);
+ road([[120.5,40.5],[120.3,59],[116.5,61.4],[126,61.5],[135,61.7]],60);
+ road([R(2),[87,52.2],[89.5,58.5],[90.5,61],[98,61.5],[109,61.5],[116.5,61.4]],55);
+ road([[90.5,61],[90.5,70],[90.2,78],[91,81],R(3)],54);
+ // New farm is off the southern path. The restored road is continuous.
+ road([[116,62],[116,84],[115.5,88],[111.5,91.5],[107.5,94.2],[101.5,94.9],R(4)],61);
+ // West canal/Cellar route follows the white return bend.
+ road([[9,55.5],[8.8,56.5],[11,57.1],[14.4,57.1],[16,58.4],[16,bridge[5].top/32-1]],56);
+ road([[16,bridge[5].bottom/32+1],[18,69],[27,69],[39,bridge[6].bottom/32+1],[47,68.4],[53.5,68],[cb.x/32-1.3,cb.bottom/32+1]],56);
  road([[10.5,80.5],[18,86.7],[32,87],[49,87],[61,87],[68,91],L(4)],51);
- road([[9,55.5],[16,57],[16,bridge[5].top/32-1]],51);
- road([[53,57],[53,bridge[7].top/32-1]],54);
+ // Garden's two marked openings connect to the archive route and southern walk.
+ road([[17,73],[19,74.4],[20,75.1]],46);
+ road([[11.2,81],[12.5,83.7],[16,86]],50);
  // Spur from each exact door to the nearest road. Connections are part of
  // the map, not decoration. Door clearance is reserved from furniture.
- for(let r of rooms)for(let d of r.doors){let dir={n:[0,-1],s:[0,1],w:[-1,0],e:[1,0]}[d.d],a=[d.x/32,d.y/32],b=[a[0]+dir[0]*2.0,a[1]+dir[1]*2.0],near=null,dist=Infinity;for(let path of s.paths)for(let q of path.points){let v=Math.hypot(q[0]/32-b[0],q[1]/32-b[1]);if(v<dist){dist=v;near=q.map(n=>n/32)}}if(near)road([a,b,near],58)}
+ for(let r of rooms)for(let d of r.doors){let dir=[d.nx,d.ny],a=[d.x/32,d.y/32],b=[a[0]+dir[0]*2.0,a[1]+dir[1]*2.0],near=null,dist=Infinity;for(let path of s.paths)for(let q of path.points){let v=Math.hypot(q[0]/32-b[0],q[1]/32-b[1]);if(v<dist){dist=v;near=q.map(n=>n/32)}}if(near)road([a,b,near],58)}
  const add=(type,id,x,y,extra={})=>{let p={type,id,x:x*32,y:y*32,fw:0,fd:0,outdoor:true,...extra};s.props.push(p);return p};
  for(let [id,x,y,rx,ry,dir] of [['pond-west',95,89,3.9,2.8,1],['pond-east',128,88,4.1,3,-1]]){s.ponds.push({id,x:x*32,y:y*32,rx:rx*32,ry:ry*32,seed:x});add('gardenPond',id,x,y+dir*(ry+.7),{node:'pond',name:'Silverfin pond',variant:0})}
  for(let [i,[x,y]] of [[128,81],[132,80],[134,83],[132,94],[129,96]].entries())add('gardenOre','ore-'+i,x,y,{node:'ore',name:'Mountain vein',fw:27,fd:17,variant:i});
- for(let [i,[x,y]] of [[100,85],[103,85],[106,85],[109,85],[112,85],[115,85],[118,85],[121,85],[124,85],[101,97],[116,97],[120,97]].entries()){let ingredient=['sage','root','bloom'][i%3];add('gardenHerb','herb-'+i,x,y,{node:'herb',ingredient,name:INGREDIENTS[ingredient].name,fw:19,fd:12,variant:i})}
- s.farm={x:110*32,y:92.1*32,w:12*32,h:7*32};for(let i=0;i<6;i++)add('gardenPlot','plot-'+i,106.5+(i%3)*3.4,90.4+Math.floor(i/3)*3.3,{node:'plot',name:'Barley plot '+(i+1),variant:i});
- for(let i=0;i<10;i++){if(i===4||i===5)continue;for(let yy of [88.55,95.65])add('gardenFence','farm-'+i+'-'+yy,104.5+i*1.22,yy,{fw:30,fd:6})}
- for(let [id,x,y,t] of [['farmSign',110,87.7,'FARM'],['mineSign',128,94,'QUARRY'],['pondSign',97,92.5,'FISHING'],['groveSign',10,85,'GROVE'],['marketSign',80,20,'MARKET'],['hallSign',39,34,'HALL'],['archiveSign',39,70,'ARCHIVES'],['guildSign',116,42,'GUILDS']])add('gardenSign',id,x,y,{text:t});
+ for(let [i,[x,y]] of [[100,85],[103,85],[106,85],[109,85],[112,85],[115,85],[118,85],[121,85],[124,85],[101,97],[109.6,98],[127.3,97.8]].entries()){let ingredient=['sage','root','bloom'][i%3];add('gardenHerb','herb-'+i,x,y,{node:'herb',ingredient,name:INGREDIENTS[ingredient].name,fw:19,fd:12,variant:i})}
+ s.farm={x:119.2*32,y:96.1*32,w:12*32,h:7*32};for(let i=0;i<6;i++)add('gardenPlot','plot-'+i,115.7+(i%3)*3.4,94.4+Math.floor(i/3)*3.3,{node:'plot',name:'Barley plot '+(i+1),variant:i});
+ for(let i=0;i<10;i++){if(i===4||i===5)continue;for(let yy of [92.55,99.65])add('gardenFence','farm-'+i+'-'+yy,113.7+i*1.22,yy,{fw:30,fd:6})}
+ for(let [id,x,y,t] of [['farmSign',119.2,91.7,'FARM'],['mineSign',128,94,'QUARRY'],['pondSign',97,92.5,'FISHING'],['groveSign',10,85,'GROVE'],['marketSign',80,20,'MARKET'],['hallSign',39,34,'HALL'],['archiveSign',39,70,'ARCHIVES'],['guildSign',116,42,'GUILDS']])add('gardenSign',id,x,y,{text:t});
  for(let [i,[x,y]] of [[10,86],[18,56],[45,35],[57,56],[82,19],[95,23],[119,23],[95,60],[66,88],[87,82]].entries())if(!runehavenIndoor(s,x*32,y*32)&&streamShoreClear(x*32,y*32,35))add('gardenBench','river-bench-'+i,x,y,{fw:38,fd:12});
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k=y*W+x,px=x*32+16,py=y*32+16,v=runehavenIndoor(s,px,py);s.indoor[k]=v;s.map[k]=x===0||x===W-1||y===0||y===H-1?0:v||((streamWet(px,py)&&!bridgeDeck(s,px,py)||homesteadPondWet(s,px,py))?3:1);s.floorStyle[k]=v===1?1:7}
  s.props.push({id:'indoor-fish-pond',type:'hearthPond',river:true,x:streamCenter(bridge[1].y),y:bridge[1].y,fw:0,fd:0,ground:true});
@@ -182,7 +234,7 @@ function rhMasonry(c,r){let pal=RH_PALETTE[r.theme]||RH_PALETTE.mead;
  // create walk-blocking decorative objects.
  for(let i=0;i<r.poly.length;i+=14){let p=r.poly[i];if(r.doors.some(d=>Math.hypot(p[0]-d.x,p[1]-d.y)<70)||hash(i,r.cy,18)<.25)continue;let a=Math.atan2(p[1]-r.cy,p[0]-r.cx),nx=Math.cos(a),ny=Math.sin(a),tx=-ny,ty=nx;c.strokeStyle='#3c593b';c.lineWidth=2;c.beginPath();c.moveTo(p[0]+nx*6,p[1]+ny*6);for(let j=0;j<10;j++){let off=Math.sin(j*.81)*8;c.lineTo(p[0]+nx*(j*4-3)+tx*off,p[1]+ny*(j*4-3)+ty*off)}c.stroke();for(let j=0;j<10;j++){let off=Math.sin(j*.81)*8,xx=p[0]+nx*(j*4-3)+tx*off,yy=p[1]+ny*(j*4-3)+ty*off;ellipse(c,xx+tx*3,yy+ty*3,5.5,3.2,['#4a693c','#799357','#a1a461'][j%3])}}
  // Buttressed archways: open between pillars, inlaid keystone threshold.
- for(let d of r.doors){let horizontal=d.d==='n'||d.d==='s';c.save();c.translate(d.x,d.y);if(!horizontal)c.rotate(Math.PI/2);rect(c,-d.gap,-12,d.gap*2,24,'#525b56');rect(c,-d.gap,-8,d.gap*2,16,'#a0a18c');for(let x=-d.gap;x<d.gap;x+=9)rect(c,x,-8,1,16,'#666d62');rect(c,-d.gap,-11,2*d.gap,2,pal[2]);rect(c,-d.gap,9,2*d.gap,2,pal[2]);for(let x of [-d.gap-3,d.gap+3]){ellipse(c,x+3,8,16,9,'#28363188');rhPillar(c,x,0,pal)}
+ for(let d of r.doors){let horizontal=d.d==='n'||d.d==='s';c.save();c.translate(d.x,d.y);c.rotate(d.angle||0);rect(c,-d.gap,-12,d.gap*2,24,'#525b56');rect(c,-d.gap,-8,d.gap*2,16,'#a0a18c');for(let x=-d.gap;x<d.gap;x+=9)rect(c,x,-8,1,16,'#666d62');rect(c,-d.gap,-11,2*d.gap,2,pal[2]);rect(c,-d.gap,9,2*d.gap,2,pal[2]);for(let x of [-d.gap-3,d.gap+3]){ellipse(c,x+3,8,16,9,'#28363188');rhPillar(c,x,0,pal)}
  // Carved voussoirs span each open doorway, seen as a low stone arch
  // from directly overhead. The walkable opening is between its piers.
  c.save();c.translate(0,-9);c.scale(1,.38);for(let j=0;j<13;j++){let a=Math.PI+j*Math.PI/13,b=Math.PI+(j+1)*Math.PI/13,rr=d.gap+12,rr2=d.gap-3;poly(c,[[Math.cos(a)*rr,Math.sin(a)*rr],[Math.cos(b)*rr,Math.sin(b)*rr],[Math.cos(b)*rr2,Math.sin(b)*rr2],[Math.cos(a)*rr2,Math.sin(a)*rr2]],j===6?pal[2]:tone('#92988a',j%2?6:-9));}c.restore();c.restore()}
