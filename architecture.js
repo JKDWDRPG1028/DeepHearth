@@ -43,7 +43,34 @@ function addArchitectFinds(s,packed){
  if(!save.home.craftsmen.includes('architect')&&rand()<ARCH_RATE)place({type:'craftsman',craft:'architect'});
  find(ARCH_SHELVES,.10);find(ARCH_BOOKS,.65);find(ARCH_BOOKS,.12);find(ARCH_ORNAMENTS,.85);find(ARCH_ORNAMENTS,.20);
 }
-const ARCH_MOVABLE=new Set(['table','chair','stool','bench','bed','bedside','shelf','cabinet','chest','statue','anvil','plant','book','lamp','lantern','rug','barrel','stove','forge','fireplace','crate','vase','weaponRack','rack','horn','shield','banner','gardenOre','gardenHerb','gardenBench','workstation','bankChest','archShelf','archStack','archOrnament','archDisplay']);
+const ARCH_LEGACY_MOVABLE=new Set(['table','chair','stool','bench','bed','bedside','shelf','cabinet','chest','statue','anvil','plant','book','lamp','lantern','rug','barrel','stove','forge','fireplace','crate','vase','weaponRack','rack','horn','shield','banner','gardenOre','gardenHerb','gardenBench','workstation','bankChest','archShelf','archStack','archOrnament','archDisplay']);
+// Freestanding objects are real props; only the underlying terrain and structural
+// map elements are immutable. Keep the existing furnishing IDs for old saves.
+const ARCH_EXTRA_MOVABLE=new Set(['homesteadTree','homesteadFern','homesteadFlowers','homesteadStone','homesteadBankPlant','gardenTree','gardenBrush','gardenRock','gardenPlot','gardenFence','gardenSign','runehavenSign','runehavenLamp','runehavenStall','runehavenWorkshop','runehavenPillar','torch','wallLamp','wallShelf','counterEmpty','cask','curtain','bar','food','trophyHead','lectern','fountain','conquestDisplay','conquestLedger','hiddenRelic','vendor','trainer','sagaNPC','guildVendor','craftsman','runehavenResident','desk','armchair','pantry','emptyBar','snug','tapestry','post','pillar','pot','brazier']);
+const ARCH_MOVABLE=new Set([...ARCH_LEGACY_MOVABLE,...ARCH_EXTRA_MOVABLE]);
+const ARCH_FREE_STANDING_FIXED=new Set(['runehavenSign','runehavenLamp','runehavenStall','runehavenWorkshop','runehavenPillar','torch']);
+const ARCH_OUTDOORS_ONLY=new Set(['homesteadTree','homesteadFern','homesteadFlowers','homesteadStone','homesteadBankPlant','gardenTree','gardenBrush','gardenRock','gardenPlot','gardenFence','gardenOre','gardenHerb']);
+function architectPerson(p){return !!p&&(['vendor','trainer','sagaNPC','guildVendor','runehavenResident'].includes(p.type)||p.type==='craftsman'&&p.homeNPC)}
+function archService(p){return architectPerson(p)&&p.type!=='runehavenResident'||p.node||['bankChest','workstation','stairs','arenaDoor','palacePortal','conquestLedger','conquestDisplay','hiddenRelic','rowDock','hearthPond'].includes(p.type)}
+function archCanRotate(p){return !!p&&!architectPerson(p)&&!['gardenSign','runehavenSign','runehavenLamp','torch','wallLamp'].includes(p.type)}
+// Footprint used for selecting/placing, independent of the actual movement collider.
+// Non-solid flowers, townsfolk and existing crop beds remain non-solid in play.
+function archPrepareExtra(p){
+ if(!ARCH_EXTRA_MOVABLE.has(p.type))return;
+ if(ARCH_FREE_STANDING_FIXED.has(p.type))p.archFixed=false;
+ let w=p.fw||0,d=p.fd||0;
+ if(architectPerson(p)){w=22;d=16}
+ else if(p.type==='homesteadTree'||p.type==='gardenTree'){w=Math.max(24,(p.radius||25)*.84);d=Math.max(15,(p.radius||25)*.48)}
+ else if(p.type==='homesteadStone'||p.type==='gardenRock'){w=Math.max(12,(p.radius||9)*1.5);d=Math.max(9,(p.radius||9)*.9)}
+ else if(['homesteadFern','homesteadFlowers','homesteadBankPlant','gardenBrush'].includes(p.type)){w=(p.size||16)*1.02;d=Math.max(9,w*.58)}
+ else if(p.type==='gardenPlot'){w=84;d=50;p.archCentered=true}
+ else if(p.type==='gardenSign'||p.type==='runehavenSign'){w=16;d=10}
+ else if(['torch','wallLamp','runehavenLamp'].includes(p.type)){w=16;d=11}
+ else if(p.type==='wallShelf'){w=p.w||p.size||60;d=10}
+ else if(p.type==='food'){w=30;d=14;p.archSmall=true}
+ if(!w||!d){w=Math.min(70,p.size||22);d=Math.max(10,w*.45)}
+ p.archFootW=w;p.archFootD=d;
+}
 // Furniture only: leave the architecture, carpets, water, resource nodes and workstations alone.
 const HEARTH_FURNITURE_SCALE=.75;
 const HEARTH_COMPACT_FURNITURE=new Set(['table','bench','chair','stool','bed','bedside','shelf','cabinet','chest','barrel','crate','gardenBench','archShelf','archStack','archDisplay','counterEmpty']);
@@ -53,11 +80,11 @@ function compactHearthFurniture(p){
  p.furnitureScale=HEARTH_FURNITURE_SCALE;p.furnitureW=p.fw||0;p.furnitureD=p.fd||0;
  p.fw=p.furnitureW*p.furnitureScale;p.fd=p.furnitureD*p.furnitureScale;
 }
-function architectKey(p){return p.decor!=null?'f'+p.decor:p.archKind==='stack'?'stack-'+p.collection:p.archKey||(['gardenOre','gardenHerb','gardenBench','workstation','bankChest'].includes(p.type)?p.id:'base:'+p.type+':'+Math.round(p.x*10)+':'+Math.round(p.y*10))}
-function architectMovable(p){return !p.used&&!p.homeNPC&&!p.archFixed&&ARCH_MOVABLE.has(p.type)}
-function architectName(p){return p.name||DECORS[p.decor]?.name||p.type.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}
-function archDims(p,turn=p.archTurn||0){let w=p.archW??p.fw??0,d=p.archD??p.fd??0;if(p.ground){w=p.w||p.size||40;d=p.h||p.size||40}if(!w||!d){w=p.archSmall?12:Math.min(38,p.size||20);d=p.archSmall?10:Math.max(12,w*.40)}return turn%2?[d,w]:[w,d]}
-function archRect(p,x=p.x,y=p.y,turn=p.archTurn||0){let [w,d]=archDims(p,turn);return {l:x-w/2,r:x+w/2,t:p.ground?y-d/2:y-d,b:p.ground?y+d/2:y}}
+function architectKey(p){return p.decor!=null?'f'+p.decor:p.archKind==='stack'?'stack-'+p.collection:p.archKey||(ARCH_EXTRA_MOVABLE.has(p.type)&&p.id?p.id:null)||(['gardenOre','gardenHerb','gardenBench','workstation','bankChest'].includes(p.type)?p.id:'base:'+p.type+':'+Math.round(p.x*10)+':'+Math.round(p.y*10))}
+function architectMovable(p){return !p.used&&!p.hidden&&(!p.archFixed||ARCH_FREE_STANDING_FIXED.has(p.type))&&ARCH_MOVABLE.has(p.type)&&(p.type!=='craftsman'||p.homeNPC)}
+function architectName(p){let names={homesteadTree:'Tree',homesteadFern:'Fern / bush',homesteadFlowers:'Wildflowers',homesteadStone:'Rock',homesteadBankPlant:'Bank plant',gardenBrush:'Bush',gardenRock:'Rock',runehavenLamp:'Street lamp',runehavenStall:'Market stall',runehavenWorkshop:p.style==='rack'?'Workshop rack':'Workshop bench',runehavenPillar:'Freestanding pillar',vendor:'Trader',trainer:'Class trainer',sagaNPC:'Saga keeper',gardenSign:p.text+' sign',runehavenSign:p.text+' sign',counterEmpty:'Counter',conquestLedger:'Conquest ledger',conquestDisplay:'Trophy display',hiddenRelic:'Covenant stone'};return p.name||DECORS[p.decor]?.name||(p.type==='craftsman'?CRAFTSMEN.find(c=>c.id===p.craft)?.name:null)||names[p.type]||p.type.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}
+function archDims(p,turn=p.archTurn||0){let w=p.archFootW??p.archW??p.fw??0,d=p.archFootD??p.archD??p.fd??0;if(p.ground){w=p.w||p.size||40;d=p.h||p.size||40}if(!w||!d){w=p.archSmall?12:Math.min(38,p.size||20);d=p.archSmall?10:Math.max(12,w*.40)}return turn%2?[d,w]:[w,d]}
+function archRect(p,x=p.x,y=p.y,turn=p.archTurn||0){let [w,d]=archDims(p,turn);return {l:x-w/2,r:x+w/2,t:p.ground||p.archCentered?y-d/2:y-d,b:p.ground||p.archCentered?y+d/2:y}}
 function archOverlap(a,b,pad=0){return a.l<b.r+pad&&a.r>b.l-pad&&a.t<b.b+pad&&a.b>b.t-pad}
 function archSet(p,x,y,turn){p.x=x;p.y=y;p.archTurn=turn;let w=p.archW??p.fw??0,d=p.archD??p.fd??0;p.archW=w;p.archD=d;if(w&&d){p.fw=turn%2?d:w;p.fd=turn%2?w:d}}
 function archSurface(p){return ['table','archDisplay'].includes(p.type)||p.type==='archOrnament'&&p.shape==='table'}
@@ -84,24 +111,46 @@ function buildArchitectHearth(s){
  }
  for(let t=13;t<16;t++)for(let v=0;v<8;v++){let d=ARCH_ORNAMENTS[t*8+v];if(owned.has(d.id))props.push(archDecorProp(d,(15.8+v*5.1)*32,(95.5+(t-13)*1.8)*32))}
  // Stable keys use original coordinates; moving a functional node never changes its resource ID.
- if(s.runehaven)runehavenCollections(s,props.slice(baseCount));for(let p of props)compactHearthFurniture(p);if(s.runehaven)rhSafeFixtures(s);
+ if(s.runehaven)runehavenCollections(s,props.slice(baseCount));for(let p of props)compactHearthFurniture(p);if(s.runehaven){rhSafeFixtures(s);addRunehavenResidents(s)}for(let p of props)archPrepareExtra(p);
  for(let p of props)if(architectMovable(p)||archSurface(p)){p.archKey=architectKey(p);p.archW=p.fw||0;p.archD=p.fd||0;if(['horn','book'].includes(p.type)&&p.fw<22)p.archSmall=true}
  // Only valid non-overlapping overrides are loaded. Invalid/obsolete placements leave the item safely at its default.
  s.archPlacementRecoveries=[];let moving=props.filter(p=>architectMovable(p)&&placements[p.archKey]),base=new Map(moving.map(p=>[p,{x:p.x,y:p.y,turn:0,surface:p.archSurface}]));
- for(let p of moving){let a=placements[p.archKey];if(a.surface&&p.archSmall){let target=props.find(q=>archSurface(q)&&architectKey(q)===a.surface.key);if(target&&archSlots(target)[a.surface.slot]&&!props.some(q=>q!==p&&q.archSurface?.key===a.surface.key&&q.archSurface?.slot===a.surface.slot)){p.archSurface=a.surface;archSet(p,a.x,a.y,a.turn);continue}s.archPlacementRecoveries.push(architectName(p));continue}delete p.archSurface;archSet(p,a.x,a.y,a.turn)}
+ for(let p of moving){let a=placements[p.archKey];if(!archCanRotate(p)&&ARCH_EXTRA_MOVABLE.has(p.type))a={...a,turn:0};if(a.surface&&p.archSmall){let target=props.find(q=>archSurface(q)&&architectKey(q)===a.surface.key);if(target&&archSlots(target)[a.surface.slot]&&!props.some(q=>q!==p&&q.archSurface?.key===a.surface.key&&q.archSurface?.slot===a.surface.slot)){p.archSurface=a.surface;archSet(p,a.x,a.y,a.turn);continue}s.archPlacementRecoveries.push(architectName(p));continue}delete p.archSurface;archSet(p,a.x,a.y,a.turn)}
  for(let p of moving){if(p.archSurface)continue;if(!archValid(s,p,p.x,p.y,p.archTurn,{loading:true})){let b=base.get(p);archSet(p,b.x,b.y,b.turn);p.archSurface=b.surface;s.archPlacementRecoveries.push(architectName(p))}}
- archResolveSurfaces(s);return s
+ for(let p of moving)if(p.type==='runehavenResident'&&!s.archPlacementRecoveries.includes(architectName(p)))p.archPlaced=true;archResolveSurfaces(s);return s
 }
 function archValid(s,p,x,y,turn,opts={}){
- let a=archRect(p,x,y,turn),node=['gardenOre','gardenHerb'].includes(p.type),ind=homesteadIndoor(s,x,y);
- if(node&&ind!==0)return false;
- // Sample entire footprint plus margin. Do not put anything on water, railings, door openings, or walkways.
+ let a=archRect(p,x,y,turn),ind=homesteadIndoor(s,x,y),extra=ARCH_EXTRA_MOVABLE.has(p.type),person=architectPerson(p),flat=p.type==='gardenPlot',center=p.ground||p.archCentered;
+ if(ARCH_OUTDOORS_ONLY.has(p.type)&&ind!==0)return false;
+ // Residents may stand along paths; solid objects may not obstruct roads, docks,
+ // bridge landings, water, walls or doorways.
  for(let xx=a.l-4;xx<=a.r+5;xx+=Math.min(10,(a.r-a.l+8)/2))for(let yy=a.t-4;yy<=a.b+5;yy+=Math.min(10,(a.b-a.t+8)/2)){
-  if(rowDockReserved(s,xx,yy,6)||!homesteadTerrainPass(s,xx,yy,7)||streamWet(xx,yy)||homesteadPondWet(s,xx,yy)||s.river.bridges.some(b=>bridgeIn(b,xx,yy,18))||homesteadIndoor(s,xx,yy)!==ind||!ind&&pathDistance(s,xx,yy)<5)return false
+  if(rowDockReserved(s,xx,yy,6)||!homesteadTerrainPass(s,xx,yy,7)||streamWet(xx,yy)||homesteadPondWet(s,xx,yy)||s.river.bridges.some(b=>bridgeIn(b,xx,yy,18))||homesteadIndoor(s,xx,yy)!==ind||!ind&&!person&&pathDistance(s,xx,yy)<5)return false
  }
  if(ind===1&&!s.rooms.some(r=>a.l>r.x*32+7&&a.r<(r.x+r.w)*32-7&&a.t>r.y*32+7&&a.b<(r.y+r.h)*32-7))return false;
- if(!opts.loading&&player&&p.fw&&archOverlap(a,{l:player.x-10,r:player.x+10,t:player.y-10,b:player.y+10},4))return false;
- if(s.props.some(q=>q!==p&&!q.used&&!q.archSurface&&!q.ground&&!q.hidden&&((q.fw>0&&q.fd>0)||q.homeNPC||['vendor','bankChest','trainer','sagaNPC','guildVendor','gardenPond','workstation'].includes(q.type)||q.archSmall)&&!p.ground&&archOverlap(a,archRect(q),q.homeNPC||q.node||q.type==='workstation'?20:6)))return false;
+ // Do not let freestanding new objects cover the player spawn or a doorway.
+ if(extra&&s.runehaven){
+  if(archOverlap(a,{l:s.start.x-14,r:s.start.x+14,t:s.start.y-14,b:s.start.y+14},6))return false;
+  if(s.rooms.some(r=>r.doors.some(d=>Math.hypot(clamp(d.x,a.l,a.r)-d.x,clamp(d.y,a.t,a.b)-d.y)<24)))return false;
+ }
+ if(!opts.loading&&player&&(p.fw||extra)&&archOverlap(a,{l:player.x-10,r:player.x+10,t:player.y-10,b:player.y+10},4))return false;
+ if(s.props.some(q=>{
+  if(q===p||q.used||q.archSurface||q.ground||q.hidden||p.ground&&!flat)return false;
+  // Preserve valid old saved furniture overrides: the extra non-solid
+  // landscaping footprints apply to newly placed objects, not old layouts.
+  let placed=!!save.home.archPlacements?.[architectKey(q)];
+  if(opts.loading&&q.type==='runehavenResident'&&!placed)return false;
+  if(opts.loading&&!extra&&!placed){
+   // An unchanged default object must not invalidate an old v1.53 layout
+   // just because its newly editable placement footprint is larger.
+   if(!(q.fw>0&&q.fd>0||q.homeNPC||['vendor','bankChest','trainer','sagaNPC','guildVendor','gardenPond','workstation'].includes(q.type)||q.archSmall&&!ARCH_EXTRA_MOVABLE.has(q.type)))return false;
+   let old={...q,archFootW:undefined,archFootD:undefined,archCentered:undefined};
+   return archOverlap(a,archRect(old),q.homeNPC||q.node||q.type==='workstation'?20:6)
+  }
+  let extraFoot=ARCH_EXTRA_MOVABLE.has(q.type);
+  if(!(q.fw>0&&q.fd>0||archService(q)||q.archSmall||extraFoot||architectPerson(q)))return false;
+  return archOverlap(a,archRect(q),architectPerson(q)||q.node||q.type==='workstation'?16:6)
+ }))return false;
  if(p.ground&&s.props.some(q=>q!==p&&q.ground&&q.type==='rug'&&archOverlap(a,archRect(q),3)))return false;
  return true
 }
@@ -109,13 +158,13 @@ let architectMode=null;
 function architectActive(){return !!(save.home.craftsmen.includes('architect')&&architectMode&&scene===architectMode.scene&&scene.homestead&&current==='home')}
 function architectOpen(){
  let owned=save.home.decor,books=ARCH_BOOKS.filter(d=>owned.includes(d.id)).length,shelves=ARCH_SHELVES.filter(d=>owned.includes(d.id)).length;
- openPanel('architect',header('Eirik Stonewright')+'<p>Make this Hearth your own. Walk to a furnishing, grab it, carry it beside you, rotate it and place it. Small treasures can sit on tables. Your changes are shared by all your characters.</p><p>Doors, bridges, walls, water, service entrances and paths remain protected. Ore and herb nodes must stay outside.</p>'+((scene.archPlacementRecoveries||[]).length?'<p class="muted">Some saved placements were obstructed by new discoveries. They are safely at their original display locations; move them again when ready.</p>':'')+'<div class="item"><div>Bookshelves <strong>'+shelves+' / 12</strong><br>Books <strong>'+books+' / 240</strong></div></div><div class="foot"><button id="startArchitecture" class="primary">Activate architecture mode</button></div>');
+ openPanel('architect',header('Eirik Stonewright')+'<p>Make this Hearth your own. Walk up to furniture, trees, shrubs, stones, lamps, fences, stalls or people, then grab and carry them. Rotate furnishings and place them wherever there is a clear, safe spot. Small treasures can sit on tables. Your changes are shared by all your characters.</p><p>Doors, bridges, walls, water and essential routes stay protected. Trees, rocks, other natural plants and harvestable nodes stay outdoors. Moved townspeople stay at their new positions.</p>'+((scene.archPlacementRecoveries||[]).length?'<p class="muted">Some saved placements were obstructed by new discoveries. They are safely at their original display locations; move them again when ready.</p>':'')+'<div class="item"><div>Bookshelves <strong>'+shelves+' / 12</strong><br>Books <strong>'+books+' / 240</strong></div></div><div class="foot"><button id="startArchitecture" class="primary">Activate architecture mode</button></div>');
  closeButton();$('startArchitecture').onclick=()=>{if(!scene?.homestead||!save.home.craftsmen.includes('architect'))return;closePanel();releaseBlock();architectMode={scene,held:null,turn:0,index:0,last:''};syncArchitectUI()}
 }
-function architectCandidates(){if(!architectActive())return [];let list=scene.props.filter(p=>architectMovable(p)&&dist(p,player)<Math.max(52,(p.fw||0)/2+28));return list.sort((a,b)=>dist(a,player)-dist(b,player)||architectKey(a).localeCompare(architectKey(b)))}
+function architectCandidates(){if(!architectActive())return [];let list=scene.props.filter(p=>architectMovable(p)&&dist(p,player)<Math.max(52,archDims(p)[0]/2+28));return list.sort((a,b)=>dist(a,player)-dist(b,player)||architectKey(a).localeCompare(architectKey(b)))}
 function architectNearest(){let list=architectCandidates();return list.length?list[(architectMode.index||0)%list.length]:null}
 function archCandidate(){
- let m=architectMode,p=m.held,dir=[[0,-1],[1,0],[0,1],[-1,0]][player.dir]||[0,1],[w,d]=archDims(p,m.turn),r=28+w/2,x=Math.round((player.x+dir[0]*r)/8)*8,y=Math.round((player.y+(dir[1]===1?28+(p.ground?d/2:d):dir[1]===-1?-28-(p.ground?d/2:0):p.ground?0:d/2))/8)*8;
+ let m=architectMode,p=m.held,dir=[[0,-1],[1,0],[0,1],[-1,0]][player.dir]||[0,1],[w,d]=archDims(p,m.turn),r=28+w/2,center=p.ground||p.archCentered,x=Math.round((player.x+dir[0]*r)/8)*8,y=Math.round((player.y+(dir[1]===1?28+(center?d/2:d):dir[1]===-1?-28-(center?d/2:0):center?0:d/2))/8)*8;
  if(p.archSmall&&!m.floor){let surfaces=scene.props.filter(archSurface).filter(a=>dist(a,{x,y})<65&&dist(a,player)<95).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}));for(let a of surfaces){let key=architectKey(a),slots=archSlots(a).map((slot,i)=>{let [dx,dy]=archRotateXY(slot.dx,slot.dy,a.archTurn||0);return {x:a.x+dx,y:a.y-(a.fd||20)/2+dy,slot:i}}).filter(slot=>!scene.props.some(q=>q.archSurface?.key===key&&q.archSurface.slot===slot.slot)).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}));if(slots[0])return {...slots[0],surface:{key,slot:slots[0].slot},ok:true}}}
  return {x,y,ok:archValid(scene,p,x,y,m.turn)}
 }
@@ -124,32 +173,32 @@ function architectCancel(){if(!architectActive())return;archRestoreHeld();archit
 function architectEnd(){if(!architectMode)return;archRestoreHeld();architectMode=null;syncArchitectUI();persist()}
 function architectInteract(){
  if(!architectActive())return;
- let m=architectMode;if(!m.held){let p=architectNearest();if(!p){notify('Move closer to a movable furnishing');return}m.held=p;m.original={...p};m.turn=p.archTurn||0;m.floor=false;m.children=scene.props.filter(q=>q.archSurface?.key===architectKey(p));scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));delete p.archSurface;delete p.archDrawY;delete p.archSortY;syncArchitectUI();return}
+ let m=architectMode;if(!m.held){let p=architectNearest();if(!p){notify('Move closer to a movable object or person');return}m.held=p;m.original={...p};m.turn=p.archTurn||0;m.floor=false;m.children=scene.props.filter(q=>q.archSurface?.key===architectKey(p));scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));delete p.archSurface;delete p.archDrawY;delete p.archSortY;syncArchitectUI();return}
  let p=m.held,a=archCandidate();if(!a.ok){notify('Choose clear ground or an open tabletop');return}
  let previous={...m.original},key=architectKey(p);archSet(p,a.x,a.y,m.turn);if(a.surface)p.archSurface=a.surface;else delete p.archSurface;
- scene.props.push(p,...m.children);if(!a.surface&&!p.ground&&p.fw&&p.fd&&!archAccessOK(scene,p)){scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));Object.assign(p,previous);delete p.archSurface;notify('Keep a walkable route to every room and service');return}
- let place=save.home.archPlacements??={};place[key]={x:p.x,y:p.y,turn:m.turn,...(a.surface?{surface:a.surface}:{})};m.held=null;m.children=[];m.index=0;archResolveSurfaces(scene);persist();syncArchitectUI();notify('Placed '+architectName(p),1.5)
+ scene.props.push(p,...m.children);if(!a.surface&&!p.ground&&(p.fw&&p.fd||archService(p)||architectPerson(p))&&!archAccessOK(scene,p)){scene.props=scene.props.filter(q=>q!==p&&!m.children.includes(q));Object.assign(p,previous);delete p.archSurface;notify('Keep a walkable route to every room and service');return}
+ let place=save.home.archPlacements??={};place[key]={x:p.x,y:p.y,turn:m.turn,...(a.surface?{surface:a.surface}:{})};p.archPlaced=true;m.held=null;m.children=[];m.index=0;archResolveSurfaces(scene);persist();syncArchitectUI();notify('Placed '+architectName(p),1.5)
 }
 // 16px path flood on actual terrain and furnishing collision. Protect service access and room entrances.
 function archAccessOK(s,p){
  if(!s.archNav){let W=s.W*2,H=s.H*2,base=new Uint8Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)base[j*W+i]=homesteadTerrainPass(s,i*16+8,j*16+8,8)?1:0;s.archNav={W,H,base}}
  let {W,H,base}=s.archNav;const flood=exclude=>{let grid=base.slice();for(let q of s.props){if(q===exclude||q.used||!q.fw||!q.fd)continue;let a={l:q.x-q.fw/2-6,r:q.x+q.fw/2+6,t:q.y-q.fd-6,b:q.y+6};for(let j=Math.max(0,Math.floor((a.t-8)/16));j<=Math.min(H-1,Math.ceil((a.b-8)/16));j++)for(let i=Math.max(0,Math.floor((a.l-8)/16));i<=Math.min(W-1,Math.ceil((a.r-8)/16));i++)if(i*16+8>a.l&&i*16+8<a.r&&j*16+8>a.t&&j*16+8<a.b)grid[j*W+i]=0}
  let k=Math.floor(s.start.y/16)*W+Math.floor(s.start.x/16),queue=[];if(grid[k]){grid[k]=2;queue.push(k)}for(let n=0;n<queue.length;n++){let i=queue[n];for(let j of [i-1,i+1,i-W,i+W])if(grid[j]===1){grid[j]=2;queue.push(j)}}return grid};
- let before=flood(p),after=flood(null),targets=s.rooms.map(r=>({x:(r.x+r.w/2)*32,y:(r.y+r.h/2)*32})).concat(s.props.filter(q=>q.homeNPC||q.node||['vendor','trainer','sagaNPC','guildVendor','bankChest','workstation'].includes(q.type)),[player]);
- function reached(grid,q){let x=Math.floor(q.x/16),y=Math.floor(q.y/16);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(grid[(y+dy)*W+x+dx]===2)return true;return false}
- return targets.every(q=>!reached(before,q)||reached(after,q))
+ let before=flood(p),after=flood(null),targets=s.rooms.map(r=>({x:(r.x+r.w/2)*32,y:(r.y+r.h/2)*32})).concat(s.props.filter(archService),[player]);
+ function reached(grid,q){let x=Math.floor(q.x/16),y=Math.floor(q.y/16);for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(dx*dx+dy*dy<=10&&x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H&&grid[(y+dy)*W+x+dx]===2)return true;return false}
+ return (!archService(p)&&!architectPerson(p)||reached(after,p))&&targets.every(q=>!reached(before,q)||reached(after,q))
 }
 function syncArchitectUI(){
  let active=architectActive(),dock=$('architectToolbelt'),info=$('architectInfo');if(!dock)return;dock.hidden=!active;if(info)info.hidden=!active;$('game').classList.toggle('architect-mode',active);let interact=$('interact'),label=active?(architectMode.held?'Place':'Grab'):'Interact';interact.querySelector('small').textContent=label;interact.setAttribute('aria-label',label);if(!active)return;
  let m=architectMode,list=m.held?[]:architectCandidates(),p=m.held||list.length&&list[(m.index||0)%list.length];
- $('architectStatus').textContent=p?(m.held?'Carrying: ':'Grab: ')+architectName(p):'Architecture';$('archRotate').hidden=!m.held;$('archCancel').hidden=!m.held;$('archCycle').hidden=!!m.held||list.length<2;$('archSurface').hidden=!m.held?.archSmall;
+ $('architectStatus').textContent=p?(m.held?'Carrying: ':'Grab: ')+architectName(p):'Architecture';$('archRotate').hidden=!m.held||!archCanRotate(m.held);$('archCancel').hidden=!m.held;$('archCycle').hidden=!!m.held||list.length<2;$('archSurface').hidden=!m.held?.archSmall;
  $('archSurfaceLabel').textContent=m.floor?'Table':'Floor';$('archSurface').setAttribute('aria-label',m.floor?'Use tabletop':'Place on floor');$('archSurface').title=m.floor?'Use tabletop':'Place on floor';
- let hint=$('architectHint');if(m.held){let ok=archCandidate().ok;hint.textContent=ok?'Clear · '+(m.turn*90)+'°':'Blocked · '+(m.turn*90)+'°';hint.style.color=ok?'#bde2a7':'#f09e8e'}else{hint.textContent=p?(list.length>1?'Grab or cycle':'Tap Grab'):'Approach a furnishing';hint.style.color='#c2b9a9'}
+ let hint=$('architectHint');if(m.held){let ok=archCandidate().ok;hint.textContent=(ok?'Clear':'Blocked')+(archCanRotate(m.held)?' · '+(m.turn*90)+'°':'');hint.style.color=ok?'#bde2a7':'#f09e8e'}else{hint.textContent=p?(list.length>1?'Grab or cycle':'Tap Grab'):'Approach an object or person';hint.style.color='#c2b9a9'}
 }
-function architectRotate(){if(architectActive()&&architectMode.held){architectMode.turn=(architectMode.turn+1)%4;syncArchitectUI()}}
+function architectRotate(){if(architectActive()&&architectMode.held&&archCanRotate(architectMode.held)){architectMode.turn=(architectMode.turn+1)%4;syncArchitectUI()}}
 function architectCycle(){if(architectActive()&&!architectMode.held){architectMode.index++;syncArchitectUI()}}
 function architectToggleSurface(){if(architectActive()&&architectMode.held){architectMode.floor=!architectMode.floor;syncArchitectUI()}}
-function architectHearthSummary(){let a=save.home.decor,books=ARCH_BOOKS.filter(d=>a.includes(d.id)).length,shelves=ARCH_SHELVES.filter(d=>a.includes(d.id)).length,ornaments=ARCH_ORNAMENTS.filter(d=>a.includes(d.id)).length;return '<div class="item"><div><strong>Architecture & collections</strong><small>'+(save.home.craftsmen.includes('architect')?'Visit Eirik near the Arrival Vestibule to enter architecture mode.':'Rescue Eirik Stonewright in the depths (3% per new floor).')+' · '+shelves+'/12 shelves · '+books+'/240 books · '+ornaments+'/128 ornaments. The southern Collection Hall is reached from the Companion Grove.</small></div></div>'}
+function architectHearthSummary(){let a=save.home.decor,books=ARCH_BOOKS.filter(d=>a.includes(d.id)).length,shelves=ARCH_SHELVES.filter(d=>a.includes(d.id)).length,ornaments=ARCH_ORNAMENTS.filter(d=>a.includes(d.id)).length;return '<div class="item"><div><strong>Architecture & collections</strong><small>'+(save.home.craftsmen.includes('architect')?(save.home.archPlacements?.npcarchitect?'Visit Eirik Stonewright at his chosen location to enter architecture mode.':'Visit Eirik Stonewright in his Atelier to enter architecture mode.'):'Rescue Eirik Stonewright in the depths (3% per new floor).')+' · '+shelves+'/12 shelves · '+books+'/240 books · '+ornaments+'/128 ornaments. The southern Collection Hall is reached from the Companion Grove.</small></div></div>'}
 // Compact original pixel art: hard silhouettes, carved timber, recessed shelves,
 // individual spines, contrasting metal materials, and tiny collectible details.
 function archInk(c,x,y,w,h,col){rect(c,Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)),col)}
@@ -193,14 +242,25 @@ function drawArchitectObject(c,p){
  if(p.archDrawY!=null)q.archDrawY=p.y+(p.archDrawY-p.y)/sf;
  try{drawArchitectObjectRaw(c,q)}finally{c.restore()}
 }
+function drawArchitectNPC(c,p){
+ if(p.type==='runehavenResident'){let d=CLASSES[p.residentClass]||CLASSES[0];dwarf(c,p.x,p.y,d,p.dir??2,p.walking?clock*3+p.variant:0,0,false,.88);return}
+ if(p.type==='guildVendor'){drawGuildProp(c,p);return}
+ if(p.type==='sagaNPC'||p.type==='trainer'){drawSagaProp(c,p);return}
+ if(p.type==='vendor'){dwarf(c,p.x,p.y,CLASSES[2],2,0,0,false);rect(c,p.x-5,p.y-43,10,8,'#332d22');rect(c,p.x-4,p.y-42,8,6,'#cbaa65');c.font='9px system-ui';c.textAlign='center';c.fillStyle='#f4d18a';c.fillText('Trader',p.x,p.y-46);return}
+ let npc=CRAFTSMEN.find(q=>q.id===p.craft);if(!npc)return;
+ let m={...CLASSES[3],color:npc.id==='smith'?'#8b6445':npc.id==='leather'?'#626e4a':'#8c617b',id:npc.id==='smith'?'berserker':npc.id==='leather'?'archer':'cleric',beard:'#b39a77'};
+ dwarf(c,p.x,p.y,m,2,0,0,false);rect(c,p.x-2,p.y-39,4,5,'#dfc490')
+}
 function drawArchitectObjectRaw(c,p){
- if(p.archKind==='shelf')return archShelfArt(c,p);if(p.archKind==='stack')return archStackArt(c,p);if(p.archKind==='ornament')return archOrnamentArt(c,p);if(p.archKind==='display')return archWood(c,p.x,p.y,p.fw,p.fd,14,1);
+ if(architectPerson(p))return drawArchitectNPC(c,p);if(p.archKind==='shelf')return archShelfArt(c,p);if(p.archKind==='stack')return archStackArt(c,p);if(p.archKind==='ornament')return archOrnamentArt(c,p);if(p.archKind==='display')return archWood(c,p.x,p.y,p.fw,p.fd,14,1);
  let t=p.archTurn||0;
+ if(p.type==='gardenPlot'){c.save();c.translate(p.x,p.y);c.rotate(t*Math.PI/2);c.translate(-p.x,-p.y);drawHomesteadProp(c,p);c.restore();return}
+ if(p.type==='gardenFence'){drawHomesteadProp(c,{...p,vertical:!!p.vertical!==!!(t%2)});return}
  if(p.type==='rug'&&t){c.save();let x=p.x,y=p.y;c.translate(x,y);c.rotate(t*Math.PI/2);c.translate(-x,-y);vhFixture(c,p,clock);c.restore();return}
  // Keep vertical furniture upright. Side views use a foreshortened projection;
  // front/back and left/right use the existing hand-painted texture.
  c.save();if(t){c.translate(p.x,p.y);c.scale((t>=2?-1:1)*(t%2?Math.max(.44,Math.min(1.25,(p.archD||18)/(p.archW||30))):1),1);c.translate(-p.x,-p.y)}
- let q={...p,y:p.archDrawY??p.y,fw:p.archW||p.fw,fd:p.archD||p.fd};if(q.outdoor)drawHomesteadProp(c,q);else if(q.type==='workstation')drawProfessionStation(c,q);else if(GUILD_PROP_TYPES.includes(q.type))drawGuildProp(c,q);else vhFixture(c,q,clock);c.restore()
+ let q={...p,y:p.archDrawY??p.y,fw:p.archW||p.fw,fd:p.archD||p.fd};if(q.outdoor||q.type.startsWith('runehaven'))drawHomesteadProp(c,q);else if(q.type==='workstation')drawProfessionStation(c,q);else if(GUILD_PROP_TYPES.includes(q.type))drawGuildProp(c,q);else vhFixture(c,q,clock);c.restore()
 }
 function drawArchitectFind(c,p,d){if(drawWaterfrontFind(c,p,d))return;if(d.archKind==='volume'){archBook(c,p.x-6,p.y,13,12,ARCH_COLORS[d.collection%8],d.book);return}let obj=archDecorProp(d,p.x,p.y);if(d.archKind==='shelf'){c.save();c.translate(p.x,p.y);c.scale(.64,.64);c.translate(-p.x,-p.y);archShelfArt(c,obj);c.restore()}else drawArchitectObject(c,obj)}
 function drawArchitectCarry(c){

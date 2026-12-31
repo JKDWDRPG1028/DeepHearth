@@ -84,7 +84,7 @@ function buildRunehaven(old){
  // windows and thresholds are replaced by the newly drawn masonry architecture.
  for(let p of old.props){if(['hearthPond','gardenDoor','threshold','window'].includes(p.type)||p.type.startsWith('vh'))continue;
   let a=rhNearRoom(old.rooms,p),r=rooms.find(q=>q.source===a?.name);if(!r)continue;
-  let copy={...p};if(copy.decor==null&&architectMovable(copy)&&!copy.archKey&&!['gardenOre','gardenHerb','gardenBench','workstation','bankChest'].includes(copy.type))copy.archKey='runehaven:base:'+copy.type+':'+Math.round(copy.x*10)+':'+Math.round(copy.y*10);s.props.push(rhRoomProp(copy,a,r))
+  let copy={...p};if(copy.decor==null&&ARCH_LEGACY_MOVABLE.has(copy.type)&&architectMovable(copy)&&!copy.archKey&&!['gardenOre','gardenHerb','gardenBench','workstation','bankChest'].includes(copy.type))copy.archKey='runehaven:base:'+copy.type+':'+Math.round(copy.x*10)+':'+Math.round(copy.y*10);s.props.push(rhRoomProp(copy,a,r))
  }
  rhSet(s,'merchant','Arrival Vestibule',3,-2);rhSet(s,'keeper','Arrival Vestibule',-3,-2);rhSet(s,'trainer','Hall of Sagas',0,3);rhSet(s,'portal','Arrival Vestibule',0,-3);rhSet(s,'bank','Relic Vault',0,-2);rhSet(s,'worldTreePortal','Arrival Vestibule',-3,2);rhSet(s,'tyr-arena','Guild Embassy',0,-4);rhSet(s,'fire','Grand Mead Hall',0,-8);rhSet(s,'alchemyStation','Alchemist’s Laboratory',0,0);rhSet(s,'jewelStation','Jewelcrafter’s Workshop',0,0);
  for(let [i,p] of s.props.filter(p=>p.type==='guildVendor').entries()){let r=rooms.find(r=>r.source==='Guild Embassy');p.x=r.cx+((i%3)-1)*110;p.y=r.cy-80+Math.floor(i/3)*75}
@@ -257,6 +257,22 @@ function drawRunehavenDetail(c,p){let x=p.x,y=p.y;
  if(p.type==='runehavenStall'){let colors=['#9a5e45','#4f7770','#96834f','#71748c','#876269','#658359'],col=colors[p.variant%6];ellipse(c,x,y+1,37,15,'#2c3c3177');rect(c,x-30,y-21,60,21,'#58402c');rect(c,x-29,y-21,58,4,'#b09160');for(let i=0;i<7;i++)rect(c,x-27+i*8,y-16,7,14,tone('#826043',i%2?0:11));for(let dx of [-28,26]){rect(c,x+dx,y-49,4,48,'#52422f');rect(c,x+dx,y-49,1,45,'#c7a374')}poly(c,[[x-35,y-54],[x+35,y-54],[x+28,y-31],[x-28,y-31]],col);for(let i=0;i<7;i++){let xx=x-35+i*10;poly(c,[[xx,y-54],[xx+5,y-54],[xx+4.5,y-34],[xx+.8,y-34]],tone(col,30));}rect(c,x-28,y-34,56,3,'#e1cda2');for(let i=0;i<7;i++)rect(c,x-28+i*8,y-31,7,4,tone(col,-17));for(let i=0;i<5;i++){let xx=x-22+i*11;ellipse(c,xx,y-19,4,3,['#b5a26c','#7b9a66','#b07851','#d0b593','#768e91'][i])}return}
 }
 // Residents use short, walkable routes, not enemy AI or extra progression.
-function drawRunehavenLife(s,objects,visible){let routes=[[[86,21.5],[94,21.5]],[[113,22],[120,22]],[[39,49],[39,55]],[[90,61],[101,61.7]]];for(let [i,[a,b]] of routes.entries()){let t=(Math.sin(clock*.10+i*2)+1)/2,x=(a[0]+(b[0]-a[0])*t)*32,y=(a[1]+(b[1]-a[1])*t)*32;if(!visible(x,y,60)||!runehavenTerrainPass(s,x,y,8)||s.props.some(p=>!p.used&&p.fw>0&&p.fd>0&&Math.abs(x-p.x)<p.fw/2+9&&Math.abs(y-p.y+p.fd/2)<p.fd/2+9))continue;let dir=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])?Math.cos(clock*.10+i*2)>0?1:3:Math.cos(clock*.10+i*2)>0?2:0;objects.push({y,draw:()=>dwarf(ctx,x,y,CLASSES[[1,3,2,6][i]]||CLASSES[0],dir,clock*3+i,0,false,.88)})}}
+const RUNEHAVEN_RESIDENT_ROUTES=[[[86,21.5],[94,21.5]],[[113,22],[120,22]],[[39,49],[39,55]],[[90,61],[101,61.7]]];
+function addRunehavenResidents(s){
+ for(let [i,[a,b]] of RUNEHAVEN_RESIDENT_ROUTES.entries()){
+  let x=(a[0]+b[0])*16,y=(a[1]+b[1])*16;
+  // Pick a genuinely walkable point on the established route.
+  for(let j=0;j<=20;j++){let t=j/20,xx=(a[0]+(b[0]-a[0])*t)*32,yy=(a[1]+(b[1]-a[1])*t)*32;if(runehavenTerrainPass(s,xx,yy,8)&&!s.props.some(p=>p.fw>0&&p.fd>0&&Math.abs(xx-p.x)<p.fw/2+9&&Math.abs(yy-p.y+p.fd/2)<p.fd/2+9)){x=xx;y=yy;break}}
+  s.props.push({id:'runehaven-resident-'+i,type:'runehavenResident',name:['Market wanderer','Traveling artisan','Hearth resident','Village visitor'][i],variant:i,residentClass:[1,3,2,6][i],x,y,dir:2,fw:0,fd:0,route:[a,b]})
+ }
+}
+function tickRunehavenResidents(s){
+ if(!s?.runehaven)return;
+ for(let p of s.props){if(p.type!=='runehavenResident')continue;if(p.archPlaced||architectActive()){p.walking=false;continue}
+  let [a,b]=p.route,t=(Math.sin(clock*.1+p.variant*2)+1)/2,x=(a[0]+(b[0]-a[0])*t)*32,y=(a[1]+(b[1]-a[1])*t)*32;
+  if(!runehavenTerrainPass(s,x,y,8)||s.props.some(q=>q!==p&&!q.used&&(q.fw>0&&q.fd>0&&Math.abs(x-q.x)<q.fw/2+9&&Math.abs(y-q.y+q.fd/2)<q.fd/2+9||architectPerson(q)&&Math.hypot(x-q.x,y-q.y)<23))){p.walking=false;continue}
+  let dx=x-p.x,dy=y-p.y;p.walking=Math.hypot(dx,dy)>.02;if(p.walking){face(p,dx,dy);p.x=x;p.y=y}
+ }
+}
 
 function rhCraftItem(c,x,y,theme,colors,i){let col=colors[i%colors.length];if(theme==='forge'){poly(c,[[x-4,y-2],[x-3,y-7],[x+3,y-7],[x+4,y-4],[x+1,y-2]],col);rect(c,x,y-2,2,3,'#4a392a')}else if(theme==='leather'||theme==='tailor'){rect(c,x-4,y-6,8,5,col);ellipse(c,x+4,y-3,2,3,tone(col,-19));rect(c,x-3,y-5,5,1,tone(col,24))}else if(theme==='alchemy'){rect(c,x-1,y-8,2,3,'#d0c2a0');ellipse(c,x,y-3,3,4,col);rect(c,x-1,y-5,1,3,'#d6ddba')}else if(theme==='jewel'){poly(c,[[x,y-7],[x+4,y-4],[x+2,y],[x-2,y],[x-4,y-4]],col);rect(c,x-1,y-6,2,2,'#e4e2c8')}else{rect(c,x-4,y-6,8,6,'#d6c49b');rect(c,x-3,y-4,5,1,'#8c8062');rect(c,x-1,y-3,3,1,'#8c8062')}}
