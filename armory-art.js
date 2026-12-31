@@ -231,6 +231,10 @@ const ARMORY_RIG={
  [[20,25,15,21,1,11,18,20,27]],[[20,20,17,12,1,13,9,23,20]],[],[[43,25,49,21,1,44,16,54,27]],[[40,24,44,23,1,38,19,49,30]],[[44,13,40,8,1,36,5,49,15]]
  ]};
 const ARMORY_BLADE_PROFILES={
+ wraithfang:[[-.70,0],[-1,.24],[-.55,.38],[-1,.58],[-.72,.76],[-.1,1],[.60,.78],[.38,.57],[.73,.32],[.62,0]],
+ soulreaper:[[-.65,0],[-1.18,.26],[-.64,.35],[-1.26,.62],[-.82,.90],[-.14,1],[.56,.79],[.14,.62],[.81,.43],[.54,.20],[.65,0]],
+ tombblade:[[-.65,0],[-1.1,.18],[-.83,.32],[-.87,.76],[-.58,.91],[0,1],[.58,.91],[.87,.76],[.83,.32],[1.1,.18],[.65,0]],
+ dirgeblade:[[-.68,0],[-1.25,.16],[-.73,.27],[-1.12,.43],[-.70,.55],[-.85,.80],[-.48,.91],[0,1],[.48,.91],[.85,.80],[.70,.55],[1.12,.43],[.73,.27],[1.25,.16],[.68,0]],
  needle:[[-.55,0],[-.44,.25],[-.38,.82],[0,1],[.38,.82],[.44,.25],[.55,0]],
  straight:[[-.83,0],[-.80,.17],[-.67,.81],[0,1],[.67,.81],[.8,.17],[.83,0]],
  leaf:[[-.52,0],[-.95,.25],[-.9,.53],[-.65,.82],[0,1],[.66,.82],[.90,.53],[.95,.25],[.52,0]],
@@ -250,6 +254,14 @@ const ARMORY_BLADE_PROFILES={
  fork:[[-.7,0],[-1,.33],[-.8,.84],[-.43,1],[0,.72],[.43,1],[.80,.84],[1,.33],[.7,0]]
 };
 const ARMORY_HEAD_PROFILES={
+ cryptcleaver:[[-1.05,-.92],[-.72,-.72],[-.39,-.40],[-.17,-.59],[.17,-.59],[.38,-.4],[.72,-.72],[1.05,-.92],[.95,-.28],[1.12,.24],[.83,.83],[.48,.96],[.36,.48],[.15,.57],[0,.86],[-.15,.57],[-.36,.48],[-.48,.96],[-.83,.83],[-1.12,.24],[-.95,-.28]],
+ jotunbreaker:[[-1.08,-1.09],[-.63,-.76],[-.42,-.91],[-.23,-.42],[-.05,-.78],[.13,-.47],[.36,-.72],[.60,-.59],[1.13,-1.12],[1.06,-.3],[1.24,.19],[1.00,.75],[.58,1.12],[.52,.60],[.25,.43],[0,.90],[-.24,.43],[-.52,.65],[-.54,1.10],[-.96,.74],[-1.21,.22],[-1.03,-.30]],
+ cryptbell:[[-.64,-.95],[.64,-.95],[.58,-.51],[.77,.08],[1,.68],[.65,.95],[-.65,.95],[-1,.68],[-.77,.08],[-.58,-.51]],
+ bastion:[[-1.1,-.8],[-.72,-1.03],[-.45,-.67],[.45,-.67],[.72,-1.03],[1.1,-.8],[.86,-.38],[1.13,-.15],[1.0,.67],[.60,1.0],[-.6,1.0],[-1.0,.67],[-1.13,-.15],[-.86,-.38]],
+ revenant:[[-.8,-.72],[-.37,-.46],[-.75,.42],[-.33,1.0],[0,1.18],[.33,1],[.75,.42],[.37,-.46],[.8,-.72],[.5,-1],[-.5,-1]],
+ wintercrown:[[-.9,-.70],[-1.14,.46],[-.85,.98],[-.50,.56],[-.18,1.23],[.18,.67],[.54,1.15],[.74,.57],[1.14,.84],[.92,-.15],[.60,-.85],[0,-1.02],[-.60,-.85]],
+ reliquary:[[-.65,-.94],[.65,-.94],[.65,-.4],[1.02,-.07],[.75,.48],[.35,.53],[.26,1.08],[-.26,1.08],[-.35,.53],[-.75,.48],[-1.02,-.07],[-.65,-.4]],
+ palesaint:[[-.35,-1],[-.88,-.74],[-1.16,-.27],[-.74,-.13],[-1.1,.30],[-.67,.50],[-.38,.90],[0,1.18],[.38,.90],[.67,.50],[1.1,.30],[.74,-.13],[1.16,-.27],[.88,-.74],[.35,-1]],
  seraph:[[0,-1.22],[.30,-.79],[.76,-.99],[1.18,-1.10],[1.02,-.46],[.83,-.12],[1.04,-.10],[.82,.22],[.52,.43],[.33,.80],[0,1.05],[-.33,.80],[-.52,.43],[-.82,.22],[-1.04,-.10],[-.83,-.12],[-1.02,-.46],[-1.18,-1.10],[-.76,-.99],[-.30,-.79]],
  beard:[[-1,-.43],[-.60,-.78],[.65,-.9],[1,-.52],[.76,.60],[-.12,.92],[-.34,.27],[-.83,.28]],
  wedge:[[-.85,-.47],[-.3,-.84],[.92,-.7],[1,.8],[.24,.63],[-.62,.37]],
@@ -333,6 +345,14 @@ function armoryWeaponRaster(w,h,d,rig,tick=0,icon=false){
   // Raised fuller, narrow edge, tiny riveted inlay. No loose hovering particles.
   if(id==='knight'){line([-.35,start+2],[-.35,length-2],artMix(D,T,.43));if(d.tier>=2){line([-.35,start+3],[-.35,Math.min(length-2,start+7)],artMix(T,G,.48));p(0,start+2,artMix(T,H,.55));}}
   else if(d.tier>=2&&q.profile!=='needle'){p(0,start+2,artMix(T,G,.58));}
+  if(d.frostSet){
+   // Recessed dark fuller, frosted bevel, and a riveted guard. Different blade profiles resist recolor sameness.
+   line([-.32,start+L*.18],[-.17,start+L*.79],outline);
+   line([-.47,start+L*.24],[-.24,start+L*.70],artMix(H,G,.35));
+   for(let j=0;j<(d.rarity===6?3:2);j++){let v=start+L*(.30+j*.17);line([-.48,v],[.34,v+.8],artMix(M,G,.68));}
+   p(-guard*.78,start,artMix(T,H,.48));p(guard*.78,start,artMix(T,H,.48));p(0,start,artMix(T,G,.75));
+   if(d.rarity===6){line([-guard,start],[-guard*.68,start+1.8],T);line([guard,start],[guard*.68,start+1.8],T);}
+  }
   if(d.guildSkin==='thiefDaggers'){
    // Poison coating along an actual cutting edge; falling drops stay close
    // to the blade tip and animate downward in world space.
@@ -367,6 +387,35 @@ function armoryWeaponRaster(w,h,d,rig,tick=0,icon=false){
    if(!hole){line([-hs*.44,headV-vs*.55],[hs*.4,headV-vs*.55],artMix(T,H,.42));p(-.3,headV,artMix(T,D,.36))}
    if(['skull','beast'].includes(q.profile)){p(-hs*.38,headV+.1,D);p(hs*.38,headV+.1,D);p(0,headV+vs*.42,T)}
    if(['lantern','tower'].includes(q.profile)){line([-hs*.35,headV-vs*.5],[-hs*.35,headV+vs*.45],T);p(0,headV,artMix(M,G,.58))}
+  }
+  if(d.frostSet){
+   const bone=artMix(T,H,.48),boneShade=artMix(D,T,.72),ice=artMix(H,G,.65);
+   // Deep bevels and architectural relief instead of a monochrome glow.
+   if(axe){
+    for(let side of [-1,1]){
+     let u=side*hs;
+     line([u*.88,headV-vs*.63],[u*.99,headV+vs*.14],H);
+     line([u*.99,headV+vs*.14],[u*.73,headV+vs*.68],artMix(H,G,.43));
+     line([u*.45,headV-vs*.25],[u*.70,headV+vs*.16],outline);
+     line([u*.70,headV+vs*.16],[u*.54,headV+vs*.45],artMix(T,G,.77));
+     if(d.rarity===6){line([u*.57,headV-vs*.55],[u*.83,headV-vs*.26],boneShade);p(u*.75,headV-vs*.29,ice);}
+    }
+   }
+   if(staff&&q.profile==='wintercrown'){
+    // A captive shard held by jagged, separated prongs.
+    solid([[0,headV-vs*.72],[hs*.35,headV],[0,headV+vs*.73],[-hs*.35,headV]],{stone:true});
+    line([0,headV-vs*.51],[0,headV+vs*.53],ice);
+    for(let side of [-1,1]){line([side*hs*.72,headV-vs*.35],[side*hs*.89,headV+vs*.43],H);p(side*hs*.66,headV+vs*.52,G)}
+   }else{
+    let skull=axe?Math.min(3.1,hs*.38):Math.min(2.5,hs*.54);
+    solid([[-skull*.75,headV-skull],[-skull,headV-skull*.15],[-skull*.50,headV+skull*.38],[-skull*.40,headV+skull*.92],[skull*.40,headV+skull*.92],[skull*.50,headV+skull*.38],[skull,headV-skull*.15],[skull*.75,headV-skull]],{head:true});
+    line([-skull*.63,headV-skull*.65],[skull*.63,headV-skull*.65],bone);
+    p(-skull*.47,headV-skull*.10,outline);p(skull*.47,headV-skull*.10,outline);
+    p(-skull*.47,headV-skull*.10,ice);p(skull*.47,headV-skull*.10,ice);
+    p(0,headV+skull*.35,outline);line([-skull*.40,headV+skull*.76],[skull*.40,headV+skull*.76],bone);
+    if(!axe){for(let side of [-1,1]){line([side*hs*.75,headV-vs*.47],[side*hs*.78,headV+vs*.43],H);p(side*hs*.62,headV+vs*.25,ice)}}
+   }
+   line([-.65,headV-vs-1],[.65,headV-vs-1],T);
   }
   if(d.guildSkin==='eldrMace'){
    // Goldsmith's wing flanges: inset pearl-white feathers, gold ribs and a
@@ -417,7 +466,7 @@ function applyArmoryLayers(data,plain,n,row,weapon,cloak,raw,tick){
  if(weapon){for(let rig of rigs){let r=armoryWeaponRaster(60,46,weapon,rig,tick);overlayRaster(a,r);armoryRestoreHand(a,bodyOriginal,rig)}}
 }
 function drawArmoryIcon(c,d){
- let cv=imageCanvas(44,48),k=cv.getContext('2d'),data=k.createImageData(44,48),id=d.classId,blade=id==='rogue'||id==='knight',staff=id==='sorcerer',r=d.slot==='Weapon skin'?armoryWeaponRaster(44,48,d,blade?[13,35,30,12,1]:staff?[18,30,28,12,1]:[13,35,28,19,1],1,true):capeRaster(44,48,d,22,11,2,1,1,true);
+ let cv=imageCanvas(44,48),k=cv.getContext('2d'),data=k.createImageData(44,48),id=d.classId,blade=id==='rogue'||id==='knight',staff=id==='sorcerer',r=d.slot==='Weapon skin'?armoryWeaponRaster(44,48,d,blade?[13,35,30,12,1]:staff?[18,30,28,12,1]:d.frostSet&&id==='berserker'?[13,39,24,19,1]:[13,35,28,19,1],1,true):capeRaster(44,48,d,22,11,2,1,1,true);
  data.data.set(r.a);k.putImageData(data,0,0);let x0=44,y0=48,x1=-1,y1=-1;for(let y=0;y<48;y++)for(let x=0;x<44;x++)if(r.a[(y*44+x)*4+3]>90){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};c.clearRect(0,0,32,32);c.imageSmoothingEnabled=false;
  if(x1>=x0&&y1>=y0){let w=x1-x0+1,h=y1-y0+1,scale=Math.min(27/w,28/h),ww=Math.round(w*scale),hh=Math.round(h*scale);c.drawImage(cv,x0,y0,w,h,Math.floor((32-ww)/2),Math.floor((30-hh)/2),ww,hh)}
  rect(c,27,27,4,4,RARITIES[d.rarity][1]);rect(c,28,28,2,2,'#f5e9cf')

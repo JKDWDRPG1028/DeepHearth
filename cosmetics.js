@@ -50,6 +50,345 @@ const GUILD_SKINS=[
  {id:'guild:thief:cloak',classId:'rogue',slot:'Cloak skin',name:'Nightfire, Loki’s Mantle',color:'#292027',guildSkin:'thiefCloak',rarity:6,tier:3,variant:4,value:1800}
 ]; // Quest rewards only: rollCosmetic still selects only ordinary class/tier IDs.
 COSMETICS.push(...GUILD_SKINS);
+const FROSTBOUND_SKINS=[
+ {
+  "id": "frost:berserker:epic:weapon",
+  "classId": "berserker",
+  "slot": "Weapon skin",
+  "name": "Cryptcleaver Twins",
+  "color": "#a0a9a4",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:berserker:epic:cloak",
+  "classId": "berserker",
+  "slot": "Cloak skin",
+  "name": "Gravewolf War Mantle",
+  "color": "#a0a9a4",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:berserker:legendary:weapon",
+  "classId": "berserker",
+  "slot": "Weapon skin",
+  "name": "Skullwinter, the Jötun Breakers",
+  "color": "#9cb5bf",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:berserker:legendary:cloak",
+  "classId": "berserker",
+  "slot": "Cloak skin",
+  "name": "The Dead Jarl’s Shroud",
+  "color": "#9cb5bf",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:archer:epic:weapon",
+  "classId": "archer",
+  "slot": "Weapon skin",
+  "name": "Gravetine Longbow",
+  "color": "#829b90",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:archer:epic:cloak",
+  "classId": "archer",
+  "slot": "Cloak skin",
+  "name": "Barrowstalker’s Mantle",
+  "color": "#829b90",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:archer:legendary:weapon",
+  "classId": "archer",
+  "slot": "Weapon skin",
+  "name": "Wyrmspine, Bow of the Hollow Hunt",
+  "color": "#92a6bc",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:archer:legendary:cloak",
+  "classId": "archer",
+  "slot": "Cloak skin",
+  "name": "Winter Wraith’s Pinions",
+  "color": "#92a6bc",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:templar:epic:weapon",
+  "classId": "templar",
+  "slot": "Weapon skin",
+  "name": "Bell of the Fallen",
+  "color": "#aca89e",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:templar:epic:cloak",
+  "classId": "templar",
+  "slot": "Cloak skin",
+  "name": "Sepulchral Aegis",
+  "color": "#aca89e",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:templar:legendary:weapon",
+  "classId": "templar",
+  "slot": "Weapon skin",
+  "name": "Pale Bastion, the Ossuary Hammer",
+  "color": "#a8beca",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:templar:legendary:cloak",
+  "classId": "templar",
+  "slot": "Cloak skin",
+  "name": "The Hollow Order’s Standard",
+  "color": "#a8beca",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:rogue:epic:weapon",
+  "classId": "rogue",
+  "slot": "Weapon skin",
+  "name": "Wraithfang Knives",
+  "color": "#8b8d9a",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:rogue:epic:cloak",
+  "classId": "rogue",
+  "slot": "Cloak skin",
+  "name": "The Silent Crypt",
+  "color": "#8b8d9a",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:rogue:legendary:weapon",
+  "classId": "rogue",
+  "slot": "Weapon skin",
+  "name": "Soulreapers of Niflheim",
+  "color": "#8496ac",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:rogue:legendary:cloak",
+  "classId": "rogue",
+  "slot": "Cloak skin",
+  "name": "Veil of the Unburied",
+  "color": "#8496ac",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:sorcerer:epic:weapon",
+  "classId": "sorcerer",
+  "slot": "Weapon skin",
+  "name": "Staff of the Caged Revenant",
+  "color": "#a4adc1",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:sorcerer:epic:cloak",
+  "classId": "sorcerer",
+  "slot": "Cloak skin",
+  "name": "Rimebound Oracle’s Robe",
+  "color": "#a4adc1",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:sorcerer:legendary:weapon",
+  "classId": "sorcerer",
+  "slot": "Weapon skin",
+  "name": "Crown of the Last Winter",
+  "color": "#9db6d2",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:sorcerer:legendary:cloak",
+  "classId": "sorcerer",
+  "slot": "Cloak skin",
+  "name": "Mantle of the Fractured Moon",
+  "color": "#9db6d2",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:knight:epic:weapon",
+  "classId": "knight",
+  "slot": "Weapon skin",
+  "name": "Tombguard Greatblade",
+  "color": "#a5b0b2",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:knight:epic:cloak",
+  "classId": "knight",
+  "slot": "Cloak skin",
+  "name": "Graveguard’s Grief",
+  "color": "#a5b0b2",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:knight:legendary:weapon",
+  "classId": "knight",
+  "slot": "Weapon skin",
+  "name": "Dirge of the Crownless",
+  "color": "#a2b9c9",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:knight:legendary:cloak",
+  "classId": "knight",
+  "slot": "Cloak skin",
+  "name": "The Kingless Host’s Mantle",
+  "color": "#a2b9c9",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ },
+ {
+  "id": "frost:cleric:epic:weapon",
+  "classId": "cleric",
+  "slot": "Weapon skin",
+  "name": "Mace of the Last Rites",
+  "color": "#b0b8ac",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 0,
+  "value": 550
+ },
+ {
+  "id": "frost:cleric:epic:cloak",
+  "classId": "cleric",
+  "slot": "Cloak skin",
+  "name": "Pall of the Penitent",
+  "color": "#b0b8ac",
+  "frostSet": true,
+  "rarity": 4,
+  "tier": 2,
+  "variant": 4,
+  "value": 550
+ },
+ {
+  "id": "frost:cleric:legendary:weapon",
+  "classId": "cleric",
+  "slot": "Weapon skin",
+  "name": "Ossuary of the Pale Saint",
+  "color": "#b5c2c7",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 0,
+  "value": 1800
+ },
+ {
+  "id": "frost:cleric:legendary:cloak",
+  "classId": "cleric",
+  "slot": "Cloak skin",
+  "name": "Fallen Seraph’s Funeral Wings",
+  "color": "#b5c2c7",
+  "frostSet": true,
+  "rarity": 6,
+  "tier": 3,
+  "variant": 4,
+  "value": 1800
+ }
+];
+COSMETICS.push(...FROSTBOUND_SKINS);
 const SKIN_BY_ID=new Map(COSMETICS.map(d=>[d.id,d]));
 function skinDef(it){return it&&SKIN_BY_ID.get(it.skinId)}
 function isCosmetic(it){return !!skinDef(it)}
@@ -69,7 +408,7 @@ function validateCosmeticSave(s){
 }
 function cosmeticChance(source,tier){let d=COSMETIC_TIERS[tier];return d.boss*(source==='boss'?1:source==='enemy'?.04:source==='pot'?.015:0)*(d.rarity<=3?1.20:1)}
 function rollCosmetic(source,rand=Math.random){
- let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],v=Math.floor(rand()*7);return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
+ let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],special=[4,6].includes(COSMETIC_TIERS[t].rarity),v=Math.floor(rand()*(special?9:7));if(v>=7)return SKIN_BY_ID.get('frost:'+c.id+':'+(COSMETIC_TIERS[t].rarity===4?'epic':'legendary')+':'+(v===7?'weapon':'cloak'));return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
  return null
 }
 let cosmeticAlertUntil=0;
@@ -102,7 +441,9 @@ function unequipSkin(slot,cell=null){let item=player.skins?.[slot];if(!item)retu
 function skinBankTransfer(ids,deposit){if(!bankNear())return 0;let from=deposit?player.cosmeticBag:save.home.skinBank,to=deposit?save.home.skinBank:player.cosmeticBag,limit=deposit?SKIN_BANK_SIZE:COSMETIC_PACK_SIZE,chosen=new Set(ids),n=0;for(let i=from.length-1;i>=0&&to.length<limit;i--){let it=from[i];if(!isCosmetic(it)||!chosen.has(it.id))continue;from.splice(i,1);delete it.cell;to.push(it);n++}normalizeCosmeticBag();if(n)persist();return n}
 function skinBankPanel(){sharedBankPanel("skin")}
 function colorRGB(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
-function weaponPixel(classId,pose,x,y,r,g,b){let boxes=WEAPON_MASKS[classId]?.[pose]||[];if(!boxes.some(([x1,y1,x2,y2])=>x>=x1&&x<=x2&&y>=y1&&y<=y2))return false;
+function weaponPixel(classId,pose,x,y,r,g,b){// The old generic WEAPON_MASKS was retired when the class-specific weapon
+ // rigs were introduced. Reuse those live masks for hood/weapon overlap.
+ let boxes=classId==='archer'?(ARCHER_ERASE[pose]||[]).map(([y1,y2,x1,x2])=>[x1,y1,x2,y2]):(ARMORY_RIG[classId]?.[pose]||[]).map(r=>r.slice(5,9));if(!boxes.some(([x1,y1,x2,y2])=>x>=x1&&x<=x2&&y>=y1&&y<=y2))return false;
  // Avoid changing hands/flesh and the black outline. Bows and staff shafts
  // retain wooden highlights, while other weapons select cool metals and gems.
  let max=Math.max(r,g,b),min=Math.min(r,g,b),l=(r+g+b)/3;if(l<43)return false;

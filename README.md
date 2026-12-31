@@ -1438,3 +1438,10 @@ the existing single-player format.
 
 ### v1.47.3 — Architecture hotfix
 The old full-width architect dock is explicitly hidden, and its markup is migrated to the compact toolbelt if encountered. The pause menu reports the actual release. Upload all update files into the existing game directory; open play-v1473.html at the same origin if the previous page is cached. Export a JSON save first. The save key is unchanged. This release uses versioned URLs for the critical stylesheet and scripts; in future releases update both canonical and versioned files (or change the entry point references).
+
+### v1.48 — Frostbound Relics
+* 28 new class-specific, physical cosmetics: for each of seven classes, one Epic weapon and hooded cloak, and one Legendary weapon and hooded cloak. The Berserker's twin raid axes have larger, individually sculpted axe heads. Each remains a purely cosmetic overlay.
+* Existing rarity chances and drop sources are unchanged. Epic and Legendary cosmetic rolls select from nine class options instead of seven; existing cosmetic IDs are preserved. Other classes' skins can still drop and be banked or sold.
+* Ordinary movable furniture (tables, beds, chairs, benches, shelves, cabinets, crates, barrels, decorative stands, and similar pieces) is rendered at 75% of its previous dimensions; the matching placement footprints shrink as well. Existing table ornament slots, positions, architectural elements, paths, gathering nodes, stations, rugs and water are retained.
+* Use the updated index.html or play-v148.html on the same GitHub Pages origin. The previous play-v1473.html entry is also updated. The save key is unchanged. Export a JSON backup before uploading; do not delete existing assets when applying the update-only archive.
+* Fixed a stale weapon-mask reference that could force the equipped hood/weapon artwork into the plain-character fallback in certain Archer attack poses. The live Archer masks and class weapon rigs now drive that overlap check.

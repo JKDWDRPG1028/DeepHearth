@@ -159,6 +159,19 @@ function bowRaster(w,h,d,gx,gy,sign=1,attack=false,tick=0){
  // pieces of each profile, not one reused recolor or generic aura.
  let u=q.top,b=q.bottom,midU=u[Math.min(2,u.length-1)],midB=b[Math.min(2,b.length-1)];
  switch(q.detail){
+ case 'frostAntler': case 'frostWyrm': {
+  let G=colorRGB(s.glow),bone=artMix(T,H,.55),ice=artMix(G,H,.48),large=q.detail==='frostWyrm';
+  for(let [limb,sgn] of [[u,-1],[b,1]]){
+   for(let j=1;j<limb.length-1;j++){
+    let z=limb[j];line(z,[z[0]+2,z[1]+sgn],bone);
+    if(j%2||large)poly([z,[z[0]+(large?6:4),z[1]-sgn*2],[z[0]+2,z[1]+sgn*3]],artMix(M,H,.45));
+    if(j%2===0)point(z,ice);
+   }
+   let z=limb.at(-2);poly([z,[z[0]+2,z[1]-sgn*3],[z[0]+5,z[1]-sgn],[z[0]+2,z[1]+sgn*2]],M);
+   point([z[0]+2,z[1]-sgn],ice);line(z,[z[0]+3,z[1]+sgn],bone);
+  }
+  diamond([1,0],large?3:2,T);point([1,0],ice);break;
+ }
  case 'bindings':for(let y of [-8,-4,4,8])line([-2,y],[1,y],colorRGB('#a08260'));break;
  case 'caps':for(let p of [end1,end2]){point(p,T,1);line(p,[p[0]+2,p[1]],H)}break;
  case 'tines':line([0,-5],[3,-8],H,0);line([-2,-9],[0,-12],T);line([-1,5],[2,8],H);point([-4,-11],H);break;
@@ -244,6 +257,31 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
    // Sewn hems and small fasteners sit in the fabric, not as broad bright lines.
    if(!['fur','feather','phoenix','ash','ragged','lava'].includes(q.kind)&&v>5&&border&&v%3===0)col=artMix(col,stitch,.30);
    if(d.classId!=='archer')col=armoryClothDetail(col,d,q,u,v,fold,noise,D,M,H,T);if(v<3&&q.kind!=='fur')col=artMix(col,T,.38);if(v>=3&&v<=5&&Math.abs(u)>=5&&Math.abs(u)<=8&&['royal','ivory','flame','living','phoenix','banner','silk'].includes(q.kind))col=artMix(col,T,v===3?.72:.35);
+  }
+  if(d.frostSet){
+   // Smoked, weighted cloth with an individually embroidered heraldic device.
+   let av=Math.abs(u),motif=q.motif,bone=artMix(T,H,.42),ice=artMix(T,G,.68),mark=false,glint=false;
+   if(!edge){
+    if(v<5&&av>3){col=artMix(col,T,.45);if(v===2||v===4&&av%3===0)col=artMix(col,H,.45)}
+    if(v>5&&border&&v%3!==0)col=artMix(col,T,.45);
+    if(v>15&&hem)col=artMix(col,D,.30);
+    switch(motif){
+     case 'wolf':mark=(v>=7&&v<=12&&av===Math.max(1,5-Math.floor((v-7)/2)))||(v===13&&av<=2)||(v===8&&av===5);glint=v===10&&av===2;break;
+     case 'crown':mark=(v===11&&av<=5)||(v>=6&&v<=10&&(av===5||u===0||v===8&&av===3))||(v===13&&av<=3);glint=v===10&&av===2;break;
+     case 'arrow':mark=u===0&&v>=6&&v<=18||v>=6&&v<=10&&av===v-6||v>=15&&v<=18&&av===v-15;glint=u===0&&v===9;break;
+     case 'wings':mark=v>=5&&v<=16&&av>=1&&av<=7&&((v+av)%4===0||av===1);glint=v===8&&av===2;break;
+     case 'cross':mark=u===0&&v>=6&&v<=17||v===10&&av<=5||v===7&&av<=2;glint=v===10&&u===0;break;
+     case 'shield':mark=v>=6&&v<=15&&(v===6&&av<=5||av===Math.max(0,5-Math.max(0,v-10)))||v===11&&av<=2;glint=v===9&&u===0;break;
+     case 'fang':mark=v>=7&&v<=15&&av===Math.max(1,5-Math.floor((v-7)/2));glint=v===7&&av===5;break;
+     case 'eye':mark=v>=8&&v<=14&&av===Math.max(0,6-Math.abs(v-11)*2);glint=v===11&&av<=1;break;
+     case 'rune':mark=u===0&&v>=5&&v<=18||v>=7&&v<=11&&u===v-7||v>=11&&v<=15&&u===-(v-11);glint=v===11&&u===0;break;
+     case 'moon':mark=v>=6&&v<=16&&Math.abs(Math.hypot(u+1,v-11)-4.8)<.85&&u<3;glint=v===11&&u===4;break;
+     case 'sword':mark=u===0&&v>=6&&v<=19||v===14&&av<=4||v===18&&av<=1;glint=v===12&&u===0;break;
+     case 'halo':mark=Math.abs(Math.hypot(u,v-10)-4.4)<.67||u===0&&v>=11&&v<=17;glint=v===10&&av<=1;break;
+    }
+    if(mark)col=artMix(col,bone,.68);if(glint)col=artMix(col,ice,.85);
+    if(d.rarity===6&&v>=15&&av>=3&&Math.abs(Math.sin(u*.9+v*.7))<.25&&noise>.48)col=artMix(col,G,.30+.12*Math.sin(tick*1.57));
+   }
   }
   if(d.guildSkin==='eldrCloak'){
    // Multi-layer feather mantle with a central gilded halo and sun embroidery.

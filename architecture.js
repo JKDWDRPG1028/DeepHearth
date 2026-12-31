@@ -44,6 +44,15 @@ function addArchitectFinds(s,packed){
  find(ARCH_SHELVES,.10);find(ARCH_BOOKS,.65);find(ARCH_BOOKS,.12);find(ARCH_ORNAMENTS,.85);find(ARCH_ORNAMENTS,.20);
 }
 const ARCH_MOVABLE=new Set(['table','chair','stool','bench','bed','bedside','shelf','cabinet','chest','statue','anvil','plant','book','lamp','lantern','rug','barrel','stove','forge','fireplace','crate','vase','weaponRack','rack','horn','shield','banner','gardenOre','gardenHerb','gardenBench','workstation','bankChest','archShelf','archStack','archOrnament','archDisplay']);
+// Furniture only: leave the architecture, carpets, water, resource nodes and workstations alone.
+const HEARTH_FURNITURE_SCALE=.75;
+const HEARTH_COMPACT_FURNITURE=new Set(['table','bench','chair','stool','bed','bedside','shelf','cabinet','chest','barrel','crate','gardenBench','archShelf','archStack','archDisplay','counterEmpty']);
+function compactHearthFurniture(p){
+ if(p.archFixed||p.homeNPC||p.ground||p.furnitureScale)return;
+ if(!HEARTH_COMPACT_FURNITURE.has(p.type)&&!(p.type==='archOrnament'&&['table','chair','stool'].includes(p.shape)))return;
+ p.furnitureScale=HEARTH_FURNITURE_SCALE;p.furnitureW=p.fw||0;p.furnitureD=p.fd||0;
+ p.fw=p.furnitureW*p.furnitureScale;p.fd=p.furnitureD*p.furnitureScale;
+}
 function architectKey(p){return p.decor!=null?'f'+p.decor:p.archKind==='stack'?'stack-'+p.collection:p.archKey||(['gardenOre','gardenHerb','gardenBench','workstation','bankChest'].includes(p.type)?p.id:'base:'+p.type+':'+Math.round(p.x*10)+':'+Math.round(p.y*10))}
 function architectMovable(p){return !p.used&&!p.homeNPC&&!p.archFixed&&ARCH_MOVABLE.has(p.type)}
 function architectName(p){return p.name||DECORS[p.decor]?.name||p.type.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}
@@ -52,11 +61,11 @@ function archRect(p,x=p.x,y=p.y,turn=p.archTurn||0){let [w,d]=archDims(p,turn);r
 function archOverlap(a,b,pad=0){return a.l<b.r+pad&&a.r>b.l-pad&&a.t<b.b+pad&&a.b>b.t-pad}
 function archSet(p,x,y,turn){p.x=x;p.y=y;p.archTurn=turn;let w=p.archW??p.fw??0,d=p.archD??p.fd??0;p.archW=w;p.archD=d;if(w&&d){p.fw=turn%2?d:w;p.fd=turn%2?w:d}}
 function archSurface(p){return ['table','archDisplay'].includes(p.type)||p.type==='archOrnament'&&p.shape==='table'}
-function archSlots(p){let w=p.archW||p.fw||64,cols=Math.max(1,Math.min(6,Math.floor(w/15))),out=[];for(let row=0;row<(w>=64?2:1);row++)for(let i=0;i<cols;i++)out.push({dx:(i-(cols-1)/2)*14,dy:row*8-5});return out}
+function archSlots(p){let sf=p.furnitureScale||1,w=p.furnitureW||p.archW||p.fw||64,cols=Math.max(1,Math.min(6,Math.floor(w/15))),out=[];for(let row=0;row<(w>=64?2:1);row++)for(let i=0;i<cols;i++)out.push({dx:(i-(cols-1)/2)*14*sf,dy:(row*8-5)*sf});return out}
 function archRotateXY(x,y,t){return t===1?[-y,x]:t===2?[-x,-y]:t===3?[y,-x]:[x,y]}
 function archResolveSurfaces(s){
  let map=new Map(s.props.filter(archSurface).map(p=>[architectKey(p),p]));
- for(let p of s.props.filter(p=>p.archSurface)){let a=map.get(p.archSurface.key),slot=a&&archSlots(a)[p.archSurface.slot];if(!a||!slot){delete p.archSurface;delete p.archDrawY;delete p.archSortY;continue}let [dx,dy]=archRotateXY(slot.dx,slot.dy,a.archTurn||0);p.x=a.x+dx;p.y=a.y-(a.fd||20)/2+dy;p.archDrawY=p.y-14;p.archSortY=a.y+.1+p.archSurface.slot*.01}
+ for(let p of s.props.filter(p=>p.archSurface)){let a=map.get(p.archSurface.key),slot=a&&archSlots(a)[p.archSurface.slot];if(!a||!slot){delete p.archSurface;delete p.archDrawY;delete p.archSortY;continue}let [dx,dy]=archRotateXY(slot.dx,slot.dy,a.archTurn||0);p.x=a.x+dx;p.y=a.y-(a.fd||20)/2+dy;p.archDrawY=p.y-14*(a.furnitureScale||1);p.archSortY=a.y+.1+p.archSurface.slot*.01}
 }
 function archIsSmall(d){return d.archKind==='ornament'&&!['table','chair','stool'].includes(d.shape)}
 function archDecorProp(d,x,y){let small=archIsSmall(d),dims=d.archKind==='shelf'?[48,18]:d.archKind==='volume'?[12,8]:d.shape==='table'?[62,29]:d.shape==='chair'?[21,15]:d.shape==='stool'?[16,12]:[0,0];return {id:'f'+d.id,decor:d.id,name:d.name,type:d.type,archKind:d.archKind,collection:d.collection,shape:d.shape,variant:d.variant,x,y,fw:dims[0],fd:dims[1],archSmall:small,homeDecor:true}}
@@ -75,6 +84,7 @@ function buildArchitectHearth(s){
  }
  for(let t=13;t<16;t++)for(let v=0;v<8;v++){let d=ARCH_ORNAMENTS[t*8+v];if(owned.has(d.id))props.push(archDecorProp(d,(15.8+v*5.1)*32,(95.5+(t-13)*1.8)*32))}
  // Stable keys use original coordinates; moving a functional node never changes its resource ID.
+ for(let p of props)compactHearthFurniture(p);
  for(let p of props)if(architectMovable(p)||archSurface(p)){p.archKey=architectKey(p);p.archW=p.fw||0;p.archD=p.fd||0;if(['horn','book'].includes(p.type)&&p.fw<22)p.archSmall=true}
  // Only valid non-overlapping overrides are loaded. Invalid/obsolete placements leave the item safely at its default.
  s.archPlacementRecoveries=[];let moving=props.filter(p=>architectMovable(p)&&placements[p.archKey]),base=new Map(moving.map(p=>[p,{x:p.x,y:p.y,turn:0,surface:p.archSurface}]));
@@ -174,6 +184,16 @@ function archOrnamentArt(c,p){
  c.restore()
 }
 function drawArchitectObject(c,p){
+ const sf=p.furnitureScale;
+ if(!sf)return drawArchitectObjectRaw(c,p);
+ // Positions and colliders are already compact; draw the original asset under a single scale
+ // transform at its foot, keeping its pixels, rotation, height and placement aligned.
+ c.save();c.translate(p.x,p.y);c.scale(sf,sf);c.translate(-p.x,-p.y);
+ let q={...p,fw:(p.fw||0)/sf,fd:(p.fd||0)/sf,archW:(p.archW||0)/sf,archD:(p.archD||0)/sf};
+ if(p.archDrawY!=null)q.archDrawY=p.y+(p.archDrawY-p.y)/sf;
+ try{drawArchitectObjectRaw(c,q)}finally{c.restore()}
+}
+function drawArchitectObjectRaw(c,p){
  if(p.archKind==='shelf')return archShelfArt(c,p);if(p.archKind==='stack')return archStackArt(c,p);if(p.archKind==='ornament')return archOrnamentArt(c,p);if(p.archKind==='display')return archWood(c,p.x,p.y,p.fw,p.fd,14,1);
  let t=p.archTurn||0;
  if(p.type==='rug'&&t){c.save();let x=p.x,y=p.y;c.translate(x,y);c.rotate(t*Math.PI/2);c.translate(-x,-y);vhFixture(c,p,clock);c.restore();return}
