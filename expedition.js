@@ -163,7 +163,7 @@ function toggleScout(){
  if(!resting||!expeditionMain()||paused||inCombatSafe()||!pet||!petDefinition().fly){notify('Rest with a flying companion to scout');return}
  scouting={left:SCOUT_DURATION,scene,scan:0,observed:[],gazes:new Map()};for(let e of scene.enemies)if(scoutConeCandidate(e))scoutGaze(e);resetPetVisual();pet.x=player.x;pet.y=player.y;pet.moving=false;keys={};clearWalkPad();attackHeld=false;if(checkScoutDetection())return;scanScout();notify('',0);syncRestUI();
 }
-function expeditionAction(){if(scouting)return false;if(resting)endRest();return true}
+function expeditionAction(){if(scouting||reactionStun>0)return false;if(resting)endRest();return true}
 function scoutingView(){return scouting&&pet?pet:player}
 function scanScout(){
  if(!scouting||!pet||scouting.scene!==scene)return;

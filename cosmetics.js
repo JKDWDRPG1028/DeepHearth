@@ -388,7 +388,7 @@ const FROSTBOUND_SKINS=[
   "value": 1800
  }
 ];
-COSMETICS.push(...FROSTBOUND_SKINS);
+COSMETICS.push(...FROSTBOUND_SKINS,...makeElementalSkins());
 const SKIN_BY_ID=new Map(COSMETICS.map(d=>[d.id,d]));
 function skinDef(it){return it&&SKIN_BY_ID.get(it.skinId)}
 function isCosmetic(it){return !!skinDef(it)}
@@ -408,7 +408,7 @@ function validateCosmeticSave(s){
 }
 function cosmeticChance(source,tier){let d=COSMETIC_TIERS[tier];return d.boss*(source==='boss'?1:source==='enemy'?.04:source==='pot'?.015:0)*(d.rarity<=3?1.20:1)}
 function rollCosmetic(source,rand=Math.random){
- let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],special=[4,6].includes(COSMETIC_TIERS[t].rarity),v=Math.floor(rand()*(special?9:7));if(v>=7)return SKIN_BY_ID.get('frost:'+c.id+':'+(COSMETIC_TIERS[t].rarity===4?'epic':'legendary')+':'+(v===7?'weapon':'cloak'));return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
+ let r=rand();for(let t=COSMETIC_TIERS.length-1;t>=0;t--){let chance=cosmeticChance(source,t);if(r<chance){let active=CLASSES.find(c=>c.id===player?.classId),others=CLASSES.filter(c=>c!==active),c=active&&rand()<.65?active:others[Math.floor(rand()*others.length)],rarity=COSMETIC_TIERS[t].rarity,special=[4,6].includes(rarity),v=Math.floor(rand()*(special?11:7));if(v>=9)return SKIN_BY_ID.get('elemental:'+c.id+':'+((rarity===4?0:2)+v-9));if(v>=7)return SKIN_BY_ID.get('frost:'+c.id+':'+(rarity===4?'epic':'legendary')+':'+(v===7?'weapon':'cloak'));return SKIN_BY_ID.get(c.id+':'+t+':'+v)}r-=chance}
  return null
 }
 let cosmeticAlertUntil=0;
@@ -450,7 +450,7 @@ function weaponPixel(classId,pose,x,y,r,g,b){// The old generic WEAPON_MASKS was
  if(classId==='archer'||classId==='sorcerer')return !(r>g*1.23&&g>b*1.35&&l>122);
  return max-min<76||b>r*1.1||g>r*1.1||r>160&&g>145&&b>100
 }
-function drawCosmeticIcon(c,it){let d=skinDef(it);if(!d)return;try{if(d.classId==='archer')drawArcherIcon(c,d);else drawArmoryIcon(c,d)}catch(error){console.warn('Deephearth cosmetic icon fallback:',error);c.clearRect(0,0,32,32);let col=RARITIES[d.rarity]?.[1]||'#d0bba1';if(d.slot==='Cloak skin'){poly(c,[[9,4],[23,4],[27,27],[16,30],[5,27]],col);rect(c,10,5,12,3,'#d5bd99')}else{poly(c,[[6,25],[19,8],[28,3],[26,12],[12,27]],col);rect(c,7,21,11,3,'#d5bd99')}rect(c,26,26,4,4,col)}}
+function drawCosmeticIcon(c,it){let d=skinDef(it);if(!d)return;try{drawFineCosmeticIcon(c,d)}catch(error){console.warn('Deephearth cosmetic icon fallback:',error);c.canvas.width=32;c.canvas.height=32;c=c.canvas.getContext('2d');c.clearRect(0,0,32,32);let col=RARITIES[d.rarity]?.[1]||'#d0bba1';if(d.slot==='Cloak skin'){poly(c,[[9,4],[23,4],[27,27],[16,30],[5,27]],col);rect(c,10,5,12,3,'#d5bd99')}else{poly(c,[[6,25],[19,8],[28,3],[26,12],[12,27]],col);rect(c,7,21,11,3,'#d5bd99')}rect(c,26,26,4,4,col)}}
 function renderSkinDetail(el,it,vendor){
  let inBag=player.cosmeticBag.some(q=>q.id===it.id),ok=it.classId===cl.id;
  el.innerHTML='<div class="inv-inspect"><canvas id="inspectIcon" width="32" height="32"></canvas><div><strong style="color:'+RARITIES[it.rarity][1]+'">'+esc(it.name)+'</strong><small>'+RARITIES[it.rarity][0]+' · '+it.slot+(inBag?'':' · Equipped')+'</small></div></div><div class="inv-stats '+(ok?'':'negative')+'">'+skinClassName(it)+' only · No combat attributes</div><small>'+esc(fullArmoryTitle(skinDef(it)))+' · '+(skinArt(skinDef(it)).hood?'Fitted hood · ':'')+'</small><small>'+(inBag?'Physical appearance item. Transfer through the shared Hearth bank or sell to a trader.':'Your underlying equipment and attributes are unchanged.')+'</small><div class="inv-buttons">'+(vendor?(inBag?'<button id="skinSell" class="primary">Sell for '+coin(it.value)+'</button>':'Remove before trading.'):inBag?'<button id="skinEquip" class="primary" '+(!ok?'disabled':'')+'>Equip appearance</button><button id="skinDiscard" class="warning">Discard</button>':'<button id="skinRemove" '+(player.cosmeticBag.length>=COSMETIC_PACK_SIZE?'disabled':'')+'>Remove appearance</button>')+'</div><div id="invConfirm"></div>';

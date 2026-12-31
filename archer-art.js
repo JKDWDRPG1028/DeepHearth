@@ -233,7 +233,7 @@ function capeRaster(w,h,d,cx,cy,bank=2,tick=0,scale=1,icon=false){
   // curve under their own weight. Texture adds small, coherent clusters.
   let clothU=uu/(.72+vv*.025)+Math.sin(vv*.24+u*.11)*.6,fold=Math.cos(clothU*1.15+.35*Math.sin(vv*.19)),fold2=Math.sin(clothU*.57-vv*.085),shade=artClamp(.54+fold*.22+fold2*.12-vv*.009+(u<0?.09:-.08)+(noise-.5)*.15);
   let col=artMix(D,M,artClamp(shade+.13)),high=fold>.40&&shade>.43;if(high)col=artMix(col,H,.27+Math.max(0,fold-.4)*.32);
-  let trim=artMix(T,col,.35),stitch=artMix(T,H,.18),crest=Math.abs(u)+Math.abs(v-8),hem=!valid(x,y+1)||!valid(x,y+2),border=!valid(x-2,y)||!valid(x+2,y);
+  let trim=artMix(T,col,.35),stitch=artMix(T,H,.18),crest=Math.abs(u)+Math.abs(v-8),hem=!valid(x,y+scale)||!valid(x,y+2*scale),border=!valid(x-2*scale,y)||!valid(x+2*scale,y);
   if(edge){col=artMix(D,[21,20,22],.5);if(!valid(x-1,y)&&v<18&&noise>.48)col=artMix(D,M,.53)}
   else {
    switch(q.kind){
