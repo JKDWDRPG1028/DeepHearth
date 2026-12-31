@@ -399,3 +399,9 @@ html, body, #game, #game * {
 
 /* Never show the deprecated full-width architecture panel. */
 #architectDock{display:none!important}
+
+/* Compact inspection, with a readable 2/4/6 progression. */
+.heirloom-detail{display:flex;flex-direction:column;gap:.28rem;padding:.55rem .62rem;margin:.4rem 0;border:1px solid #46534b;border-radius:7px;background:#192224}
+.heirloom-detail b{font-size:.92rem}.heirloom-detail small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.heirloom-parts{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.heirloom-parts span{font-size:.72rem;color:#9d9a93;border:1px solid #454744;padding:2px 5px;border-radius:4px}
+.heirloom-parts .heirloom-worn{color:#cde1a9;border-color:#819663;background:#324033}

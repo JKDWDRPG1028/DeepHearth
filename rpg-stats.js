@@ -71,7 +71,7 @@ function statFor(c,p){
  s.speed=Math.min(c.speed*1.48,flat('speed',c.speed));s.dodge=Math.min(112,flat('dodge',meleeTraining(c)?.dash||54));
  for(let k of ['find','goldFind','fishFortune','petPower','petSpeed','cooldown','attack','resist','armorPen','lifeSteal','power1','power2','power3','skillcd1','skillcd2','skillcd3',...RES_KEYS])s[k]=pct(k);
  for(let [k,cap] of Object.entries({find:175,goldFind:300,fishFortune:100,petPower:250,petSpeed:100,cooldown:150,attack:150,resist:42,armorPen:75,lifeSteal:20,power3:75,...Object.fromEntries(RES_KEYS.map(k=>[k,60]))}))s[k]=Math.min(cap,s[k]);
- for(let i=0;i<REGIONS.length;i++){let count=setCount(p,i);if(count>=2)s.resist=Math.min(42,s.resist+2);if(count>=3){s.physicalDamage*=1.03;s.magicDamage*=1.03;s.damage*=1.03}}return s
+ for(let i=0;i<REGIONS.length;i++){let count=setCount(p,i);if(count>=2)s.resist=Math.min(42,s.resist+2);if(count>=3){s.physicalDamage*=1.03;s.magicDamage*=1.03;s.damage*=1.03}}return heirloomStatBonuses(s,p)
 }
 function resourceKey(){return usesMana()?'mana':'energy'}
 function resourceMax(st,k=resourceKey()){return k==='mana'?st.mana:st.maxEnergy}
@@ -105,7 +105,7 @@ function rollItemAffixes(stats,c,slot,f,r){
 }
 function itemStatScore(it,c=cl){let weights={hp:.18,damage:2,attackPower:1.05,spellPower:c.id==='sorcerer'?1.65:1.1,healPower:c.id==='cleric'?1.5:.65,armor:1.2,strength:1.45,agility:1.5,stamina:1.15,intellect:1.3,spirit:1.05,crit:1.5,spellCrit:1.5,hit:1.05,spellHit:1.05,weaponSkill:.7,defense:.7,regen:4,energy:2.5,manaRegen:3,mana5:1.3,maxEnergy:.4,mana:.35,speed:.3,dodge:.35,find:.5,goldFind:.28,fishFortune:.28,blockValue:1.1,blockChance:1.4,lifeSteal:2.1,armorPen:1.1,petPower:.5,petSpeed:.25};let valid=new Set(eligibleStats(c));return Object.entries(effectiveItemStats(it)).reduce((n,[k,v])=>n+((valid.has(k)||c.id==='sorcerer'&&k==='crit')?v*(weights[k]??1)*(FAVORED[c.id].includes(k)?1.12:1):0),0)}
 function upgradeText(key,val){return '+'+val.toFixed(1)+(PERCENT_STATS.has(key)?' pp':'%')+' '+(key==='crit'&&cl&&cl.id==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[key]||key)}
-function itemStatText(it){if(isCosmetic(it))return skinClassName(it)+' only · Appearance only; no attributes';return Object.entries(it.stats||{}).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'+'+(Math.round(v*100)/100)+(PERCENT_STATS.has(k)?'%':'')+' '+(k==='crit'&&it.classId==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[k]||k)).join(' · ')+(it.rune?' · Rune: '+runeDescription(it):'')+socketSummary(it)}
+function itemStatText(it,includeHeirloom=true){if(isCosmetic(it))return skinClassName(it)+' only · Appearance only; no attributes';return Object.entries(it.stats||{}).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>'+'+(Math.round(v*100)/100)+(PERCENT_STATS.has(k)?'%':'')+' '+(k==='crit'&&it.classId==='sorcerer'?STAT_NAMES.spellCrit:STAT_NAMES[k]||k)).join(' · ')+(it.rune?' · Rune: '+runeDescription(it):'')+socketSummary(it)+(includeHeirloom&&heirloomGear(it)?' · '+heirloomItemText(it):'')}
 function selectTalentOptions(pending){
  if(pending.options)return pending.options;
  const eligible=eligibleStats(cl),fav=FAVORED[cl.id].filter(k=>eligible.includes(k)),abilities=['power1','power2','power3','skillcd1','skillcd2','skillcd3'],utility=['power3','skillcd3','find','goldFind','fishFortune','petPower','petSpeed','speed','dodge','regen','maxEnergy','energy',...RES_KEYS,'resist'];
@@ -134,7 +134,7 @@ function characterStatsPanel(){
  let t=meleeTraining();if(t)html+='<section class="stat-group"><h3>'+t.label+'</h3><div class="stat-row"><span><strong>Melee training</strong><small>Direct melee damage −'+Math.round(t.melee*100)+'%, projectile damage −'+Math.round(t.projectile*100)+'%. Ground hazards, traps and ailments are unchanged.</small></span></div><div class="stat-row"><span><strong>Close-quarters mastery</strong><small>Basic boss strikes deal '+Math.round(t.bossDamage*100)+'% more damage. '+(cl.id==='cleric'?'Each successful basic mace hit restores 10% of actual damage dealt (before healing cap at full health).':'Primary basic hits restore a small amount of health.')+' After 8 seconds safely out of combat, recover at least 0.45% health per second. Dash costs '+t.dashCost+' energy and has a brief 0.315-second total evasion window.</small></span></div></section>';
  if(guildJoined("eldr"))html+='<section class="stat-group"><h3>Radiant Covenant</h3><div class="stat-row"><span><strong>Rejuvenation</strong><small>'+esc(ELDR_PASSIVE_DESC)+'</small></span></div></section>';
  for(let [label,keys] of groups){html+='<section class="stat-group"><h3>'+label+'</h3>'+keys.map(k=>'<div class="stat-row"><span><strong>'+esc(labels[k]||STAT_NAMES[k])+'</strong><small>'+esc(desc[k]||STAT_DESC[k]||'')+'</small></span><b>'+Number(st[k]||0).toFixed(['hp','maxEnergy','mana'].includes(k)?0:1)+(PERCENT_STATS.has(k)?'%':'')+'</b></div>').join('')+'</section>'}
- if(guildJoined('hunter'))html+='<section class="stat-group"><h3>Guild passive</h3><div class="stat-row"><span><strong>Twin Shot</strong><small>Basic bow shots can fire a second full-damage arrow. Always active.</small></span><b>15%</b></div></section>';html+='<section class="stat-group"><h3>Companion · '+esc(petDefinition().name)+'</h3><div class="stat-row"><span><strong>'+esc(petDefinition().ability)+'</strong><small>'+esc(petDefinition().desc)+'</small></span></div><button id="statsPets">Companion collection</button></section>';html+=trialPassiveHtml()+fishingSkillHtml();if(player.talents.length)html+='<section class="stat-group"><h3>Level & Ascension talents</h3>'+player.talents.map(t=>'<div class="stat-row"><span><strong>'+esc(t.name||STAT_NAMES[t.key]||t.key)+'</strong><small>'+esc(upgradeText(t.key,t.amount))+'</small></span></div>').join('')+'</section>';openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel();$('statsCodex').onclick=trialCodex;$('statsPets').onclick=companionPanel
+ if(guildJoined('hunter'))html+='<section class="stat-group"><h3>Guild passive</h3><div class="stat-row"><span><strong>Twin Shot</strong><small>Basic bow shots can fire a second full-damage arrow. Always active.</small></span><b>15%</b></div></section>';html+='<section class="stat-group"><h3>Companion · '+esc(petDefinition().name)+'</h3><div class="stat-row"><span><strong>'+esc(petDefinition().ability)+'</strong><small>'+esc(petDefinition().desc)+'</small></span></div><button id="statsPets">Companion collection</button></section>';html+=heirloomStatsHtml()+trialPassiveHtml()+fishingSkillHtml();if(player.talents.length)html+='<section class="stat-group"><h3>Level & Ascension talents</h3>'+player.talents.map(t=>'<div class="stat-row"><span><strong>'+esc(t.name||STAT_NAMES[t.key]||t.key)+'</strong><small>'+esc(upgradeText(t.key,t.amount))+'</small></span></div>').join('')+'</section>';openPanel('stats',html);closeButton();$('statsBack').onclick=()=>gearPanel();$('statsCodex').onclick=trialCodex;$('statsPets').onclick=companionPanel
 }
 
 // Incoming and outgoing combat resolution. Avoidance applies only to direct
@@ -151,10 +151,10 @@ function heroHit(e,num,school='physical',color='#ddd0b1',forcedCrit=null){
  let chance=school==='physical'?s.hit+(s.weaponSkill-(lv*5+d.tier*2))*.42:s.spellHit+(player.level-lv)*1.4-d.tier;
  chance=clamp(chance,58,99);if(Math.random()*100>=chance){addFloat(e.x,e.y-27,'Miss','#cfc3ab');return 0}
  let critical=forcedCrit===null?Math.random()*100<(school==='physical'?s.crit:s.spellCrit):forcedCrit;
- let n=outgoingMitigation(e,num*(critical?1.75:1)*(buff.guildRally>0?1.30:1)*(buff.trialFury>0?1.25:1),school,s.armorPen),dealt=Math.min(e.hp,n);
+ let wounded=e.hp<e.max*.5,origin=scene,n=outgoingMitigation(e,num*heirloomOutgoing(e,s)*(critical?1.75:1)*(buff.guildRally>0?1.30:1)*(buff.trialFury>0?1.25:1),school,s.armorPen),dealt=Math.min(e.hp,n);
  damageEnemy(e,n,color,critical);
  if(e.livingFoe&&e.dead)return dealt;
- let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0);if(steal>0&&dealt>0)healHero(dealt*steal);trialProc(e,dealt);return dealt
+ let steal=Math.min(20,s.lifeSteal)/100+(buff.fury>0?.045:0)+(buff.guildRally>0?.12:0)+heirloomLifeSteal(wounded);if(steal>0&&dealt>0)healHero(dealt*steal);trialProc(e,dealt);if(scene===origin)heirloomHit(e,dealt,critical);return dealt
 }
 let survivalBarrier=0,survivalPotency=1;
 function survivalScale(){return Math.min(1.75,1+stat().power3/100)}
@@ -177,12 +177,12 @@ function survivalAbility(){if(architectActive()||rowBoatActive())return;if(!expe
 function tickSurvival(dt,st){if(!survivalActive()){survivalBarrier=0;return}if(cl.id==='cleric')player.hp=Math.min(st.hp,player.hp+(st.hp*.03+st.healPower*.15)*survivalPotency*dt)}
 function drawSurvivalAura(c){if(!survivalActive())return;let color=({berserker:'#ef925e',archer:'#92d6a6',templar:'#f4d889',rogue:'#c5a1e7',sorcerer:'#91dfff',knight:'#dec7a6',cleric:'#c9efa0'})[cl.id];c.save();c.globalAlpha=.70+.15*Math.sin(clock*8);c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(player.x,player.y-3,15,7,0,0,Math.PI*2);c.stroke();if(cl.id==='sorcerer'&&survivalBarrier>0){c.globalAlpha=.38;c.beginPath();c.ellipse(player.x,player.y-15,18,21,0,0,Math.PI*2);c.stroke()}c.restore()}
 function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,blockable=true){
- if(invul>0||!combatLocation()||!player)return 0;let st=stat(),direct=kind!=='area',physical=school==='physical',mixed=kind==='melee'&&ENEMY_ELEMENTS.includes(school),differ=st.defense-enemyLevel*5,v=n,block=false;
+ if(!combatLocation()||!player)return 0;if(invul>0){if(dodgeTime>0&&n>0)heirloomAvoid();return 0}let st=stat(),direct=kind!=='area',physical=school==='physical',mixed=kind==='melee'&&ENEMY_ELEMENTS.includes(school),differ=st.defense-enemyLevel*5,v=n,block=false;
  if(direct){
   let miss=clamp(3+differ*.16,1,12);
   if(Math.random()*100<miss){addFloat(player.x,player.y-32,'Miss','#b8ccca');return 0}
   if(physical||mixed){let roll=Math.random()*100,evade=Math.min(65,st.dodgeChance+survivalEvasion()),parry=kind==='melee'?Math.min(30,st.parry):0;
-   if(roll<evade){addFloat(player.x,player.y-32,'Evade','#aaddb8');return 0}
+   if(roll<evade){addFloat(player.x,player.y-32,'Evade','#aaddb8');heirloomAvoid();return 0}
    if(roll<evade+parry){addFloat(player.x,player.y-32,'Parry','#e0ceaa');return 0}
    block=shieldEquipped()&&Math.random()*100<Math.min(85,st.blockChance+survivalBlock())
   }
@@ -197,7 +197,7 @@ function receiveDamage(n,school='physical',kind='melee',enemyLevel=player.floor,
  let reduction=1-(buff.shield>0?.52:0);reduction*=1-survivalReduce();reduction*=buff.trialGuard>0?.70:1;v*=Math.max(.23,reduction);
  if(block){let reduced=Math.min(v*.72,st.blockValue);v-=reduced;blockSparks();addFloat(player.x,player.y-44,'Block '+Math.round(reduced),'#eacb83')}
  if(survivalActive()&&survivalBarrier>0){let a=Math.min(survivalBarrier,v);survivalBarrier-=a;v-=a;addFloat(player.x,player.y-44,'Ward '+Math.round(a),'#91dfff');if(v<=.001){lastHit=clock;return 0}}
- v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);if(blockable&&blocking()&&['melee','projectile','area'].includes(kind)){let prevented=v*.60;v*=.40;blockSparks();addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else applyAilment(school,v);return v
+ v=trialAbsorb(v);if(v<=.001){lastHit=clock;return 0}v=petMeleeGuard(v,kind);v=Math.max(1,v);let held=blockable&&blocking()&&['melee','projectile','area'].includes(kind);if(held){let prevented=v*.60;v*=.40;blockSparks();addFloat(player.x,player.y-46,'Guard '+Math.round(prevented),'#f2d799')}v=heirloomIncoming(v,kind,held);let beforeHp=player.hp;if(heirloomCheatDeath(v))return Math.max(0,beforeHp-1);player.hp-=v;lastHit=clock;hurtFlash=.25;impact(2.5);addFloat(player.x,player.y-35,'−'+Math.round(v),'#f08076');burst(player.x,player.y-14,'#a84b45',4);if(cast){cast=null;notify('Hearthstone interrupted')}if(player.hp<=0)death();else{applyAilment(school,v);if(held)heirloomGuarded()}return v
 }
 function isBeacon(l){return l.type==='chaosOrb'&&validChaosLoot(l)||!!l.item&&(l.type==='cosmetic'||l.type==='gear'&&l.item.rarity>=4)}
 function drawLootBeacon(c,l){

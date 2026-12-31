@@ -1,7 +1,7 @@
 "use strict";
 const STEALTH_MOVE_FACTOR=.70,STEALTH_VISION=304;
 let stealthRecon=null;
-function rogueReconActive(){return !!player&&cl?.id==='rogue'&&guildJoined('thief')&&guildStealth()&&combatLocation()&&!scene?.living}
+function rogueReconActive(){return !!player&&cl?.id==='rogue'&&(guildJoined('thief')||buff.heirloomStealth>0)&&guildStealth()&&combatLocation()&&!scene?.living}
 function reconState(){
  if(scouting)return scouting;
  if(!rogueReconActive()){stealthRecon=null;return null}

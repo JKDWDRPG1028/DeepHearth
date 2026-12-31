@@ -121,7 +121,7 @@ function sharedEquipmentTransfer(ids,deposit){
  return n
 }
 let vaultTab="gear",vaultPages={pack:0,vault:0},vaultSelection=null,vaultDrag=null,vaultSuppress=0;
-function vaultDescribe(t,it){if(t==="stock"&&it.orb)return {name:chaosOrbTitle(it.orb),color:CHAOS_TIERS[it.orb.tier][1],desc:"Unique Chaos material · one use"};if(t==="stock")return stockInfo(it.key);return {name:it.name,color:RARITIES[it.rarity][1],desc:(CLASSES.find(c=>c.id===it.classId)?.name||it.classId)+" · "+it.slot+(t==="gear"?" · Lv "+it.level+" · "+statsText(it):" · Appearance only")}}
+function vaultDescribe(t,it){if(t==="stock"&&it.orb)return {name:chaosOrbTitle(it.orb),color:CHAOS_TIERS[it.orb.tier][1],desc:"Unique Chaos material · one use"};if(t==="stock")return stockInfo(it.key);return {name:it.name,color:RARITIES[it.rarity][1],desc:(CLASSES.find(c=>c.id===it.classId)?.name||it.classId)+" · "+it.slot+(t==="gear"?" · Lv "+it.level+" · "+itemStatText(it,false):" · Appearance only")}}
 function vaultIcon(c,t,it){
  if(!it)return;if(t==="stock"&&it.orb){c.clearRect(0,0,32,32);drawChaosOrb(c,{x:16,y:24,orb:it.orb});return}if(t!=="stock"){pixelGear(c,it);return}
  let info=stockInfo(it.key);if(info.icon==="gold"){c.clearRect(0,0,32,32);for(let [x,y] of [[10,20],[21,20],[16,11]]){ellipse(c,x,y,8,5,"#75502e");ellipse(c,x,y-2,8,5,"#c79644");ellipse(c,x,y-3,5,3,"#ecc67a");rect(c,x-1,y-4,2,3,"#946535")}return}if(["tonic","food","bait","key"].includes(info.icon)){
@@ -159,7 +159,7 @@ function sharedBankPanel(tab=vaultTab,keep=false){
  function detail(){
   let a=vaultSelection&&vaultGet(t,vaultSelection.side,vaultSelection.key),d=$("vaultDetail");
   if(!a){vaultSelection=null;d.innerHTML='<small class="muted">Select an item to inspect, deposit or withdraw.</small>';return}
-  let info=vaultDescribe(t,a),from=vaultSelection,deposit=from.side==="pack";d.innerHTML='<strong style="color:'+info.color+'">'+esc(info.name)+(t==="stock"?' ×'+a.count:'')+'</strong><small>'+esc(info.desc)+'</small>'+(a.orb?chaosCard(a.orb):'')+(t==="stock"&&!a.orb?'<label>Amount <input id="vaultQty" type="number" min="1" max="'+a.count+'" value="'+a.count+'"></label>':'')+'<div class="columns"><button id="vaultQuick" class="primary" '+(!deposit&&!vaultCanWithdraw(t,a)?'disabled':'')+'>'+(deposit?"Deposit":"Withdraw")+'</button><button id="vaultClear">Clear selection</button></div>';
+  let info=vaultDescribe(t,a),from=vaultSelection,deposit=from.side==="pack";d.innerHTML='<strong style="color:'+info.color+'">'+esc(info.name)+(t==="stock"?' ×'+a.count:'')+'</strong><small>'+esc(info.desc)+'</small>'+(t==='gear'?heirloomPowerHtml(a):'')+(a.orb?chaosCard(a.orb):'')+(t==="stock"&&!a.orb?'<label>Amount <input id="vaultQty" type="number" min="1" max="'+a.count+'" value="'+a.count+'"></label>':'')+'<div class="columns"><button id="vaultQuick" class="primary" '+(!deposit&&!vaultCanWithdraw(t,a)?'disabled':'')+'>'+(deposit?"Deposit":"Withdraw")+'</button><button id="vaultClear">Clear selection</button></div>';
   $("vaultClear").onclick=()=>selection(null);$("vaultQuick").onclick=()=>{if(vaultQuick(t,from,amount())){vaultSelection=null;sharedBankPanel(t,true)}else notify("No space, wrong class, or insufficient stock")}
  }
  document.querySelectorAll(".vault-cell").forEach(b=>{

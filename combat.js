@@ -53,7 +53,7 @@ function resolveAttack(a){
 }
 function resolveShadowStrike(e,dmg){
  let dealt=heroHit(e,dmg,'physical','#c3a2e8');
- if(dealt>0&&!e.dead&&!e.wardStone){interruptEnemy(e);e.charge=null;e.stun=Math.max(e.stun||0,ENEMIES[e.type].tier===3?.35:3);if(ENEMIES[e.type].tier!==3)addFloat(e.x,e.y-39,'Stunned','#c3a2e8')}
+ if(dealt>0&&!e.dead&&!e.wardStone){if(interruptEnemy(e))heirloomInterrupted();e.charge=null;e.stun=Math.max(e.stun||0,ENEMIES[e.type].tier===3?.35:3);if(ENEMIES[e.type].tier!==3)addFloat(e.x,e.y-39,'Stunned','#c3a2e8')}
  return dealt
 }
 function startDash(dx,dy,length,duration,followHit=null,knife=false){if(length<1||shadowHold>0||scouting)return;faceMotion(player,dx,dy);dash={dx,dy,length,remaining:length,duration,left:duration,followHit,knife};dashTrail=[];dodgeTime=duration+.095;invul=Math.max(invul,duration+.045)}
@@ -83,7 +83,7 @@ function hitDashKnife(e,bolt){
  damageEnemy(e,outgoingMitigation(e,bolt.dmg,'physical',stat().armorPen),'#cbdc94');
  if(e.dead)return;
  // Venom is a fixed percentage of the target's maximum HP, not attack power or current HP.
- let damage=e.max*DASH_VENOM_FRACTION,old=dashVenom.get(e);
+ let damage=e.max*DASH_VENOM_FRACTION*heirloomPoisonFactor(),old=dashVenom.get(e);
  dashVenom.set(e,{left:DASH_VENOM_DURATION,tick:old?.tick??1,damage});
  addFloat(e.x,e.y-40,'Poisoned','#a7de72')
 }

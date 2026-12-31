@@ -176,7 +176,7 @@ let trialShield=0,trialDots=[];
 function trialAttackPower(st){return usesMana()?st.magicDamage:st.physicalDamage}
 function trialDamage(e,amount,school,color,st){
  if(!e||e.dead||!combatLocation())return 0;if(e.wardStone){hitWardStone(e,amount,color);return 0}if(wardHit(e))return 0;
- let n=outgoingMitigation(e,amount,school,st.armorPen),dealt=Math.min(e.hp,n);damageEnemy(e,n,color,false);return dealt
+ let wounded=e.hp<e.max*.5,origin=scene,n=outgoingMitigation(e,amount*heirloomOutgoing(e,st),school,st.armorPen),dealt=Math.min(e.hp,n);damageEnemy(e,n,color,false);if(scene===origin){let steal=heirloomLifeSteal(wounded);if(steal>0)healHero(dealt*steal);heirloomHit(e,dealt,false)}return dealt
 }
 function trialTarget(d){return nearestEnemy(['archer','sorcerer','cleric'].includes(cl.id)?165:attackReach()+22)}
 const TRIAL_OFFENSIVE=new Set(['strike','cleave','dot','leech','snare','stun']);
@@ -186,7 +186,7 @@ function applyTrialEffect(d,e,st,potency=1){
   if(!e||e.dead)return false;
   if(kind==='cleave'){let host=scene,targets=scene.enemies.filter(t=>!t.dead&&dist(t,e)<=d.extra&&lineClear(player,t)).sort((a,b)=>dist(a,e)-dist(b,e)).slice(0,4);for(let t of targets){if(scene!==host)break;trialDamage(t,damage,d.school,color,st)}}
   else if(kind==='dot'){let existing=trialDots.find(q=>q.scene===scene&&q.e===e&&q.id===d.id);let q={scene,e,id:d.id,n:damage/d.extra,count:d.extra,left:1,school:d.school,color,pen:st.armorPen};if(existing)Object.assign(existing,q);else trialDots.push(q);e.aggro=true}
-  else {let dealt=trialDamage(e,damage,d.school,color,st);if(kind==='leech')healHero(dealt*d.extra);if(!e.dead&&kind==='snare')e.slow=Math.max(e.slow||0,d.extra);if(!e.dead&&kind==='stun'){interruptEnemy(e);e.stun=Math.max(e.stun||0,ENEMIES[e.type].tier===3?.35:d.extra)}}
+  else {let dealt=trialDamage(e,damage,d.school,color,st);if(kind==='leech')healHero(dealt*d.extra);if(!e.dead&&kind==='snare')e.slow=Math.max(e.slow||0,d.extra);if(!e.dead&&kind==='stun'){if(interruptEnemy(e))heirloomInterrupted();e.stun=Math.max(e.stun||0,ENEMIES[e.type].tier===3?.35:d.extra)}}
   burst(e.x,e.y-8,color,10)
  }else{
   if(kind==='heal')healHero(st.hp*d.power*Math.min(1.35,potency));

@@ -211,7 +211,7 @@ function guildAbility(){if(architectActive()||rowBoatActive())return;if(!expedit
  persist()
 }
 function guildStealth(){return (buff.stealth||0)>0}
-function breakGuildStealth(){if(guildStealth())buff.stealth=0;stealthRecon=null}
+function breakGuildStealth(){if(guildStealth())buff.stealth=0;buff.heirloomStealth=0;stealthRecon=null}
 function pickPocket(){if(!expeditionAction())return;
  if(scene?.living){notify("No loot to pickpocket in this encounter");return false}
  if(!guildJoined("thief")||paused||current!=="dungeon"||!guildStealth()){notify("Enter Stealth to pickpocket");return false}

@@ -56,7 +56,7 @@ function runeDescription(it,id=it?.rune){let b=runeBonus(it,id);return b?b.def.n
 function runeCost(it,id){let b=runeBonus(it,id);if(!b)return null;let grade=Math.min(5,MAT_GEAR_TIER[it.rarity]||0),amount=2+Math.floor(it.rarity/4),scrap=2+Math.floor(it.rarity/2);
  return {items:[["dust",grade,amount],[b.def.mat,grade,1]],scrap,gold:Math.ceil(1100+it.level*95+it.rarity*it.rarity*140)}
 }
-function validRuneItem(it){return validSocketItem(it)&&(it?.rune==null||typeof it.rune==="string"&&!!runeBonus(it))}
+function validRuneItem(it){return validHeirloomItem(it)&&validSocketItem(it)&&(it?.rune==null||typeof it.rune==="string"&&!!runeBonus(it))}
 function validHiddenSave(s){
  let h=s.home.hiddenRealms,count=n=>Number.isSafeInteger(n)&&n>=0,obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
  if(h!=null&&(!obj(h)||![h.shops,h.carvings,h.settlements].every(count)||typeof h.relic!=="boolean"))return false;
