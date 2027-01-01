@@ -1539,3 +1539,8 @@ The four Fire & Frost elemental Archer bows are scaled to 58% of their original 
 - Complete Talent Orb drops: ordinary real enemies 0.25% (including ordinary lake enemies), Worldroot minibosses 8% (was 5%), floor guardians 15% (was 10%). All other sources and Shattered Talent Orb fragment rates remain unchanged. Complete orb and fragment rolls are independent. Summons, protective stones and scripted living-room foes cannot award complete orbs. Lake loot goes directly into shared materials as before. No change to gear, cosmetic or Whisp drop rates.
 - Resting now adds 4% of maximum health, energy and mana per second, smoothly applied independent of frame rate. Existing ordinary regeneration is additional, and the food buff still multiplies the rest bonus by 1.6 (6.4%/s). Existing rest/scouting interruption and resource caps are preserved.
 - The new save key is deephearth-v160 (fallback v159/v158/v157/v156/v155/original). Export JSON first, then upload the update-only ZIP contents over v1.59 in the same GitHub Pages directory. Use play-v160.html on the same origin if the index is cached. Previous version entry points remain untouched.
+
+## v1.61 — Shadowstep
+- Stealth stays beside Interact. Pocket appears on its left only when hidden. No pulsing glow or repeated label writes.
+- Pickpocket success or failure does not reveal the Rogue; actual enemy sight, attacks and dash still do. 15-second duration and energy costs unchanged. Six-second recovery starts on exit, including expiry and scene transitions.
+- New save key deephearth-v161 migrates v160 and older supported saves. Export JSON before uploading. Use play-v161.html if cached.
