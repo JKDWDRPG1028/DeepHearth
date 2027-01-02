@@ -1,3 +1,177 @@
+# Deephearth v1.64.10 — Architectural Detail & Startup Recovery
+
+INSTALL: Extract the ZIP into the ROOT of the existing DeepHearth GitHub repository. Overwrite existing matching files. Do not create a nested directory. Keep the same GitHub Pages URL, browser, and browser profile. Do not reset progress or clear browser website data. Once GitHub Pages deploys, reload the usual URL or open play-v16410.html. The previous v1.64.7–1.64.9 launch aliases now point to this same build. Export a JSON backup as soon as the title is accessible.
+
+The live v1.64.8 deployment was missing wildlands-v1646.js, a required item-registration dependency (HTTP 404). This release includes it explicitly in both packages. The main title now appears before generating the gameplay world. A startup error is displayed with the missing filename and a raw existing-save export button, instead of a blank dialog. Five large optional art atlases are now ordinary PNG assets so JavaScript startup does not have to parse their base64 data. Their original procedural fallback remains available while they load. No save-key, item-ID, or ownership-rule changes have been made.
+
+Combined architectural art phases 3 and 4:
+- 51 roof variants (31 shapes): textured shingles and roof junctions, corners, slopes, gables and valleys; the old placement outlines and angles remain.
+- 10 castle/masonry pieces, 42 paving stone variants including rounded stones, and 12 walkable bridge variants.
+- 115 updated architectural appearances, retaining existing placement rules, rotations, scale settings, collision, stock, and dungeon discovery.
+- Earlier 594 arcane/furnishing appearances and 35 wildlands items remain upgraded. Discovery still drives stock; the new graphics do not grant items.
+- The procedural bookshelf/book-stack system and any remaining decorative styles are future work.
+
+The full recovery ZIP has every active dependency. The update-only ZIP is designed for the verified live v1.64.8 deployment. Both include the five PNG files; do not omit them.
+
+---
+
+# Deephearth v1.64.8 — Arcane & Furnishing Detail Overhaul
+
+**Update from v1.64.7:** Export a JSON backup first. Extract the update-only ZIP into the existing game directory, overwriting matching files. Launch index.html or play-v1648.html on the same site origin. Do not launch older play pages after updating.
+
+- Combined phases 1 and 2 of the visual upgrade: 60 individually illustrated arcane relics, laboratory items, tower furnishings, and royal treasures; 34 older builder's-cellar supply appearances (sacks, barrels, open barrels, crates, weathered swords, skulls, cherry trees); all 372 original discoverable Hearth furnishings; and all 128 collectible ornament appearances. In total, 594 existing appearances are routed through the new detailed artwork.
+- 126 original painted transparent sprite assets across two packed offline-safe atlases. Ordinary furniture and ornaments preserve their existing material variations through texture-preserving color treatments; not every named material has a unique silhouette.
+- The existing 35 detailed wildland and runestone items remain intact. Art changes only; all old item IDs, stock plots, names, dungeon discovery behavior, stock quantities, size sliders, rotations, collision footprints, and saved placements remain unchanged. Existing discoveries gain the updated look without needing to be found again.
+- Roofing, masonry, paving stones, bridges, and the dynamic collectible bookshelf contents / book stacks are intentionally left for the following art phases.
+- Native-canvas test coverage: all 60 mystical designs, 34 legacy builder's-cellar variants, 372 original discoverable furniture IDs and all 128 decorative collectible variants, actual home prop rendering, transparent cutouts, scaling and rotations, bounded tint cache, and the prior save, stock, terraforming and bridge regression suite. A full on-device mobile playtest has not been performed.
+
+---
+
+# Deephearth v1.64.7 — Wildlands Detail Overhaul
+
+**Update from v1.64.6:** Export a JSON backup first. Extract the update-only ZIP into the existing game directory, overwriting matching files. Launch index.html or play-v1647.html on the same site origin. Do not launch older play pages after updating.
+
+- All 35 Wildlands & Runestones items now use original high-detail, transparent pixel-painted sprites, created with the existing Deephearth woodland atlas as the art-direction reference. The same warm woodland lighting, irregular stone surfaces, weathered rune grooves, tiny leaves, flowers, and individual blades are used across the collection.
+- The 35 sprites are packed into a single 1288×920 transparent atlas embedded in the game. The rendering uses the atlas directly at the selected architecture scale to preserve detail when enlarging items. If the atlas has not decoded yet, the earlier art is a temporary fallback; the high-detail version replaces it automatically when available.
+- Art only: the 35 existing item IDs, names, default footprints, dungeon discovery rates, unlimited repeatable collection, stock plots, counts, size settings, rotations, and saved placements are unchanged. Already discovered and placed items automatically receive the new appearance.
+- The water fix and other v1.64.6 gameplay features remain in place. Native-canvas tests decoded and rendered all 35 detailed sprites and validated their transparent cutouts, unique atlas rectangles, size ranges, cache generation, old stock migration, water and bridge behavior, and save compatibility. No full iPhone playtest has been performed.
+
+---
+
+# Deephearth v1.64.6 — Wildlands & Runestones
+
+**Update from v1.64.5:** Export a JSON backup first. Extract this update-only ZIP into the existing game directory, overwriting matching files. Launch index.html or play-v1646.html on the same site origin. Do not launch older play pages after updating.
+
+- 35 original wilderness furnishings: 7 rock formations, 7 shrubs, 7 grasses/reeds, 7 wildflower varieties, and 7 distinct carved runic boulders. Each is independent, decorative, walk-through, rotatable and resizable via the existing 25–250% architecture slider.
+- New IDs append after all existing items. No old quantities, item identities, placements, water cuts, or other game systems are changed.
+- The Builder’s Cellar now has 192 single-type stock bays, with 244 appearance templates in total. Five new labeled rows are connected by the same walkable stone aisles and marked count displays. All old bays retain their positions. New stock begins at zero.
+- Newly generated regular dungeon floors attempt one independent non-runic wildlands cache, a 75% chance of another, and a 38% chance of a runic boulder cache when reachable space allows. Rock bundles contain 1–3 items, shrubs 2–4, grasses/flowers 3–5, and runic boulders 1–2. They do not replace previous supply rolls. Existing generated floors retain their original caches. Every design can be found again without a gameplay collection cap (the existing JavaScript safe-integer and browser storage limits still apply).
+- Grabbing reserves one found piece from its stock plot; confirming placement consumes one, and Cancel restores the reservation. The Repeat action now also works for planted wildland pieces, preserving the last placement size and rotation as with bridge/paving pieces.
+- Automated native-canvas and JavaScript checks covered all 35 new renderers, 220 fresh dungeon floors (460 wildland caches including 78 runic cache occurrences; all 35 types discovered), actual reachable cache positions, a single 1,255-copy stock stack, pickup, size adjustment, stair carrying, placement, repeat, cancellation and reload, plus the existing terraforming and bridge regressions. Full mobile playtesting has not been performed.
+
+---
+
+# Deephearth v1.64.5 — Seamless Water
+
+**Update from v1.64.4:** Export a JSON backup first. Extract this update-only ZIP into the existing game directory, overwriting matching files. Launch index.html or play-v1645.html on the same site origin. Do not use older play pages after upgrading.
+
+- The original Rune-water and every existing or newly carved land-removal circle are rendered as a single continuous surface, using the same world-aligned water atlas, opacity, depth palette and raster resolution. Shoreline shading follows the outside boundary of the union, not the internal edges of the individual cuts. Old bank rocks and reeds no longer remain inside the expanded water.
+- Water geometry, fish navigation, brush sizing, architecture placement, stock counts, bridge collision and save format are unchanged. Existing waterways automatically adopt the new rendering, without recreating them.
+- Dry terrain is cached; subsequent single cuts/undo operations repaint only the affected region. First/last cuts repaint the whole shoreline. The highlight remains a non-destructive preview.
+- Native-canvas tests compare the actual textured original and expanded pond, including unchanged deep-water pixels and full restoration after undo. Full mobile playtesting has not been performed.
+
+---
+
+# Deephearth v1.64.4 — Riverstone & Fine Architecture
+
+**Update from v1.64.3:** Export a JSON backup first. Extract the update-only ZIP into the existing game directory, overwriting matching files. Launch index.html (or play-v1644.html on the same origin). Save key unchanged. Do not open older play pages after the update.
+
+- All 36 modular paving designs now have individually irregular, rounded, textured stone silhouettes. Their original discovery IDs, unplaced quantities and placed positions remain intact; their art and names change automatically. The classic hexagonal paving and the 12 existing bridge designs are preserved.
+- The compact right-side vertical slider appears only when holding a resizable furnishing or editing water. Items resize from 25–250% in 5% steps; bridges from 50–200% with the original 100% size unchanged. Services, NPCs and fixed structures are not resizable. The selected item scale is saved with each placement, restored on Cancel, and remembered by Repeat. Every successfully placed stock item still consumes one discovered copy regardless of size.
+- Tap a point on the game canvas to aim a held item or water brush, then Place or Carve. Paving uses one-world-pixel positioning; default-sized bridges preserve the common 16-pixel lattice. Resized bridge modules have finer two-pixel positioning and use their resized deck for walking collision. Mix tiny stones among larger stones and overlap them decoratively; smaller stones render over larger ones.
+- Water brush diameter is continuously adjustable from 8–192 world pixels in 4-pixel steps, starting at 16; the Size button cycles presets for convenience. The highlight updates before committing and all cuts must overlap existing water. Tiny cuts have proportional shoreline bands and need only a small wet connection; fish may not fit through the narrowest channels. Undo restores the last cut. Existing saved cuts remain compatible; up to 4,096 cuts can be stored.
+- Automated JavaScript/native-canvas tests cover old-save compatibility, source loading, stock discovery/reservation, cancel and repeat, 25% and 250% scale, exact fine aiming, cross-stair carry, resize persistence, scaled bridge footprint, tiny water cuts and undo, 192-pixel brush, existing stock and bridge behavior, and all 209 appearance renderers. Full mobile playtesting has not been performed.
+
+---
+
+# Deephearth v1.64.3 — Waterways & Stonework
+
+**Update from v1.64.2:** Export a JSON backup first, then extract the update-only ZIP into the existing game directory. Overwrite matching files and open index.html or play-v1643.html on the same site origin. Do not open older play pages after updating. Save key unchanged.
+
+## Circular terraforming
+Visit Eirik in the arrival hall and enter architecture mode. Tap **Water**, then tap the visible ground/shoreline to aim a circular brush. **Size** cycles 32, 48, 64 or 96 world-pixel radii. Cyan shows exactly the land that would be removed; red marks an invalid target. **Carve** confirms the displayed circle. Every new cut must overlap existing Rune-water with a fish-sized connection, and the character must stand outside the cut. **Undo** restores the most recent cut (LIFO); **Objects** exits the water tool. All characters share the edits, which are saved immediately. Up to 768 saved circles are supported. Buildings, original crossings, farm, dock, key services and placed paving are protected. Default vegetation submerged by a cut is hidden and reappears on undo. Fish and boats use the expanded water; the fish navigation graph is refreshed when leaving architecture mode to avoid rebuilding it for each cut.
+
+## Modular construction
+36 named paving patterns (32×32) and 12 bridge styles (48×48), all original rendered assets. Pieces use a 16-pixel placement lattice; use adjoining or slightly overlapping modules to form continuous walkable crossings. Bridges can connect to land, existing decks or each other and must be placed from a reachable area. Paving is walkable on land or a bridge, not unsupported water. Stepping off a deck still encounters water collision, and a bridge supporting the player's feet cannot be grabbed. The **Repeat** button becomes available after placing a discovered paving or bridge stock piece in the Hearth: it reserves one additional found copy of that same item type, without a new trip downstairs. Placing consumes the reservation; cancelling or exiting before confirmation does not.
+
+## Consolidated cellar
+157 permanent item-type plots across seven labeled sections, with 209 underlying cosmetic-variant templates. Compared to 161 old appearance plots, 52 redundant plots have been consolidated even after adding 48 new designs. Same-named cosmetic finishes now share a single plot and total; each grab selects an available actual variant, preserving old unplaced quantities and already-placed appearances. Zero-count plots remain dim and cannot be taken. No new item is granted automatically. Fresh dungeon floors have independent paving (90%) and bridge (75%) cache attempts, usually 3–5 copies. Existing generated floors retain their caches. Existing non-infrastructure and mystical discovery systems remain.
+
+Automated native-canvas/JavaScript tests cover previous stock IDs and quantity aggregation, no free stock, discovery and duplicate prevention, reserve/cancel/repeat, circle validation, preview non-mutation, actual water collision, connected fish navigation, terrain undo and reload, deck seam collision, bridge removal safety, valid save snapshots, actual pickup/stair travel/placement, natural dungeon discoveries, and all 209 appearance renderers. A human browser/mobile playtest has not been performed.
+
+---
+
+# Deephearth v1.64.2 — Arcane Builder’s Cellar
+
+**Update:** Export a JSON backup first. Extract the update-only ZIP into the existing v1.64.1 game directory, overwriting matching files. Open index.html, or play-v1642.html at the same site origin if cached. Do not launch an older version after upgrading. Save key unchanged; no reset needed.
+
+- 26 additional roof silhouettes, including left/right 15°, 30°, 45°, 60° and 75° slopes; inner valleys, curved corners, hips, gables, straight/diagonal ridge caps, T and cross junctions, full/half panels, and a turret cap. New roof pieces rotate in 90° steps.
+- 60 original discoverable fantasy furnishings across Arcane Relics, Alchemy & Tower, and Kingdom Treasures. Small relics can be placed on tabletops; floor seals remain ground decorations. These are decorative, not combat gear.
+- Consolidated cellar: 161 fixed, numbered appearance-specific stock bays with walkable stone aisles, two longitudinal corridors, section signs, and short branches to every stock spot. The 75 original appearances and 86 new appearances are all repeatable. Zero-count bays remain dimmed and cannot be grabbed.
+- Every fresh supply cache adds a quantity to one appearance. New dungeon floors keep one to three construction caches plus independent mystical furnishing rolls (80% and 25% extra rolls); rare artifacts remain weighted. Previously generated old caches retain their original IDs and collection behavior.
+- Existing collected-but-unplaced pieces are credited into their matching variant stacks exactly once. Previously placed pieces keep their original IDs, locations and rotations. Grabbing a stock item reserves a single copy; cancelling or reloading before placing does not consume it. Confirming placement decrements the stock and records a unique scene instance. All characters share the same supplies and layouts. The number above each bay reflects available copies.
+- New art is cached by appearance; hundreds of collected copies do not create hundreds of cellar props. Practical storage limits still depend on the browser's localStorage capacity and the number of actually placed objects.
+- Automated JavaScript gameplay harness (native canvas, mocked DOM/storage): archive IDs, old-save migration, stock quantities, repeated cache generation/collection, zero-count and distinct slots, staircase carrying, cancellation, placed instance identity, save validation, rendering all 161 appearances and reload/rebuild tested. A full browser/mobile playtest could not be performed in this environment.
+
+---
+
+# Deephearth v1.64.1 — Resident Architect
+
+**Update:** Export a JSON backup first. Extract the update-only ZIP into the existing v1.64 directory and overwrite matching files. Open index.html or play-v1641.html on the same origin if an older page is cached. No restart needed; save key unchanged.
+
+- The Architect is permanently available in the Arrival Vestibule, near the spawn point, vendor and class trainer. No rescue or dungeon discovery required, even for existing characters.
+- The class trainer's default location is now in that same hall. Existing custom vendor and trainer placements are preserved; the Architect's old placement is reset so he always remains available here.
+- New dungeon craftsman rescues exclude the Architect. Previously generated unclaimed Architect rescue props are removed; other craftsmen and discovery systems are unchanged.
+- Existing furnishings, architecture layouts, cellar collections and dungeon progression remain intact. The resident Architect cannot be moved away with architecture mode; other movable objects and people retain their previous behavior.
+
+Automated tests passed for old-save migration, fresh characters, spawn room placement and interaction, remaining craftsman rescues, and cellar movement, construction collection, carrying, placement and persistence. No human mobile playtest performed.
+
+---
+
+# Deephearth v1.64 — Merciless Depths
+
+**Update:** Export a JSON backup first. Extract the update-only ZIP directly into the v1.63 game directory and overwrite matching files. Open index.html, or play-v164.html at the same site origin if stale. Save key unchanged. Already-generated floors retain their original adaptive stats, roles and basic attack coefficient; new frontier floors use the new system. No restart required.
+
+- Adaptive threat I–V: Dormant, Stirring, Hostile, Merciless, Overwhelming. Enemy health multipliers +0/25/50/75/100%; damage +0/15/30/40/50%; targets for empowered ordinary foes 0/10/20/35/50% where room eligibility allows. Threat replaces the previous adaptive multiplier rather than stacking another. Early floors are gated: floors 1–2 rank I, 3–5 up to II, 6–9 up to III, 10+ up to V. New Chaos modifiers remain independent and expire as before.
+- Combat telemetry measures active combat seconds, health lost relative to maximum, defeated foes (weighted for miniboss/guardian), deaths and permanent combat power. Two fast clears or a strong-power successful clear advances one threat level; repeated deaths or severe struggle lower it one level on the next descent. It never changes mid-floor, and old-floor revisits do not advance it. Worldroot shows current and estimated next threat; HUD zone identifies the current tier.
+- New enemy roles have visible labels: Pursuer, Defender, Mender, Executioner, Trapper, Berserker and Bonecaller. Pursuers telegraph a charge; defenders shield nearby active allies; menders can be interrupted; executioners warn of a heavy strike; trappers mark a short-lived poison area; berserkers accelerate when wounded; bonecallers summon one temporary non-looting echo. Dual traits appear from floor 10 on Threat III+. Role specials use the ordinary attack schedule and do not stack multiple role warnings or a reaction warning.
+- Basic enemy damage coefficient 30% → 40% on newly generated dungeons. Other encounter settings, three dash charges, dash poison, held block and resting recovery unchanged.
+- At Threat V, higher gear rarity weights +30% relative, currency +25%, material drop and bonus quantity chance +25% relative / up to 25% chance of one extra, normal frontier talent orb odds +25% relative. No threat modifiers for cosmetic or secret room probabilities.
+- Talent Orb base rates: ordinary enemies 0.75% (formerly 0.25%), minibosses 18% (8%), guardians 30% (15%), settlement 25% (15%), Loom 30% (20%), daily arena 25% (15%), fishing 0.75% (0.5%), pots 0.25% (0.1%). Revisited guardian/miniboss 5%, ordinary half the new base rate. Fragments: 1/2/4/7/12% by enemy rarity; ten fragments still make one orb.
+- Automated checks cover all seven classes at representative depths, floor generation, role planning/interrupts/defender/echo, direct damage, save compatibility, threat adjustment, natural reward thresholds, Chaos expiration, and cellar, architecture, Legacy and rogue stealth regressions. Difficulty is not yet calibrated by human mobile playtesting.
+
+---
+
+# Deephearth v1.63 — Builder's Cellar
+
+**Update:** Export a JSON save first. Extract the update-only ZIP directly into the existing game directory, overwriting matching files. Open index.html, or play-v163.html on the same site if cached. The save key is unchanged. New caches appear on newly generated dungeon floors, not already saved floors.
+
+- 902 additional individually collectible construction pieces: 300 hexagonal paving blocks, 30 grain sacks, 40 barrels, 30 boxes, 10 cherry trees, 30 open barrels, 10 rusty sword piles, 2 dragon skulls, 350 roof edges (70 per each of five directions), and 100 castle blocks (ten variants).
+- Independent builder-supply caches: one to three on newly generated floors while supplies remain, where suitable spots exist; bulk pieces are often awarded in bundles. These do not replace any existing loot or room rolls.
+- Walk down the stone stair in the Rune-water Gallery southeast of the arrival hall to enter the separate storage cellar. Walk up its stair to return. No menu or loading screen is required.
+- Found pieces appear in labeled storage bays in the cellar. Activate architecture mode at the Architect, walk downstairs, grab and rotate a piece, then return upstairs still carrying it. You can also return movable decorations to the cellar. Placement and rotation persist across saves; cancelling restores the origin even across levels. Existing decorative freedom remains.
+- Functional services, harvest nodes and NPCs remain in the surface Hearth. Quitting mid-carry restores the last saved placement rather than saving a floating object. Reloading in the cellar resumes there. All pieces are account-shared Hearth decor; no restart needed.
+- Original programmatically shaded sprite artwork. Automated gameplay tests cover cache collection and uniqueness, all 902 storage slots and rendering, stair movement, carrying, placement, cancel, save/load and departure to the dungeon. Not a human mobile playtest.
+
+---
+
+# Deephearth v1.62.1 — Free Architecture
+
+Update the existing v1.62 installation by extracting the update-only ZIP directly into the same game directory. Export a JSON backup before updating. Open index.html (or play-v1621.html on the same site if cached). The previous save key is unchanged.
+
+- Decorative props can be placed indoors or outdoors, across paths, on bridge edges, beside or over water and walls, and overlapping other props. Map edges clamp the placement anchor; the preview no longer marks normal decorative positions red.
+- Custom-moved props are walk-through in the Hearth, so decoration cannot block doors, rooms or bridges. Untouched furnishings and actual walls, water and bridge rails keep their original collision.
+- NPCs, harvesting nodes and services snap to nearby clear terrain when needed rather than disappearing into walls or water; in densely occupied spots the original position is the fallback.
+- Existing custom layouts still load. Tabletop placement, rotation, grab, cancel and shared layouts remain supported.
+- Automated gameplay and UI-harness checks passed for new/reloaded placements, overlap, movement, service positions, map bounds and dungeon collision. No other game systems were intentionally changed.
+
+---
+
+# Deephearth v1.62 — Legacy of the Deep
+
+**Update:** Export a JSON save first. Extract the update-only ZIP into the existing GitHub Pages game directory, keeping every existing asset; overwrite matching files. Once the deployment finishes, use index.html or play-v162.html at the SAME site origin. The in-game menu identifies v1.62. The new save key migrates supported prior saves, and the previous save is retained until an explicit reset. This is a local game build; it has not been deployed to your repository.
+
+- Character Legacy (Menu → Legacy): earned titles, progress records, guardian seals, Oath equipment choices, appearance reserve, earned cosmetic reclaim, Whisp essence, and commemorative weapon displays. Hearth trophies appear when re-entering the Hearth; Architecture can move them.
+- Reforge costs: 2x previous price for Common through Superior, 3x Epic and Exalted, 4x Legendary and higher. Original rolls, item identity, and sockets remain. Equipment history records information available since this update; older provenance is not fabricated.
+- Targeted gear: frontier guardian seals buy a selected equipment slot at milestones, with randomized rolls. The highest rarities require deep progression and verified deathless Chaos clears. Earned Worldroot/guild appearances cannot be randomly exchanged into or recycled.
+- Adaptive pressure uses peak recorded combat power on the previous cleared frontier floor and snapshots at generation. Normal bonuses capped at +60% HP/+30% damage; Chaos retains stronger scaling. Finding an upgrade should feel rewarding. Existing generated floors can retain their saved difficulty until the next descent.
+- Failed-to-discover leads accumulate on real frontier clears: guild and Loom 25, companion sanctuary 60, Eldr relic 15, World Tree shard 10. Natural discovery rates are preserved. Revisited miniboss/guardian talent orb chance is reduced to 2.5%; frontier chances remain.
+- Heroic and Saga-worthy Oaths grant better rewards, including talent orbs and selectable Epic equipment for qualifying Oaths. Duplicate Whisps grant scrap and essence; five essence and a Rare+ Chaos clear let you select a missing Whisp.
+- After 20 eligible frontier guardian kills without a class-usable cosmetic, a class-usable appearance is guaranteed. Natural appearance rates remain unchanged. Class-specific cosmetics have a reserve for overflow and uncollected drops on descent.
+- Tests: automated JavaScript gameplay and UI-harness regression and focused progression/save/placement checks. Not a substitute for a long human mobile playthrough. Previously completed milestones use recorded game state; newly tracked achievements start with the new release.
+
+---
+
 # Deephearth v1.52 — Runehaven: Marked Hearth
 
 ## v1.47.2 — Clear Architecture
