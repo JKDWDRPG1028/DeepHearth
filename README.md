@@ -1,3 +1,49 @@
+# Deephearth v1.65 — Worldroot & Builder's Expedition
+
+**Install:** Export a JSON save backup from your current game first. For a working v1.64.10 deployment, extract the update-only ZIP and upload **all extracted files directly into the root of the existing DeepHearth GitHub repository**, replacing matching files. Do not upload the ZIP itself or create a nested folder. If your deployment is incomplete or you are updating from an older version, use the complete ZIP instead. Keep the same GitHub Pages URL, browser/profile and save data. Do not reset progress, clear website data, or downgrade after earning v1.65 rewards. The save key is still `deephearth-v162`. After Pages deploys, reload the same URL. Previous 1.64.7–1.64.10 launch aliases are refreshed too.
+
+## Worldroot and combat
+- All 2,520 nodes, orb cost, prerequisites, 21 crowns and 42 cosmetic rewards remain intact. No character reset or refunded/free orbs.
+- Poison, bleed, fire and frost now preserve their next tick time when reapplied. Reapplication refreshes rather than stacks, and a stronger active Blood Razors bleed is not overwritten by a weaker passive. Damage per tick was recalibrated with a rank-sensitive factor, so proper ticking does not cause runaway full-tree damage.
+- Hard stat caps are unchanged. Root stat points clipped by a cap now contribute restrained diminishing-return overflow mastery (up to but never reaching 12% extra maximum primary resource, 6% passive resource recovery and 20% ordinary health recovery). Direct gain and tentative overflow are shown for the selected node at current equipment, including already-owned nodes.
+- Precision, Retaliation, Ambush, Graveward, Fury and Holy gain small post-ceiling benefits rather than stopping entirely at their old ceilings. Normal primary scaling persists.
+- Ambush requires an untouched foe and refunds energy at most once per genuine stealth activation; retains its per-target burst and stun.
+- Passive Fury has a brief 0.8-second minimum gap between passive proc windows; active Fury skills remain active.
+- Target-dependent skills check for a valid target in range and line of sight before spending resources or cooldowns. Shadow Strike uses its actual reachable lunge distance. Deliberate area casts and self-support skills remain usable without enemies. Healing passives can trigger on lethal successful hits.
+- Defensive shield skills have minimum cooldowns, and a shared recovery between shield skills prevents alternating Sacred Bulwark and Rune Bastion to negate downtime. Sacred Bulwark retains its six-second baseline, scales to at most eight seconds, and shares a recovery window. Astral Sanctuary retains early 22% mana restoration with a 48-mana ceiling; this caps net recovery at 24 mana after its 24 cost. Independent survival, healing and companion abilities were not globally weakened.
+- Talent purchases (including a crown and its heirlooms) and fragment forging commit atomically; if storage fails, costs and rewards roll back, without reporting success. A full appearance pouch can claim a crown pair later.
+- Ordinary class base damage, global enemy difficulty, gear rarity, general XP, talent-orb rates and Ascension roll rates remain unchanged.
+
+## Inventory
+In Inventory → Equipment, tap **Auto-equip** to cycle Off → Combat → Exploration.
+- Combat evaluates resulting whole-character combat power, offense and durability including current talents, set bonuses and hard caps; it rejects reductions in overall estimated combat power and limits either component's permitted tradeoff.
+- Exploration weighs useful finding, gold, fishing and movement bonuses while rejecting large combat sacrifices.
+- Locked, unique, set and previously reforged worn items are protected. Special items may be equipped manually. Items are not destroyed and existing gear is not forcibly reevaluated.
+
+## Builder's commissions
+At the Hearth, open the Hearth menu → Builder's commission → Manage.
+- Select a supply category to explore, or an already discovered item type to specifically seek. Non-magical categories prioritize undiscovered types. Magical categories retain weighted rarity; rare individual mystical commissions have a lower chance.
+- Fresh frontier floors can contain one extra matching physical cache. This does not grant stock upon selection, add free objects to the Hearth or retroactively change packed floors. You must locate and collect the cache like other supplies. Revisits do not generate the additional commission cache.
+- New round/common paving caches yield 8–12 units; roofs and walkable bridge modules 6–10 units. Normal and commission caches both use these ranges.
+- Every type still has exactly one named plot regardless of quantity. All materials must be found, repeat findings are unlimited up to the existing safe numeric representation, display counts sum cosmetic variants, and existing placements, terrain, structures and stock remain unchanged. Discovery history permits seeking an item even when its stock is zero.
+
+## Mastery expeditions and reforging
+At the Hearth menu → Mastery expedition → Manage, choose a material or a Master's forge writ when eligible. The exact mastery, depth and number of required clears are listed for each eligible pursuit.
+- Superior materials: relevant rescued craftsman, mastery 51, depth 15, 2 qualifying floors.
+- Epic: mastery 95, depth 25, 3 clears; Exalted: 135, depth 40, 4 clears; Legendary: 180, depth 55, 5 clears; Ancient: 225, depth 75, 7 clears.
+- Each qualifying frontier floor requires a confirmed deathless clear, guardian, both Worldroot minibosses and at least 80% of enemy population, excluding ward stones and adaptive summons. Progress counts on descent. Revisits and repeat credit for one floor are excluded. Once completed, one selected ingredient is awarded, and the same pursuit can be completed again. Changing the pursuit discards incomplete progress after confirmation.
+- Forge writ: rescued blacksmith, Blacksmithing 135, depth 40, three qualifying clears. At Hearth inventory reforge confirmation, explicitly spend one writ for a 30% discount up to 2 gold on one Epic-or-higher upgrade. Existing item identity, rolls, value, rarity, sockets and condition are preserved. Save failure reverses the writ expenditure and gold/level change.
+- The next-floor preparation screen presents recommended character and average gear level. It appears for Chaos Orb preparation and warns when descending underprepared even without an orb; the warning is advisory, not a level gate.
+
+## Testing and limitations
+Re-ran all 12,670 Worldroot structure/purchase/invariant assertions, 2,520 legal purchases and 42 crown awards; 924 stationary 90-second combat-effect scenarios with all seven classes (final coefficient calibration); all 14 root oaths with and without targets; 1,926 focused release regression assertions including 1,960 matched gear comparisons, paid and failed transactions, shared shield lockout, and 12 commission floors. The original gear/loot regression executed 120 real kills and collection/reload checks on 15 floors; the large-cellar test recovered 3,000 placed items with a million-unit synthetic stock. Orb and fragment rates still match 2.2 million rolls. A v1.64.10 synthetic saved character was opened in v1.65 with its ten nodes, earned crown, gear identity, stock amounts, scaled placement and terrain cut preserved; 28 migration/UI/frame assertions passed. Fresh startup and missing-asset diagnostics were tested. Actual guardian AI was exercised in 14 isolated, synthetic level-100 Epic full-tree combat trials at Threat I/V (other foes and ward stones pre-cleared, no sophisticated kiting). These were runtime tests, not an equal-skill win-rate estimate.
+
+Full-tree level-100 Rare stationary DPS compared with v1.64.10 increased roughly 10.7% Rogue, 9.6% Sorcerer, 6.2% Archer; Berserker decreased ~4.9% with the new Fury downtime. This preserves the mechanics while limiting the larger uncalibrated increase predicted by the audit. Other class base damage and early mana regeneration were deliberately not globally adjusted. Real mobile play balance should be observed before further tuning. The tests use the actual game code in a native canvas-backed VM with simulated DOM/storage, not a physical iPhone. A headless browser could not launch in the local environment, so the browser/device-specific visual and touch behavior must still be verified after deployment.
+
+---
+
+## Previous release history
+
 # Deephearth v1.64.10 — Architectural Detail & Startup Recovery
 
 INSTALL: Extract the ZIP into the ROOT of the existing DeepHearth GitHub repository. Overwrite existing matching files. Do not create a nested directory. Keep the same GitHub Pages URL, browser, and browser profile. Do not reset progress or clear browser website data. Once GitHub Pages deploys, reload the usual URL or open play-v16410.html. The previous v1.64.7–1.64.9 launch aliases now point to this same build. Export a JSON backup as soon as the title is accessible.
